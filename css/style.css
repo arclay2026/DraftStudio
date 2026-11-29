@@ -3903,9 +3903,8 @@ html.lr-lock { overflow: hidden; }
    redrawn while it moves. No effects on top: just the image under one even tint so the words stay clear. */
 .hero-wall { position: absolute; left: 0; right: 0; top: 0; z-index: 0; overflow: hidden; pointer-events: none;
   -webkit-mask-image: linear-gradient(180deg, #000 0, #000 50%, rgba(0,0,0,.55) 75%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 50%, rgba(0,0,0,.55) 75%, transparent 100%);
-  --hw-src: url(../assets/home/hero-wall-light.webp); }
-:root[data-theme="dark"] .hero-wall { --hw-src: url(../assets/home/hero-wall-dark.webp); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero-wall { --hw-src: url(../assets/home/hero-wall-dark.webp); } }
+  --hw-src: url(../assets/home/hero-wall.webp); }
+@media (max-width: 899.98px) { .hero-wall { --hw-src: url(../assets/home/hero-wall-sm.webp); } }
 /* fades in once the image has loaded, then drifts slowly back and forth */
 .hw-pan { position: absolute; inset: -5%; opacity: 0; transform: scale(1.08); transition: opacity 1.4s cubic-bezier(.2,.7,.2,1), transform 2.6s cubic-bezier(.2,.7,.2,1); will-change: transform, opacity; }
 .hw-pan.is-ready { opacity: 1; transform: none; animation: hw-pan 50s ease-in-out 2.6s infinite alternate; }

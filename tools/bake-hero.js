@@ -1,6 +1,7 @@
 // Re-makes the home hero background images from the newest logos and mockups.
 // Run with the site served on localhost:8765:  node tools/bake-hero.js
-// Writes assets/home/hero-wall-light.webp and hero-wall-dark.webp (needs python3 + Pillow).
+// Writes assets/home/hero-wall-light.webp and hero-wall-dark.webp (needs python3 + Pillow). Not used right now:
+// the hero shows assets/home/hero-wall.webp (and hero-wall-sm.webp on phones), made in Photoshop.
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const path = require('path'), os = require('os'), fs = require('fs');
