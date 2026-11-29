@@ -4050,3 +4050,11 @@ html.lr-lock { overflow: hidden; }
   .drops.is-whole .drops-row .drop-feat .drop-panel { width: auto; }
   .drops-row .drop-req { order: 2; }
 }
+
+/* Justified rows, sized by the script (justify() in site.js): rows fill the width, bigger pictures */
+.grid { --rowh: 480px; }
+.grid::after { display: none; }
+.grid.is-justified .card { flex: none; }
+@media (max-width: 1100px) { .grid { --rowh: 360px; } }
+@media (max-width: 899.98px) { .grid { --rowh: 240px; } }
+.qv-more .grid { --rowh: 150px; }
