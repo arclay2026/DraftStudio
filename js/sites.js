@@ -145,3 +145,32 @@
     set(matchMedia("(max-width: 700px)").matches ? "phone" : "desktop");
   }
 })();
+
+/* Same image lock as js/site.js (this page doesn't load site.js) */
+(() => {
+  /* ---------- Image lock ----------
+     The site's pictures can't be right-clicked ("Save image as", "Copy image", "Open image in new tab"),
+     dragged out to the desktop, long-pressed to save on phones, selected and copied, or printed, and
+     Ctrl/Cmd+S (save page) does nothing. Pictures people make themselves in the tools (Canvas, Image
+     Converter, QR and barcode studios, all blob: or data: images) are left alone so they can still be saved. */
+  (() => {
+    const own = img => /^(blob|data):/.test(img.currentSrc || img.src || "");
+    const imgAt = e => {
+      const t = e.target;
+      if (t && t.tagName === "IMG") return t;
+      // a picture under a link or an overlay: look at everything under the pointer
+      const pt = e.touches ? e.touches[0] : e;
+      return (document.elementsFromPoint ? document.elementsFromPoint(pt.clientX, pt.clientY) : []).find(el => el.tagName === "IMG");
+    };
+    document.addEventListener("contextmenu", e => { const img = imgAt(e); if (img && !own(img)) e.preventDefault(); }, true);
+    document.addEventListener("dragstart", e => { if (e.target && e.target.tagName === "IMG" && !own(e.target)) e.preventDefault(); }, true);
+    document.addEventListener("copy", e => {
+      const sel = getSelection && getSelection();
+      if (!sel || !sel.rangeCount) return;
+      const box = sel.getRangeAt(0).cloneContents();
+      if (box.querySelector && box.querySelector("img")) e.preventDefault();
+    }, true);
+    document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "S")) e.preventDefault(); });
+  })();
+
+})();

@@ -4168,3 +4168,7 @@ html.lr-lock { overflow: hidden; }
 /* "More like this" under a design: a smaller strip */
 .grid.is-related { --rowh: 280px; }
 @media (max-width: 899.98px) { .grid.is-related { --rowh: 180px; } }
+
+/* ---------- Image lock: no dragging, selecting, long-press saving or printing the site's pictures ---------- */
+img:not([src^="blob:"]):not([src^="data:"]) { -webkit-user-drag: none; user-drag: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+@media print { img:not([src^="blob:"]):not([src^="data:"]), .hero-wall { visibility: hidden !important; } }
