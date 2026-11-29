@@ -58,6 +58,9 @@ window.DS = {
     // Address of the AI chat server (see worker/README.md). Leave empty and
     // Drafty answers from the site's own data instead.
     chatEndpoint: "",
+    // Drafty, the chat assistant (bottom-right bubble and the "Ask" button). false = hidden, and a
+    // back-to-top button takes his place. Change to true to bring him back.
+    chat: false,
     // Visitor stats with GoatCounter (free, no cookies). Put your GoatCounter
     // code here, e.g. "draftstudio" for draftstudio.goatcounter.com. Empty = off.
     goatcounter: "",

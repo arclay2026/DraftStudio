@@ -4077,3 +4077,26 @@ html.lr-lock { overflow: hidden; }
   .drops.is-rail::-webkit-scrollbar { display: none; }
   .drop-tile { flex: none; width: calc(var(--ar, 1) * 300px); max-width: none; scroll-snap-align: start; }
 }
+
+/* ---------- Back to top (in Drafty's spot while the chat is switched off) ---------- */
+.totop { position: fixed; z-index: 80; right: 20px; bottom: 20px; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--fg); color: var(--on-fg); box-shadow: 0 16px 34px -14px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .08);
+  opacity: 0; transform: translateY(18px) scale(.7); pointer-events: none;
+  transition: opacity .35s var(--ease), transform .55s var(--spring, cubic-bezier(.34, 1.56, .64, 1)), box-shadow .3s; }
+.totop.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.totop-ring { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); transform: rotate(-90deg); }
+.totop-ring circle { fill: none; stroke-width: 2.4; stroke: color-mix(in srgb, var(--on-fg) 18%, transparent); }
+.totop-ring .totop-fill { stroke: var(--on-fg); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p, 0)); transition: stroke-dashoffset .15s linear; }
+.totop-arrow { position: relative; display: grid; width: 20px; height: 20px; overflow: hidden; }
+.totop-arrow svg { width: 20px; height: 20px; transition: transform .45s var(--spring, cubic-bezier(.34, 1.56, .64, 1)); }
+@media (hover: hover) {
+  .totop:hover { transform: translateY(-3px); box-shadow: 0 22px 40px -16px rgba(0, 0, 0, .6), 0 2px 6px rgba(0, 0, 0, .08); }
+  .totop:hover .totop-arrow svg { animation: totop-bob 1s ease-in-out infinite; }
+}
+@keyframes totop-bob { 0%, 100% { transform: translateY(1px); } 50% { transform: translateY(-3px); } }
+/* on tap the arrow shoots up and a fresh one rises in from below */
+.totop.is-launch .totop-arrow svg { animation: totop-launch .7s cubic-bezier(.5, 0, .2, 1); }
+@keyframes totop-launch { 0% { transform: none; } 45% { transform: translateY(-120%); } 46% { transform: translateY(120%); } 100% { transform: none; } }
+.totop:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+@media (max-width: 899.98px) { .totop { right: 16px; bottom: 16px; width: 48px; height: 48px; } }
+@media (prefers-reduced-motion: reduce) { .totop, .totop-arrow svg { transition: opacity .2s; } .totop:hover .totop-arrow svg, .totop.is-launch .totop-arrow svg { animation: none; } }

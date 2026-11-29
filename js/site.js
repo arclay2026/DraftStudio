@@ -679,7 +679,7 @@
       <nav class="tnav-r" aria-label="Quick links">
         <a class="tnav-btn tnav-wa" href="https://wa.me/${DS.site.whatsapp}?text=${encodeURIComponent("Hi Drafty Labs, ")}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><img src="assets/brand/whatsapp.svg?v=wa1" alt="" width="16" height="16">WhatsApp</a>
         <a class="tnav-btn" href="learn.html">Learn</a>
-        <button class="tnav-btn" type="button" data-tnav-ask><img src="assets/drafty.svg?v=d4" alt="" width="18" height="18">Ask</button>
+        ${DS.site.chat === false ? "" : `<button class="tnav-btn" type="button" data-tnav-ask><img src="assets/drafty.svg?v=d4" alt="" width="18" height="18">Ask</button>`}
         <a class="tnav-icon tnav-ring" href="browse.html" aria-label="Browse all files" data-tip="Browse all files">${sideIcon("browse-all")}</a>
         <a class="tnav-me" href="account.html" aria-label="Your account"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><clipPath id="tnav-av"><circle cx="16" cy="16" r="16"/></clipPath></defs><g clip-path="url(#tnav-av)"><rect width="32" height="32" class="av-bg"/><circle cx="16" cy="12.4" r="5.6" class="av-fg"/><ellipse cx="16" cy="30.5" rx="11" ry="9.5" class="av-fg"/></g></svg></a>
       </nav>`;
@@ -691,7 +691,8 @@
     tf.addEventListener("click", () => { if (fold) fold.click(); sync(); });
     sync();
     $("[data-tnav-search]", el).addEventListener("click", () => { const b = $("[data-open-search]"); if (b) b.click(); });
-    $("[data-tnav-ask]", el).addEventListener("click", () => { const f = $(".ch-fab"); if (f) f.click(); });
+    const ask = $("[data-tnav-ask]", el);
+    if (ask) ask.addEventListener("click", () => { const f = $(".ch-fab"); if (f) f.click(); });
     const onScroll = () => el.classList.toggle("is-scrolled", scrollY > 4);
     addEventListener("scroll", onScroll, { passive: true }); onScroll();
   }
@@ -755,7 +756,7 @@
       <div class="lr-scrim" data-lr-close></div>
       <div class="lr-card" role="dialog" aria-modal="true" aria-labelledby="lr-title">
         <header class="lr-head">
-          <img class="lr-drafty" src="assets/drafty.svg?v=d4" alt="" width="40" height="40">
+          ${DS.site.chat === false ? "" : `<img class="lr-drafty" src="assets/drafty.svg?v=d4" alt="" width="40" height="40">`}
           <div><span class="lr-eyebrow">Logo request</span><h2 id="lr-title">Let's design your logo.</h2></div>
           <button class="lr-x" type="button" data-lr-close aria-label="Close">${icon("close")}</button>
         </header>
@@ -3163,5 +3164,32 @@
   if (page === "home") banner();
   pressFX();
   reveal();
-  if (window.DSChat) window.DSChat({ $, $$, esc, icon, libIcon, imgSrc, items, DS, itemUrl, formatsOf, fmtBadge, waLink, mailLink, FORMATS, APPS, LANG });
+  if (DS.site.chat === false) toTop();
+  else if (window.DSChat) window.DSChat({ $, $$, esc, icon, libIcon, imgSrc, items, DS, itemUrl, formatsOf, fmtBadge, waLink, mailLink, FORMATS, APPS, LANG });
+
+  /* Back to top (in Drafty's spot while he's away): shows once you've scrolled a screen down. The ring
+     around it fills as you go down the page; tap it and the page glides back up while the arrow lifts off. */
+  function toTop() {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "totop"; b.setAttribute("aria-label", "Back to top");
+    b.innerHTML = `<svg class="totop-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><circle class="totop-fill" cx="24" cy="24" r="22" pathLength="100"/></svg>
+      <span class="totop-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+    document.body.append(b);
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const p = max > 0 ? Math.min(1, scrollY / max) : 0;
+      b.style.setProperty("--p", (p * 100).toFixed(1));
+      b.classList.toggle("is-on", scrollY > innerHeight * .8);
+    };
+    addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+    addEventListener("resize", update);
+    update();
+    b.addEventListener("click", () => {
+      b.classList.remove("is-launch"); void b.offsetWidth; b.classList.add("is-launch");
+      scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      setTimeout(() => b.classList.remove("is-launch"), 900);
+    });
+  }
 })();
