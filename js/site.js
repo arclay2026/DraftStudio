@@ -1081,7 +1081,9 @@
     const stick = $("[data-shelf-stickers]");
     if (stick) {
       const pics = [];
-      items.filter(it => it.category === "Logos" && !it.sold).forEach(it => { pics.push(it.preview); (it.gallery || []).forEach(g => pics.push(g)); });
+      // each logo once first (so phones, which show four, get four different logos), then the alternate looks
+      const logos = items.filter(it => it.category === "Logos" && !it.sold);
+      logos.forEach(it => pics.push(it.preview)); logos.forEach(it => (it.gallery || []).forEach(g => pics.push(g)));
       const SPOTS = [["8%", "20%", "-8deg", 130, "-10px", "-8px"], ["52%", "14%", "7deg", 112, "12px", "-12px"], ["22%", "44%", "4deg", 140, "-6px", "10px"],
         ["58%", "48%", "-11deg", 104, "14px", "6px"], ["6%", "64%", "10deg", 96, "-12px", "8px"], ["46%", "72%", "-4deg", 92, "8px", "12px"]];
       if (pics.length) stick.innerHTML = SPOTS.map((p, i) => `<span class="sx-stk" style="--x:${p[0]};--y:${p[1]};--r:${p[2]};--w:${p[3]}px;--dx:${p[4]};--dy:${p[5]}"><img ${imgSrc(pics[i % pics.length], "sm")} alt="" loading="lazy" decoding="async"></span>`).join("");
@@ -3191,8 +3193,75 @@
   if (page === "home") banner();
   pressFX();
   reveal();
+  webPromo();
   if (DS.site.chat === false) toTop();
   else if (window.DSChat) window.DSChat({ $, $$, esc, icon, libIcon, imgSrc, items, DS, itemUrl, formatsOf, fmtBadge, waLink, mailLink, FORMATS, APPS, LANG });
+
+  /* Website pop-up: a few seconds after someone arrives, it advertises the web design studio with the package
+     prices (from DS.webPackages in js/data.js): a drawn website with floating labels beside the pitch and
+     prices, compact on phones. It drops in from the top and fades in like an iOS notification. It shows
+     once a week at most, never on the pricing, websites or checkout
+     pages, and closes with the X, "Maybe later", Esc or a click outside. ?promo forces it. */
+  function webPromo() {
+    const packs = DS.webPackages || [];
+    const KEY = "ds-promo-seen", WEEK = 7 * 864e5;
+    const forced = /[?&]promo\b/.test(location.search);
+    if (!forced && DS.site.webPopup === false) return;
+    if (!packs.length || (!forced && /^(pricing|websites|checkout|thanks|signin|account|preview)$/.test(page))) return;
+    let last = 0; try { last = +localStorage.getItem(KEY) || 0; } catch (e) {}
+    if (!forced && Date.now() - last < WEEK) return;
+    const wa = waLink("Hi Drafty Labs, I'd like a website. Which package would suit my business?");
+    const price = pk => `${pk.from ? "<small>From</small> " : ""}${esc(pk.price)}`;
+    const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const open = () => {
+      try { localStorage.setItem(KEY, Date.now()); } catch (e) {}
+      const el = document.createElement("div");
+      el.className = "wp"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "wp-title");
+      el.innerHTML = `
+        <div class="wp-scrim" data-wp-close></div>
+        <div class="wp-card" tabindex="-1">
+          <button class="wp-x" type="button" data-wp-close aria-label="Close">${icon("close")}</button>
+          <div class="wp-art" aria-hidden="true">
+            <i style="--c:#ff6a4d;--x:-20%;--y:-25%"></i><i style="--c:#ff5fa2;--x:45%;--y:-10%"></i><i style="--c:#ffb547;--x:5%;--y:55%"></i><i style="--c:#b48cff;--x:60%;--y:50%"></i>
+            <div class="wp-site">
+              <div class="wp-site-bar"><b></b><b></b><b></b><span></span></div>
+              <div class="wp-site-nav"><i class="logo"></i><i></i><i></i><i></i><i class="cta"></i></div>
+              <div class="wp-site-hero"><i class="h1"></i><i class="h2"></i><i class="p"></i><i class="p s"></i><i class="btn"></i></div>
+              <div class="wp-site-cards"><i></i><i></i><i></i></div>
+            </div>
+            <span class="wp-chip c1">${CHECK} Mobile-first</span>
+            <span class="wp-chip c2">${CHECK} Found on Google</span>
+            <span class="wp-chip c3">${CHECK} WhatsApp built in</span>
+          </div>
+          <div class="wp-body">
+            <span class="wp-eyebrow">Drafty Labs Studio</span>
+            <h2 id="wp-title">Your business deserves a website that <em>sells.</em></h2>
+            <p class="wp-lead">Designed, built and launched for you. Fast on every phone, easy to find on Google.</p>
+            <ul class="wp-plans">${packs.map(pk => `
+              <li class="${pk.popular ? "is-pop" : ""}"><span><b>${esc(pk.name)}</b>${pk.popular ? '<em>Most popular</em>' : ""}</span><strong>${price(pk)}</strong></li>`).join("")}
+            </ul>
+            <div class="wp-actions">
+              <a class="btn btn-dark btn-lg" href="${wa}" target="_blank" rel="noopener" data-wp-close><span class="wa-ic" aria-hidden="true"></span> Get my website</a>
+              <a class="btn btn-lg" href="pricing.html">See what's included <span class="arr">${icon("arrow-up-right")}</span></a>
+            </div>
+            <button class="wp-later" type="button" data-wp-close>Maybe later</button>
+          </div>
+        </div>`;
+      document.body.append(el);
+      const prev = document.activeElement;
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("is-open")));
+      const close = () => {
+        el.classList.remove("is-open"); el.classList.add("is-closing");
+        setTimeout(() => el.remove(), 500); document.removeEventListener("keydown", onKey);
+        if (prev && prev.focus) prev.focus({ preventScroll: true });
+      };
+      const onKey = e => { if (e.key === "Escape") close(); };
+      document.addEventListener("keydown", onKey);
+      $$("[data-wp-close]", el).forEach(b => b.addEventListener("click", close));
+      setTimeout(() => { const cd = $(".wp-card", el); if (cd) cd.focus({ preventScroll: true }); }, 60);
+    };
+    setTimeout(open, forced ? 400 : 3500);
+  }
 
   /* Back to top (in Drafty's spot while he's away): shows once you've scrolled a screen down. The ring
      around it fills as you go down the page; tap it and the page glides back up while the arrow lifts off. */

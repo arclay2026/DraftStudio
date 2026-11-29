@@ -61,6 +61,9 @@ window.DS = {
     // Drafty, the chat assistant (bottom-right bubble and the "Ask" button). false = hidden, and a
     // back-to-top button takes his place. Change to true to bring him back.
     chat: false,
+    // The website pop-up (prices, shown once a week when someone opens the site). false = off.
+    // Add ?promo to any page address to preview it while it's off.
+    webPopup: false,
     // Visitor stats with GoatCounter (free, no cookies). Put your GoatCounter
     // code here, e.g. "draftstudio" for draftstudio.goatcounter.com. Empty = off.
     goatcounter: "",
