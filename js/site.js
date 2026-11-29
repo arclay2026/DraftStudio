@@ -355,7 +355,7 @@
     const on = isSaved(it.id);
     const early = cardN++ < 3;
     return `
-      <article class="card${slug(it.category) === "logos" ? " is-logo" : ""} reveal">
+      <article class="card${slug(it.category) === "logos" ? " is-logo" : ""} reveal" style="--ar:${arOf(it.preview)}">
         <div class="card-media">
           <img ${imgSrc(it.preview, "sm")} alt=""${early ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">
           <button class="card-save glass-btn" type="button" data-save="${esc(it.id)}" aria-pressed="${on}" aria-label="${on ? "Remove from saved" : "Save"}">${icon("bookmark")}</button>
@@ -1041,8 +1041,8 @@
         $("[data-drops-note]").textContent = latest ? `Last drop ${ago(latest.date)}` : "";
         if (!list.length) { drops.className = "drops is-empty"; drops.innerHTML = requestCard(c, true); reveal(drops); return; }
         const [first, ...rest] = list;
-        drops.className = "drops n" + Math.min(rest.length, 4);
-        drops.innerHTML = featuredDrop(first) + rest.slice(0, 3).map(dropCard).join("") + requestCard(c);
+        drops.className = "drops is-whole n" + Math.min(rest.length, 4);
+        drops.innerHTML = `<div class="drops-row">${featuredDrop(first)}${requestCard(c)}</div>` + (rest.length ? `<div class="drops-strip">${rest.slice(0, 3).map(dropCard).join("")}</div>` : "");
         reveal(drops);
       };
       seg.addEventListener("click", e => {
@@ -1618,10 +1618,12 @@
   function featuredDrop(it) {
     const a = dropAction(it);
     return `
-      <article class="drop drop-feat${slug(it.category) === "logos" ? " is-logo" : ""} reveal">
-        <img ${imgSet(it.preview, "(max-width: 900px) 92vw, 55vw")} alt="" loading="lazy" decoding="async">
-        <div class="drop-top">
-          <span class="drop-new"><i></i>Latest drop</span>
+      <article class="drop drop-feat${slug(it.category) === "logos" ? " is-logo" : ""} reveal" style="--ar:${arOf(it.preview)}">
+        <div class="drop-media">
+          <img ${imgSet(it.preview, "(max-width: 900px) 92vw, 40vw")} alt="" loading="lazy" decoding="async">
+          <div class="drop-top">
+            <span class="drop-new"><i></i>Latest drop</span>
+          </div>
         </div>
         <div class="drop-panel">
           <div class="drop-meta"><span>${it.num}</span><span>${esc(it.category)}</span><span>Added ${ago(it.date)}</span></div>
@@ -1637,8 +1639,8 @@
 
   function dropCard(it) {
     return `
-      <article class="drop drop-card${slug(it.category) === "logos" ? " is-logo" : ""} reveal">
-        <img ${imgSrc(it.preview, "sm")} alt="" loading="lazy" decoding="async">
+      <article class="drop drop-card${slug(it.category) === "logos" ? " is-logo" : ""} reveal" style="--ar:${arOf(it.preview)}">
+        <div class="drop-media"><img ${imgSrc(it.preview, "sm")} alt="" loading="lazy" decoding="async"></div>
         <div class="drop-info">
           <span><b><a href="${itemUrl(it)}">${esc(it.title)}</a></b><small>${esc(it.category)} · ${ago(it.date)}</small></span>
           <span class="go" aria-hidden="true">${ARR}</span>

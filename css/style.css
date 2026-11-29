@@ -3982,3 +3982,71 @@ html.lr-lock { overflow: hidden; }
 .rot.is-fixed .rot-note { font-size: .3em; bottom: calc(100% + 3.1em); z-index: 5; }
 .rot.is-fixed .rot-note.is-small { font-size: .34em; bottom: calc(100% + 2.75em); }
 .rot.is-fixed.is-play > span.is-big { transform: scale(1.35) rotate(-2deg); }
+
+/* ---------- Fresh drops: every picture whole, never cropped ----------
+   The latest drop shows its full picture with the details beside it. The others sit in one row where
+   each card is as wide as its picture's shape, so they all line up at the same height with nothing cut
+   off (each card's flex share is its aspect ratio). Phones: the latest drop full width, the rest in a
+   row you swipe, all at their own shapes. No zoom on hover, since that crops too. */
+.drops.is-whole { display: flex; flex-direction: column; grid-template-rows: none; gap: clamp(9px, 1.1vw, 12.5px); }
+.drops.is-whole .drop > img, .drops.is-whole .drop-media img { position: static; z-index: auto; display: block; width: 100%; height: 100%; object-fit: contain; transform: none !important; transition: none; }
+.drops.is-whole .drop-media { position: relative; overflow: hidden; aspect-ratio: var(--ar, 1); background: #fff; }
+.drops.is-whole .drop-feat { display: flex; flex-direction: row; align-items: stretch; padding: 0; background: #fff; grid-column: auto; grid-row: auto; }
+.drops.is-whole .drop-feat .drop-media { flex: none; height: clamp(380px, 40vw, 580px); max-width: 64%; }
+.drops.is-whole .drop-feat .drop-panel { flex: 1 1 auto; align-self: stretch; display: flex; flex-direction: column; justify-content: flex-end; width: auto; min-width: 0;
+  background: #fff; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; border-left: 1px solid #ececec;
+  padding: clamp(20px, 2.4vw, 34px); transform: none; }
+.drops.is-whole .drop-feat .drop-panel h3 { font-size: clamp(24px, 2.4vw, 38px); }
+.drops.is-whole .drop-actions .btn:not(.btn-dark):not(.btn-dl) { background: #fff; border-color: rgba(15, 15, 15, .2); }
+.drops.is-whole .drop-feat.is-logo .drop-panel { border-top: 0; }
+.drops-strip { display: flex; align-items: stretch; gap: clamp(9px, 1.1vw, 12.5px); }
+.drops-strip .drop-card { flex: var(--ar, 1) 1 0%; min-width: 0; display: flex; flex-direction: column; grid-column: auto; }
+.drops-strip .drop-card .drop-media { flex: none; }
+.drops-strip .drop-card .drop-info { margin-top: auto; }
+.drops-strip .drop-req { flex: .82 1 0%; min-width: 0; grid-column: auto; grid-row: auto; }
+@media (max-width: 899.98px) {
+  .drops.is-whole .drop-feat { flex-direction: column; }
+  .drops.is-whole .drop-feat .drop-media { width: 100%; height: auto; max-width: none; }
+  .drops.is-whole .drop-feat .drop-panel { border-left: 0; border-top: 1px solid #ececec; padding: 16px 16px 18px; }
+  .drops-strip { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 calc(var(--pad, 16px) * -1); padding: 0 var(--pad, 16px); }
+  .drops-strip::-webkit-scrollbar { display: none; }
+  .drops-strip .drop-card { flex: none; width: calc(300px * var(--ar, 1)); scroll-snap-align: start; }
+  .drops-strip .drop-req { flex: none; width: 250px; scroll-snap-align: start; }
+}
+
+/* ---------- Galleries: justified rows, pictures only ----------
+   Every row is the full width and every picture in a row is the same height, each as wide as its own
+   shape, so nothing is cropped and there are no ragged columns or gaps. (Each card's flex basis and grow
+   are both its aspect ratio, which keeps a row's heights equal; the filler stops the last row stretching.)
+   Mockups and other photos show the picture only: the title stays for screen readers and the whole
+   card is still the link. Logos keep their name and price under them. */
+.grid { columns: auto; display: flex; flex-wrap: wrap; align-items: flex-start; gap: clamp(11px, 1.4vw, 17px); --rowh: 330px; }
+.grid::after { content: ""; flex: 999 1 0; }
+.grid .card { flex: var(--ar, 1) 1 calc(var(--ar, 1) * var(--rowh)); min-width: 0; margin-bottom: 0; }
+.grid .card-media { aspect-ratio: var(--ar, 1); }
+.grid .card-media img { width: 100%; height: 100%; object-fit: cover; }
+.grid .card:hover .card-media img { transform: none; }
+.grid .empty { flex: 1 1 100%; }
+.card:not(.is-logo) { gap: 0; }
+.card:not(.is-logo) .card-body { height: 0; overflow: hidden; }
+@media (max-width: 1100px) { .grid { --rowh: 270px; } }
+@media (max-width: 899.98px) { .grid { --rowh: 190px; gap: 11px; } }
+.qv-more .grid { --rowh: 120px; gap: 10px; }
+/* Fresh drops: the small cards are pictures only too (the whole picture is the link) */
+.drops-strip .drop-card .drop-info { position: static; height: 0; padding: 0; border: 0; overflow: hidden; }
+.drops-strip .drop-card .drop-info b a::after { inset: 0; }
+.drops-strip .drop-card { background: transparent; border: 0; }
+.drops-strip .drop-card .drop-media { border-radius: inherit; }
+
+/* Fresh drops, top row: the latest drop (whole picture + details) with the request card filling the rest */
+.drops-row { display: flex; align-items: stretch; gap: clamp(9px, 1.1vw, 12.5px); }
+.drops-row .drop-feat { flex: none; max-width: 74%; }
+.drops.is-whole .drops-row .drop-feat .drop-media { max-width: none; }
+.drops.is-whole .drops-row .drop-feat .drop-panel { flex: none; width: clamp(300px, 27vw, 420px); }
+.drops-row .drop-req { flex: 1 1 0%; min-width: 0; grid-column: auto; grid-row: auto; }
+@media (max-width: 899.98px) {
+  .drops-row { flex-direction: column; }
+  .drops-row .drop-feat { max-width: none; }
+  .drops.is-whole .drops-row .drop-feat .drop-panel { width: auto; }
+  .drops-row .drop-req { order: 2; }
+}
