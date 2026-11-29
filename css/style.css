@@ -4191,6 +4191,10 @@ img:not([src^="blob:"]):not([src^="data:"]) { -webkit-user-drag: none; user-drag
 .sx-tpl .sx-deck { right: 50%; transform: translateX(50%); }
 @media (max-width: 899.98px) { .cats.sx { grid-template-rows: 340px 260px; } .sx-tpl { grid-row: auto; grid-column: auto; } .sx-tpl .sx-deck { right: 46%; transform: none; } }
 
-/* design page: no "Zoom" button; the picture shows a magnifying-glass cursor instead (click still zooms) */
+/* design page: no "Zoom" button; a magnifying lens follows the mouse over the picture (click still zooms) */
 .zoom-hint { display: none !important; }
-.item-media .frame, [data-zoom] { cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><circle cx='16' cy='16' r='11' fill='rgba(255,255,255,.92)' stroke='%23111' stroke-width='2.5'/><path d='M24.5 24.5 35 35' stroke='%23111' stroke-width='4.5' stroke-linecap='round'/><path d='M24.5 24.5 35 35' stroke='white' stroke-width='1.6' stroke-linecap='round'/><path d='M11 16h10M16 11v10' stroke='%23111' stroke-width='2.4' stroke-linecap='round'/></svg>") 16 16, zoom-in; }
+.loupe { position: absolute; left: 0; top: 0; z-index: 3; width: 200px; height: 200px; border-radius: 50%; pointer-events: none;
+  background-color: var(--surface); background-repeat: no-repeat; opacity: 0; will-change: transform;
+  box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgba(15, 15, 15, .14), 0 24px 50px -14px rgba(0, 0, 0, .55); transition: opacity .2s ease; }
+.item-media .frame.is-loupe { cursor: none; }
+.frame.is-loupe .loupe { opacity: 1; }

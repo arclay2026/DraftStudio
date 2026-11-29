@@ -1966,6 +1966,27 @@
     downloadPicker(root);
     let shot = it.preview;
     $("[data-zoom]", root).addEventListener("click", () => zoom(it, shot));
+    // Magnifying lens: with a mouse, a round loupe follows the pointer over the preview and shows that
+    // spot enlarged (from the full-size picture). Clicking still opens the full-screen zoom.
+    const frame = $("[data-zoom]", root);
+    if (frame && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      const lens = document.createElement("span");
+      lens.className = "loupe"; lens.setAttribute("aria-hidden", "true");
+      frame.append(lens);
+      const Z = 2.6;
+      let raf = 0, ev = null, loaded = "";
+      const draw = () => {
+        raf = 0;
+        const r = frame.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+        if (loaded !== shot) { loaded = shot; lens.style.backgroundImage = `url("${shot}")`; }
+        const L = lens.offsetWidth / 2;
+        lens.style.transform = `translate(${x - L}px, ${y - L}px)`;
+        lens.style.backgroundSize = `${r.width * Z}px ${r.height * Z}px`;
+        lens.style.backgroundPosition = `${L - x * Z}px ${L - y * Z}px`;
+      };
+      frame.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; ev = e; frame.classList.add("is-loupe"); if (!raf) raf = requestAnimationFrame(draw); });
+      frame.addEventListener("pointerleave", () => frame.classList.remove("is-loupe"));
+    }
     // Thumbnails swap the main preview
     $$("[data-shot]", root).forEach(b => b.addEventListener("click", () => {
       const src = shotsOf(it)[+b.dataset.shot];
