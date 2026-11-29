@@ -1107,8 +1107,9 @@
       });
       tile.addEventListener("pointerleave", () => { t = REST.map(v => [...v]); go(); });
     }
-    heroWall();
     heroFx();
+    const heroPanel = $("[data-hero]");
+    if (heroPanel && "IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => heroPanel.classList.toggle("is-off", !e.isIntersecting))).observe(heroPanel);
     heroSearch();
 
     $$("[data-item-count]").forEach(el => { el.textContent = items.length; });
@@ -1184,44 +1185,6 @@
      in 3D. Each column holds its tiles twice and drifts by half its height, so the loop is seamless;
      neighbouring columns drift opposite ways. A soft veil keeps the text clear and the wall fades out
      before the banner. It rests off screen, while scrolling, and for reduced motion. */
-  function heroWall() {
-    const panel = $("[data-hero]"), copy = panel && $(".hero-copy", panel);
-    if (!panel || !copy) return;
-    const wall = document.createElement("div");
-    wall.className = "hero-wall"; wall.setAttribute("aria-hidden", "true");
-    // ?bake: build the live wall of real files, which tools/bake-hero.js photographs into the still images
-    if (/[?&]bake\b/.test(location.search)) {
-      const look = it => [(it.gallery && it.gallery[0]) || it.preview, it.preview];
-      const logos = items.filter(it => it.category === "Logos" && !it.sold).slice(0, 6);
-      const mocks = items.filter(it => it.category === "Mockups").slice(0, 4).map(it => it.preview);
-      const pics = [];
-      logos.forEach((it, i) => { const [a, b] = look(it); pics.push(a); if (mocks[i]) pics.push(mocks[i]); pics.push(b); });
-      const SHAPE = [1, 1.25, .8, 1, 1.3, .75, 1, 1.2, .9];
-      const col = c => {
-        let h = "";
-        for (let i = 0; i < 9; i++) h += `<span class="hw-tile" style="aspect-ratio:1 / ${SHAPE[(i + c * 2) % SHAPE.length]}"><img src="${esc(pics[(i + c * 3) % pics.length])}" alt=""></span>`;
-        return `<div class="hw-col"><div class="hw-track" style="--o:-${c * 63}px">${h}${h}</div></div>`;
-      };
-      wall.classList.add("is-bake"); if (/[?&]bake=mask\b/.test(location.search)) wall.classList.add("is-mask");
-      wall.innerHTML = `<div class="hw-scale"><div class="hw-plane">${Array.from({ length: 9 }, (_, c) => col(c)).join("")}</div></div>`;
-      panel.prepend(wall);
-      return;
-    }
-    // The wall is one pre-made image (a tilted, frosted wall of files), so nothing is blurred or redrawn
-    // while it moves. It fades in only once the image has fully loaded, then drifts slowly.
-    wall.innerHTML = `<div class="hw-pan"><div class="hw-img"></div></div><i class="hw-veil"></i>`;
-    panel.prepend(wall);
-    const pan = $(".hw-pan", wall);
-    // the wall covers the headline area only, so it can fade out before the banner below it
-    const fit = () => { wall.style.height = copy.offsetTop + copy.offsetHeight + 40 + "px"; };
-    fit(); addEventListener("resize", fit);
-    if (document.fonts) document.fonts.ready.then(fit);
-    const src = (getComputedStyle(pan).getPropertyValue("--hw-src").match(/url\(["']?([^"')]+)/) || [])[1];
-    const ready = () => requestAnimationFrame(() => pan.classList.add("is-ready"));
-    if (src) { const im = new Image(); im.src = src; (im.decode ? im.decode() : Promise.resolve()).then(ready, ready); } else ready();
-    if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => wall.classList.toggle("is-off", !e.isIntersecting))).observe(wall);
-  }
-
   function heroFx() {
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const onScreen = (el, fn, threshold = .2) => {

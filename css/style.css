@@ -3898,37 +3898,6 @@ html.lr-lock { overflow: hidden; }
    rail, which slides out on hover. The fold button is hidden there, as the rail can't stay open. */
 :root[data-rail-auto] .side-fold { display: none; }
 
-/* ---------- Hero wall (home): a frosted wall of files behind the headline ----------
-   One pre-made image (assets/home/hero-wall-*.webp, made by tools/bake-hero.js), so nothing is blurred or
-   redrawn while it moves. No effects on top: just the image under one even tint so the words stay clear. */
-.hero-wall { position: absolute; left: 0; right: 0; top: 0; z-index: 0; overflow: hidden; pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 50%, rgba(0,0,0,.55) 75%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 50%, rgba(0,0,0,.55) 75%, transparent 100%);
-  --hw-src: url(../assets/home/hero-wall.webp); }
-@media (max-width: 899.98px) { .hero-wall { --hw-src: url(../assets/home/hero-wall-sm.webp); } }
-/* fades in once the image has loaded, then drifts slowly back and forth */
-.hw-pan { position: absolute; inset: -5%; opacity: 0; transform: scale(1.08); transition: opacity 1.4s cubic-bezier(.2,.7,.2,1), transform 2.6s cubic-bezier(.2,.7,.2,1); will-change: transform, opacity; }
-.hw-pan.is-ready { opacity: 1; transform: none; animation: hw-pan 50s ease-in-out 2.6s infinite alternate; }
-@keyframes hw-pan { from { transform: none; } to { transform: translate3d(-3.5%, -4%, 0) scale(1.05); } }
-.hw-img { position: absolute; inset: 0; background: var(--hw-src) center / cover no-repeat; }
-.hw-veil { position: absolute; inset: 0; background: color-mix(in srgb, var(--bg-2) 44%, transparent); }
-:root[data-theme="dark"] .hw-veil { background: color-mix(in srgb, var(--bg-2) 56%, transparent); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hw-veil { background: color-mix(in srgb, var(--bg-2) 56%, transparent); } }
-.hero-wall.is-off .hw-pan { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .hw-pan { transition: opacity .6s ease; transform: none; } .hw-pan.is-ready { animation: none; } }
-@media (max-width: 899.98px) { .hw-img { background-size: 1100px auto; } }
-
-/* ?bake: the live wall that tools/bake-hero.js photographs (plain cards, blurred once at half size) */
-.hero-wall.is-bake { position: fixed; inset: 0; height: 100vh; z-index: 2147483647; mask-image: none; -webkit-mask-image: none; background: var(--bg-2); }
-.is-bake .hw-scale { position: absolute; inset: 0; }
-.is-bake .hw-plane { position: absolute; left: 50%; top: 50%; width: max(2100px, 150vw); height: 2800px; margin: -1400px 0 0 calc(max(2100px, 150vw) / -2);
-  display: flex; gap: 18px; transform: perspective(1600px) rotateX(28deg) rotateZ(-14deg); filter: blur(13px) saturate(1.45); }
-@supports (zoom: .5) { .is-bake .hw-scale { transform: scale(2); } .is-bake .hw-plane { zoom: .5; filter: blur(6.5px) saturate(1.45); } }
-.is-bake .hw-col { flex: 1; min-width: 0; }
-.is-bake .hw-track { display: flex; flex-direction: column; gap: 18px; transform: translateY(var(--o)); }
-.is-bake .hw-tile { display: block; flex: none; overflow: hidden; border-radius: 22px; background: #fff; box-shadow: 0 0 0 1px rgba(15, 15, 15, .06), 0 18px 34px -24px rgba(15, 15, 15, .45); }
-.is-bake .hw-tile img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.15); }
-.is-bake.is-mask { background: transparent; } html:has(.is-mask), html:has(.is-mask) body { background: transparent !important; } html:has(.is-mask) body * { visibility: hidden; } html:has(.is-mask) body .is-mask, html:has(.is-mask) body .is-mask * { visibility: visible; } .is-mask .hw-tile { box-shadow: none; } .is-mask .hw-tile img { visibility: hidden !important; }
-@supports (corner-shape: squircle) { .is-bake .hw-tile { corner-shape: squircle; border-radius: 34px; } }
 
 /* Phones: a balanced hero that uses the width. The headline is bigger with evenly balanced lines, the line
    under it is balanced too, and the two buttons are the same full width. */
@@ -4171,4 +4140,60 @@ html.lr-lock { overflow: hidden; }
 
 /* ---------- Image lock: no dragging, selecting, long-press saving or printing the site's pictures ---------- */
 img:not([src^="blob:"]):not([src^="data:"]) { -webkit-user-drag: none; user-drag: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-@media print { img:not([src^="blob:"]):not([src^="data:"]), .hero-wall { visibility: hidden !important; } }
+@media print { img:not([src^="blob:"]):not([src^="data:"]) { visibility: hidden !important; } }
+
+/* ---------- Home hero, split: the words on the far left, search and buttons on the far right ---------- */
+@media (min-width: 900px) {
+  .hero-copy.is-split { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); align-items: end; gap: clamp(28px, 4vw, 72px);
+    text-align: start; padding: clamp(18px, 3vw, 48px) 0 clamp(36px, 4.5vw, 64px); }
+  .is-split .hero-words h1 { margin: 0 0 clamp(14px, 1.6vw, 22px); max-width: none; font-size: clamp(40px, 4.7vw, 82px); }
+  .is-split .hero-sub { margin: 0; max-width: 34em; }
+  .is-split .rot { transform-origin: 0 75%; }
+  .is-split .hero-side { display: flex; flex-direction: column; align-items: stretch; gap: 18px; padding-bottom: 6px; }
+  .is-split .hsearch { width: 100%; margin: 0; }
+  .is-split .hsearch-tags { justify-content: flex-start; }
+  .is-split .hero-ctas { justify-content: flex-start; margin: 4px 0 0; }
+}
+/* phones: one column, left-aligned, search first as before */
+@media (max-width: 899.98px) {
+  .hero-copy.is-split { display: flex; flex-direction: column; text-align: start; }
+  .is-split .hero-words, .is-split .hero-side { display: contents; }
+  .is-split .hsearch { order: -1; }
+  .is-split .hero-words h1 { margin-left: 0; margin-right: 0; }
+  .is-split .hero-sub { margin: 0; }
+  .is-split .hsearch-tags { justify-content: flex-start; }
+  .is-split .hero-ctas { margin-left: 0; margin-right: 0; }
+}
+
+/* Home hero, layout B: a four-corner grid. Headline top-left, search top-right; under a hairline, the
+   line about the files bottom-left and the buttons bottom-right. */
+@media (min-width: 900px) {
+  .hero-copy.is-split { grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); grid-template-areas: "title search" "sub ctas"; align-items: start; row-gap: 0; }
+  .is-split .hero-words, .is-split .hero-side { display: contents; }
+  .is-split .hero-words h1 { grid-area: title; margin: 0 0 clamp(26px, 3vw, 44px); text-wrap: balance; }
+  .is-split .hsearch { grid-area: search; align-self: start; margin-top: 10px; }
+  .is-split .hero-sub { grid-area: sub; border-top: 1px solid var(--line-2); padding-top: 22px; max-width: none; }
+  .is-split .hero-sub br { display: none; }
+  .is-split .hero-ctas { grid-area: ctas; border-top: 1px solid var(--line-2); padding-top: 18px; margin: 0; justify-content: flex-end; }
+}
+
+/* ---------- Home hero background: a slowly moving Sunset gradient ----------
+   Four soft blobs of colour (coral, pink, amber, lilac) drift and blend on a warm base. Only their
+   position and size animate, so it stays smooth; it holds still for reduced motion and while off screen. */
+.hero-panel { --mesh-base: #fff6f1; --mesh-o: .62; background: var(--mesh-base); isolation: isolate; }
+:root[data-theme="dark"] .hero-panel { --mesh-base: #140d0e; --mesh-o: .42; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero-panel { --mesh-base: #140d0e; --mesh-o: .42; } }
+.hero-mesh { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.hero-mesh i { position: absolute; width: var(--s); aspect-ratio: 1; left: var(--x); top: var(--y); border-radius: 50%;
+  background: radial-gradient(closest-side, var(--c) 0%, color-mix(in srgb, var(--c) 55%, transparent) 45%, transparent 100%);
+  opacity: var(--mesh-o); will-change: transform; animation: mesh-drift var(--d) ease-in-out var(--dl) infinite alternate; }
+@keyframes mesh-drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(var(--mx1), var(--my1), 0) scale(1.12); }
+  66% { transform: translate3d(var(--mx2), var(--my2), 0) scale(.94); }
+  100% { transform: translate3d(var(--mx3), var(--my3), 0) scale(1.06); }
+}
+.hero-panel.is-off .hero-mesh i { animation-play-state: paused; }
+@media (max-width: 899.98px) { .hero-mesh i { width: calc(var(--s) * 1.8); } }
+@media (prefers-reduced-motion: reduce) { .hero-mesh i { animation: none; } }
+@media (max-width: 899.98px) { .is-split .rot.is-fixed > span { right: auto; text-align: left; } .is-split .rot.is-play > span { transform-origin: 0 75%; } }
