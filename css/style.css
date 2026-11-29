@@ -3898,46 +3898,66 @@ html.lr-lock { overflow: hidden; }
    rail, which slides out on hover. The fold button is hidden there, as the rail can't stay open. */
 :root[data-rail-auto] .side-fold { display: none; }
 
-/* ---------- Hero wall (home): a tilted wall of real files drifting behind the headline ---------- */
-.hero-wall { position: absolute; left: 0; right: 0; top: 0; z-index: 0; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 1.2s var(--ease);
-  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 50%, rgba(0,0,0,.55) 75%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 50%, rgba(0,0,0,.55) 75%, transparent 100%); }
-.hero-wall.is-in { opacity: 1; }
-.hw-plane { position: absolute; left: 50%; top: 50%; width: max(2100px, 150vw); height: 2800px; margin: -1400px 0 0 calc(max(2100px, 150vw) / -2);
-  display: flex; gap: 18px; transform: perspective(1600px) rotateX(28deg) rotateZ(-14deg); transform-origin: 50% 50%; }
-.hw-col { flex: 1; min-width: 0; }
-.hw-track { display: flex; flex-direction: column; gap: 18px; animation: hw-drift var(--d, 80s) linear infinite; animation-delay: var(--o, 0s); will-change: transform; }
-.hw-col:nth-child(even) .hw-track { animation-direction: reverse; }
-@keyframes hw-drift { from { transform: translateY(0); } to { transform: translateY(calc(-50% - 9px)); } }
-.hw-tile { display: block; flex: none; overflow: hidden; border-radius: 22px; background: #fff; box-shadow: 0 0 0 1px rgba(15, 15, 15, .06), 0 18px 34px -24px rgba(15, 15, 15, .45); }
-.hw-tile img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.15); }
-/* the veil: the panel's own colour, thick behind the words and thin at the edges, so the text stays clear */
-.hw-veil { position: absolute; inset: 0; background:
-  radial-gradient(52% 54% at 50% 46%, color-mix(in srgb, var(--bg-2) 95%, transparent) 0%, color-mix(in srgb, var(--bg-2) 84%, transparent) 42%, color-mix(in srgb, var(--bg-2) 22%, transparent) 100%); }
-.hero-wall.is-off .hw-track, html.is-scrolling .hw-track { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .hw-track { animation: none; } }
-@media (max-width: 899.98px) {
-  .hw-plane { width: 1100px; height: 1800px; margin: -900px 0 0 -550px; gap: 14px; }
-  .hw-track { gap: 14px; }
-  .hw-tile { border-radius: 18px; }
-  .hw-veil { background: radial-gradient(80% 60% at 50% 46%, color-mix(in srgb, var(--bg-2) 94%, transparent) 0%, color-mix(in srgb, var(--bg-2) 84%, transparent) 55%, color-mix(in srgb, var(--bg-2) 45%, transparent) 100%); }
+/* ---------- Hero wall (home): a frosted wall of glossy files behind the headline ----------
+   One pre-made image (assets/home/hero-wall-*.webp, made by tools/bake-hero.js), so nothing is blurred or
+   redrawn while it moves: the browser only slides finished layers around. */
+.hero-wall { position: absolute; left: 0; right: 0; top: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 50%, rgba(0,0,0,.55) 75%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 50%, rgba(0,0,0,.55) 75%, transparent 100%);
+  --hw-src: url(../assets/home/hero-wall-light.webp); }
+:root[data-theme="dark"] .hero-wall { --hw-src: url(../assets/home/hero-wall-dark.webp); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero-wall { --hw-src: url(../assets/home/hero-wall-dark.webp); } }
+/* depth: shifts a little against the pointer and lags the scroll (set from the script) */
+.hw-depth { position: absolute; inset: -40px; will-change: transform; }
+/* fades in once the image has loaded, settling from a slight zoom, then drifts slowly back and forth */
+.hw-pan { position: absolute; inset: -5%; opacity: 0; transform: scale(1.08); transition: opacity 1.4s cubic-bezier(.2,.7,.2,1), transform 2.6s cubic-bezier(.2,.7,.2,1); will-change: transform, opacity; }
+.hw-pan.is-ready { opacity: 1; transform: none; animation: hw-pan 50s ease-in-out 2.6s infinite alternate; }
+@keyframes hw-pan { from { transform: none; } to { transform: translate3d(-3.5%, -4%, 0) scale(1.05); } }
+.hw-img, .hw-shine { position: absolute; inset: 0; }
+.hw-img { background: var(--hw-src) center / cover no-repeat; }
+/* the shine: a band of light that glides across the glossy cards only (masked to the tiles) every 9 s */
+.hw-shine { overflow: hidden; -webkit-mask: url(../assets/home/hero-wall-mask.webp) center / cover no-repeat; mask: url(../assets/home/hero-wall-mask.webp) center / cover no-repeat; }
+.hw-shine i { position: absolute; top: -20%; bottom: -20%; left: 0; width: 30%; mix-blend-mode: plus-lighter; transform: translateX(-120%) skewX(-18deg); will-change: transform;
+  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.14) 28%, rgba(255,255,255,.95) 50%, rgba(255,255,255,.14) 72%, rgba(255,255,255,0) 100%);
+  animation: hw-shine 9s cubic-bezier(.45,.05,.25,1) 3s infinite; }
+@keyframes hw-shine { 0% { transform: translateX(-120%) skewX(-18deg); } 38%, 100% { transform: translateX(330%) skewX(-18deg); } }
+/* glass: an even tint, a touch clearer behind the words, with the edges falling into shadow */
+.hw-veil { position: absolute; inset: 0;
+  background: radial-gradient(46% 40% at 50% 50%, color-mix(in srgb, var(--bg-2) 46%, transparent), transparent 100%), color-mix(in srgb, var(--bg-2) 46%, transparent); }
+.hw-veil::before { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 140px 10px rgba(0,0,0,.16), inset 0 26px 40px -24px rgba(0,0,0,.18); }
+:root[data-theme="dark"] .hw-veil { background: radial-gradient(46% 40% at 50% 50%, color-mix(in srgb, var(--bg-2) 46%, transparent), transparent 100%), color-mix(in srgb, var(--bg-2) 56%, transparent); }
+:root[data-theme="dark"] .hw-veil::before { box-shadow: inset 0 0 160px 20px rgba(0,0,0,.5), inset 0 26px 40px -24px rgba(0,0,0,.4); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hw-veil { background: radial-gradient(46% 40% at 50% 50%, color-mix(in srgb, var(--bg-2) 46%, transparent), transparent 100%), color-mix(in srgb, var(--bg-2) 56%, transparent); }
+  :root:not([data-theme="light"]) .hw-veil::before { box-shadow: inset 0 0 160px 20px rgba(0,0,0,.5), inset 0 26px 40px -24px rgba(0,0,0,.4); }
 }
-@supports (corner-shape: squircle) { .hw-tile { corner-shape: squircle; border-radius: 34px; } }
+/* film grain: a fine speckle drawn once and only moved, so it flickers like film */
+.hw-grain { position: absolute; inset: -128px; background: url(../assets/home/hero-grain.png) repeat; opacity: .9; animation: hw-grain .9s steps(6) infinite; will-change: transform; }
+@keyframes hw-grain { 0% { transform: translate(0,0); } 17% { transform: translate(-37px, 22px); } 33% { transform: translate(51px, -40px); } 50% { transform: translate(-12px, 61px); } 67% { transform: translate(70px, 14px); } 83% { transform: translate(-58px, -29px); } 100% { transform: translate(0,0); } }
+.hero-wall.is-off .hw-pan, .hero-wall.is-off .hw-shine i, .hero-wall.is-off .hw-grain { animation-play-state: paused; }
+/* the words lifted off the glass */
+.hero h1 { text-shadow: 0 1px 0 color-mix(in srgb, var(--bg-2) 70%, transparent), 0 8px 34px color-mix(in srgb, var(--bg-2) 90%, transparent); }
+.hero-sub { text-shadow: 0 0 18px var(--bg-2), 0 0 6px color-mix(in srgb, var(--bg-2) 80%, transparent); }
+@media (prefers-reduced-motion: reduce) { .hw-pan { transition: opacity .6s ease; transform: none; } .hw-pan.is-ready, .hw-shine i, .hw-grain { animation: none; } }
 
-/* Hero wall under one even sheet of frosted glass: the blur is applied to the wall itself (before its 3D
-   tilt), so every tile is softened by the same amount, edges included. It's drawn at half resolution and
-   scaled back up, which looks the same blurred but costs a fraction to draw. */
-.hw-scale { position: absolute; inset: 0; }
-.hw-plane { filter: blur(13px) saturate(1.45); }
-@supports (zoom: .5) {
-  .hw-scale { transform: scale(2); transform-origin: 50% 50%; }
-  .hw-plane { zoom: .5; filter: blur(6.5px) saturate(1.45); }
-}
-/* one flat tint over the whole wall (no thicker or thinner spots), plus a fine glass grain */
-.hw-veil { background: color-mix(in srgb, var(--bg-2) 44%, transparent) !important; }
-.hw-veil::after { content: ""; position: absolute; inset: 0; opacity: .14; mix-blend-mode: overlay; background-size: 160px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-:root[data-theme="dark"] .hw-veil { background: color-mix(in srgb, var(--bg-2) 56%, transparent) !important; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hw-veil { background: color-mix(in srgb, var(--bg-2) 56%, transparent) !important; } }
+/* phones: cards at the same size as on a laptop, and a lighter grain */
+@media (max-width: 899.98px) { .hw-img { background-size: 1100px auto; } .hw-grain { opacity: .55; } }
+
+/* ?bake: the live wall that tools/bake-hero.js photographs (glossy cards, blurred once at half size) */
+.hero-wall.is-bake { position: fixed; inset: 0; height: 100vh; z-index: 2147483647; mask-image: none; -webkit-mask-image: none; background: var(--bg-2); }
+.is-bake .hw-scale { position: absolute; inset: 0; }
+.is-bake .hw-plane { position: absolute; left: 50%; top: 50%; width: max(2100px, 150vw); height: 2800px; margin: -1400px 0 0 calc(max(2100px, 150vw) / -2);
+  display: flex; gap: 18px; transform: perspective(1600px) rotateX(28deg) rotateZ(-14deg); filter: blur(13px) saturate(1.45); }
+@supports (zoom: .5) { .is-bake .hw-scale { transform: scale(2); } .is-bake .hw-plane { zoom: .5; filter: blur(6.5px) saturate(1.45); } }
+.is-bake .hw-col { flex: 1; min-width: 0; }
+.is-bake .hw-track { display: flex; flex-direction: column; gap: 18px; transform: translateY(var(--o)); }
+.is-bake .hw-tile { position: relative; display: block; flex: none; overflow: hidden; border-radius: 22px; background: #fff;
+  box-shadow: 0 0 0 1px rgba(15,15,15,.06), 0 40px 60px -28px rgba(0,0,0,.55), 0 14px 24px -14px rgba(0,0,0,.35); }
+.is-bake .hw-tile img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.15); }
+.is-bake .hw-tile::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(140deg, rgba(255,255,255,.62) 0%, rgba(255,255,255,.18) 26%, rgba(255,255,255,0) 46%), linear-gradient(0deg, rgba(0,0,0,.14), rgba(0,0,0,0) 38%);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.75), inset 0 -2px 0 rgba(0,0,0,.08); }
+.is-bake.is-mask { background: transparent; } html:has(.is-mask), html:has(.is-mask) body { background: transparent !important; } html:has(.is-mask) body * { visibility: hidden; } html:has(.is-mask) body .is-mask, html:has(.is-mask) body .is-mask * { visibility: visible; } .is-mask .hw-tile { box-shadow: none; } .is-mask .hw-tile img, .is-mask .hw-tile::after { visibility: hidden !important; }
+@supports (corner-shape: squircle) { .is-bake .hw-tile { corner-shape: squircle; border-radius: 34px; } }
 
 /* Phones: a balanced hero that uses the width. The headline is bigger with evenly balanced lines, the line
    under it is balanced too, and the two buttons are the same full width. */

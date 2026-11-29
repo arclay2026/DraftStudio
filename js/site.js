@@ -950,10 +950,19 @@
         return `<div class="pin-col"><div class="pin-track">${tiles}${tiles}</div></div>`;
       }).join("");
       const tracks = $$(".pin-track", wall);
+      // load every tile first (no lazy loading: tiles scroll into view on their own), so nothing pops in mid-drift
+      const imgs = $$("img", wall);
+      imgs.forEach(im => { im.loading = "eager"; im.decoding = "async"; });
       if (!tracks[0].animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       const anims = tracks.map((t, c) => t.animate(
         c % 2 ? [{ transform: "translateY(-50%)" }, { transform: "translateY(0)" }] : [{ transform: "translateY(0)" }, { transform: "translateY(-50%)" }],
         { duration: 30000 + c * 7000, iterations: Infinity }));
+      let loaded = false, seen = false;
+      anims.forEach(a => a.pause());
+      const run = () => anims.forEach(a => (loaded && seen ? a.play() : a.pause()));
+      const done = () => { if (!loaded) { loaded = true; run(); } };
+      Promise.all(imgs.map(im => (im.decode ? im.decode().catch(() => {}) : Promise.resolve()))).then(done);
+      setTimeout(done, 4000);   // never wait forever on a slow image
       let rate = 1, target = 1, raf = 0;   // ease the speed up and down instead of jumping
       const step = () => {
         rate += (target - rate) * .06;
@@ -965,7 +974,8 @@
       const card = wall.closest(".cat") || wall;
       card.addEventListener("mouseenter", () => { if (matchMedia("(hover: hover)").matches) speed(4.5); });
       card.addEventListener("mouseleave", () => speed(1));
-      if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => anims.forEach(a => (e.isIntersecting ? a.play() : a.pause())))).observe(wall);
+      if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => { seen = e.isIntersecting; run(); })).observe(wall);
+      else { seen = true; run(); }
     };
     // Logos: the newest logos, each on its brand colour and on white (alternating so neighbours differ)
     const logoWall = $("[data-logo-pins]");
@@ -1072,32 +1082,57 @@
   function heroWall() {
     const panel = $("[data-hero]"), copy = panel && $(".hero-copy", panel);
     if (!panel || !copy) return;
-    const look = it => [(it.gallery && it.gallery[0]) || it.preview, it.preview];
-    const logos = items.filter(it => it.category === "Logos" && !it.sold).slice(0, 6);
-    const mocks = items.filter(it => it.category === "Mockups").slice(0, 4).map(it => it.preview);
-    const pics = [];
-    logos.forEach((it, i) => { const [a, b] = look(it); pics.push(a); if (mocks[i]) pics.push(mocks[i]); pics.push(b); });
-    if (pics.length < 4) return;
-    const SHAPE = [1, 1.25, .8, 1, 1.3, .75, 1, 1.2, .9];
-    const COLS = 9, PER = 9;
-    const col = c => {
-      let h = "";
-      for (let i = 0; i < PER; i++) {
-        const src = pics[(i + c * 3) % pics.length];
-        h += `<span class="hw-tile" style="aspect-ratio:1 / ${SHAPE[(i + c * 2) % SHAPE.length]}"><img ${imgSrc(src, "sm")} alt="" loading="lazy" decoding="async"></span>`;
-      }
-      return `<div class="hw-col"><div class="hw-track" style="--d:${70 + c * 9}s;--o:-${c * 7}s">${h}${h}</div></div>`;
-    };
     const wall = document.createElement("div");
     wall.className = "hero-wall"; wall.setAttribute("aria-hidden", "true");
-    wall.innerHTML = `<div class="hw-scale"><div class="hw-plane">${Array.from({ length: COLS }, (_, c) => col(c)).join("")}</div></div><i class="hw-veil"></i>`;
+    // ?bake: build the live wall of real files, which tools/bake-hero.js photographs into the still images
+    if (/[?&]bake\b/.test(location.search)) {
+      const look = it => [(it.gallery && it.gallery[0]) || it.preview, it.preview];
+      const logos = items.filter(it => it.category === "Logos" && !it.sold).slice(0, 6);
+      const mocks = items.filter(it => it.category === "Mockups").slice(0, 4).map(it => it.preview);
+      const pics = [];
+      logos.forEach((it, i) => { const [a, b] = look(it); pics.push(a); if (mocks[i]) pics.push(mocks[i]); pics.push(b); });
+      const SHAPE = [1, 1.25, .8, 1, 1.3, .75, 1, 1.2, .9];
+      const col = c => {
+        let h = "";
+        for (let i = 0; i < 9; i++) h += `<span class="hw-tile" style="aspect-ratio:1 / ${SHAPE[(i + c * 2) % SHAPE.length]}"><img src="${esc(pics[(i + c * 3) % pics.length])}" alt=""></span>`;
+        return `<div class="hw-col"><div class="hw-track" style="--o:-${c * 63}px">${h}${h}</div></div>`;
+      };
+      wall.classList.add("is-bake"); if (/[?&]bake=mask\b/.test(location.search)) wall.classList.add("is-mask");
+      wall.innerHTML = `<div class="hw-scale"><div class="hw-plane">${Array.from({ length: 9 }, (_, c) => col(c)).join("")}</div></div>`;
+      panel.prepend(wall);
+      return;
+    }
+    // The wall is one pre-made image (a tilted, frosted wall of glossy cards), so nothing is blurred or
+    // redrawn while it moves. Layers, back to front: the image with a band of light sweeping across the
+    // cards, the glass tint with shadowed edges, and a fine film grain. It fades in only once the image has
+    // fully loaded, then drifts slowly; it shifts a little against the pointer and lags the scroll, which is
+    // what puts it behind the words.
+    wall.innerHTML = `<div class="hw-depth"><div class="hw-pan"><div class="hw-img"></div><div class="hw-shine"><i></i></div></div></div><i class="hw-veil"></i><i class="hw-grain"></i>`;
     panel.prepend(wall);
+    const depth = $(".hw-depth", wall), pan = $(".hw-pan", wall);
     // the wall covers the headline area only, so it can fade out before the banner below it
     const fit = () => { wall.style.height = copy.offsetTop + copy.offsetHeight + 40 + "px"; };
     fit(); addEventListener("resize", fit);
     if (document.fonts) document.fonts.ready.then(fit);
+    const src = (getComputedStyle(pan).getPropertyValue("--hw-src").match(/url\(["']?([^"')]+)/) || [])[1];
+    const ready = () => requestAnimationFrame(() => pan.classList.add("is-ready"));
+    if (src) { const im = new Image(); im.src = src; (im.decode ? im.decode() : Promise.resolve()).then(ready, ready); } else ready();
     if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => wall.classList.toggle("is-off", !e.isIntersecting))).observe(wall);
-    requestAnimationFrame(() => wall.classList.add("is-in"));
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+    const loop = () => {
+      x += (tx - x) * .07; y += (ty - y) * .07;
+      depth.style.transform = `translate3d(${x.toFixed(2)}px, ${(y + Math.min(scrollY, 900) * .3).toFixed(2)}px, 0)`;
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > .05 ? requestAnimationFrame(loop) : 0;
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+    panel.addEventListener("pointermove", e => {
+      if (e.pointerType !== "mouse") return;
+      const r = panel.getBoundingClientRect();
+      tx = -((e.clientX - r.left) / r.width - .5) * 32; ty = -((e.clientY - r.top) / r.height - .5) * 32; kick();
+    });
+    panel.addEventListener("pointerleave", () => { tx = ty = 0; kick(); });
+    addEventListener("scroll", () => { if (scrollY < 1200) kick(); }, { passive: true });
   }
 
   function heroFx() {
