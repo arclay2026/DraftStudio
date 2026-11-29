@@ -3930,8 +3930,8 @@ html.lr-lock { overflow: hidden; }
   :root:not([data-theme="light"]) .hw-veil { background: radial-gradient(46% 40% at 50% 50%, color-mix(in srgb, var(--bg-2) 46%, transparent), transparent 100%), color-mix(in srgb, var(--bg-2) 56%, transparent); }
   :root:not([data-theme="light"]) .hw-veil::before { box-shadow: inset 0 0 160px 20px rgba(0,0,0,.5), inset 0 26px 40px -24px rgba(0,0,0,.4); }
 }
-/* film grain: a fine speckle drawn once and only moved, so it flickers like film */
-.hw-grain { position: absolute; inset: -128px; background: url(../assets/home/hero-grain.png) repeat; opacity: .9; animation: hw-grain .9s steps(6) infinite; will-change: transform; }
+/* film grain: switched off (display: none) while the background is re-done in Photoshop with its own grain */
+.hw-grain { display: none; position: absolute; inset: -128px; background: url(../assets/home/hero-grain.png) repeat; opacity: .9; animation: hw-grain .9s steps(6) infinite; will-change: transform; }
 @keyframes hw-grain { 0% { transform: translate(0,0); } 17% { transform: translate(-37px, 22px); } 33% { transform: translate(51px, -40px); } 50% { transform: translate(-12px, 61px); } 67% { transform: translate(70px, 14px); } 83% { transform: translate(-58px, -29px); } 100% { transform: translate(0,0); } }
 .hero-wall.is-off .hw-pan, .hero-wall.is-off .hw-shine i, .hero-wall.is-off .hw-grain { animation-play-state: paused; }
 /* the words lifted off the glass */

@@ -1209,7 +1209,7 @@
     if (box) {
       const slides = items.filter(i => slug(i.category) === "mockups").slice(0, 5);
       if (!slides.length) slides.push(...items.slice(0, 3));
-      const pos = { "t-shirt-mockup-one": "30%", "hoodie-mockup-one": "42%" };
+      const pos = { "hoodie-mockup": "42%", "magazine-cover-mockup": "45%", "logo-sign-mockup": "40%" };
       box.insertAdjacentHTML("afterbegin", slides.map((it, n) => `<figure class="slide${n === 0 ? " is-on" : ""}" style="--pos:${pos[it.id] || "40%"}"><img ${imgSet(it.preview, "(max-width: 900px) 92vw, 60vw")} alt="${esc(it.title)}"${n ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async"></figure>`).join(""));
       const figs = $$(".slide", box), bars = $(".slides-bars", box), link = $(".slides-link", box), title = $("[data-slide-title]", box);
       bars.innerHTML = slides.length > 1 ? slides.map(() => "<i></i>").join("") : "";
@@ -1884,7 +1884,8 @@
       </div>` : `
       ${it.requires ? `<div class="notice">${icon("lightbulb")}<span>This file needs <b>${esc(it.requires)}</b> (or free Photopea in your browser).</span></div>` : ""}
       ${zip ? `<a class="btn btn-dl dl-all" href="${esc(zip.path)}" download>${icon("download")} Download all${zip.size ? " · " + esc(zip.size) : ""}</a>` : ""}
-      ${picker}`;
+      ${picker}
+      ${!(it.files || []).length ? `<span class="btn dl-soon" aria-disabled="true">${icon("download")} File coming soon</span>` : ""}`;
     return `
           <div class="item-media">
             <button class="frame" type="button" data-zoom aria-label="Zoom preview" style="--ar:${arOf(it.preview)}">
@@ -1899,7 +1900,7 @@
             <p class="desc">${esc(it.description || "")}</p>
             <dl class="specs">
               ${it.specs ? `<div><dt>Size</dt><dd>${esc(it.specs)}</dd></div>` : ""}
-              <div><dt>Formats</dt><dd>${fmts.join(", ")}</dd></div>
+              <div><dt>Formats</dt><dd>${fmts.length ? fmts.join(", ") : it.requires === "Adobe Photoshop" ? "PSD (coming soon)" : "Coming soon"}</dd></div>
               ${it.requires ? `<div><dt>Opens in</dt><dd>${esc(it.requires)}</dd></div>` : ""}
               <div><dt>Added</dt><dd>${it.date ? new Date(it.date + "T00:00").toLocaleDateString(LANG, { day: "numeric", month: "long", year: "numeric" }) : "—"}</dd></div>
               <div><dt>License</dt><dd>${isPaid(it) ? "Exclusive, full rights to the buyer" : "Free for personal &amp; commercial use"}</dd></div>

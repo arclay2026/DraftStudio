@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://arclay2026.github.io/DraftStudio/</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://arclay2026.github.io/DraftStudio/"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://arclay2026.github.io/DraftStudio/?lang=fr"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://arclay2026.github.io/DraftStudio/?lang=es"/>
@@ -12,7 +12,7 @@
   </url>
   <url>
     <loc>https://arclay2026.github.io/DraftStudio/browse.html</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://arclay2026.github.io/DraftStudio/browse.html"/>
     <xhtml:link rel="alternate" hreflang="fr" href="https://arclay2026.github.io/DraftStudio/browse.html?lang=fr"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://arclay2026.github.io/DraftStudio/browse.html?lang=es"/>
@@ -101,26 +101,59 @@
     <xhtml:link rel="alternate" hreflang="zh" href="https://arclay2026.github.io/DraftStudio/pricing.html?lang=zh"/>
   </url>
   <url>
-    <loc>https://arclay2026.github.io/DraftStudio/d/hoodie-mockup-one.html</loc>
-    <lastmod>2026-09-29</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://arclay2026.github.io/DraftStudio/d/hoodie-mockup-one.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://arclay2026.github.io/DraftStudio/d/hoodie-mockup-one.html?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://arclay2026.github.io/DraftStudio/d/hoodie-mockup-one.html?lang=es"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://arclay2026.github.io/DraftStudio/d/hoodie-mockup-one.html?lang=pt"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://arclay2026.github.io/DraftStudio/d/hoodie-mockup-one.html?lang=ar"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://arclay2026.github.io/DraftStudio/d/hoodie-mockup-one.html?lang=zh"/>
-    <image:image><image:loc>https://arclay2026.github.io/DraftStudio/previews/hoodie-mockup-one.jpg</image:loc></image:image>
+    <loc>https://arclay2026.github.io/DraftStudio/d/business-card-mockup.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://arclay2026.github.io/DraftStudio/d/business-card-mockup.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://arclay2026.github.io/DraftStudio/d/business-card-mockup.html?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://arclay2026.github.io/DraftStudio/d/business-card-mockup.html?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://arclay2026.github.io/DraftStudio/d/business-card-mockup.html?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://arclay2026.github.io/DraftStudio/d/business-card-mockup.html?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://arclay2026.github.io/DraftStudio/d/business-card-mockup.html?lang=zh"/>
+    <image:image><image:loc>https://arclay2026.github.io/DraftStudio/previews/business-card-mockup.jpg</image:loc></image:image>
   </url>
   <url>
-    <loc>https://arclay2026.github.io/DraftStudio/d/t-shirt-mockup-one.html</loc>
-    <lastmod>2026-09-28</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="https://arclay2026.github.io/DraftStudio/d/t-shirt-mockup-one.html"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://arclay2026.github.io/DraftStudio/d/t-shirt-mockup-one.html?lang=fr"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://arclay2026.github.io/DraftStudio/d/t-shirt-mockup-one.html?lang=es"/>
-    <xhtml:link rel="alternate" hreflang="pt" href="https://arclay2026.github.io/DraftStudio/d/t-shirt-mockup-one.html?lang=pt"/>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://arclay2026.github.io/DraftStudio/d/t-shirt-mockup-one.html?lang=ar"/>
-    <xhtml:link rel="alternate" hreflang="zh" href="https://arclay2026.github.io/DraftStudio/d/t-shirt-mockup-one.html?lang=zh"/>
-    <image:image><image:loc>https://arclay2026.github.io/DraftStudio/previews/t-shirt-mockup-one.jpg</image:loc></image:image>
+    <loc>https://arclay2026.github.io/DraftStudio/d/hoodie-mockup.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://arclay2026.github.io/DraftStudio/d/hoodie-mockup.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://arclay2026.github.io/DraftStudio/d/hoodie-mockup.html?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://arclay2026.github.io/DraftStudio/d/hoodie-mockup.html?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://arclay2026.github.io/DraftStudio/d/hoodie-mockup.html?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://arclay2026.github.io/DraftStudio/d/hoodie-mockup.html?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://arclay2026.github.io/DraftStudio/d/hoodie-mockup.html?lang=zh"/>
+    <image:image><image:loc>https://arclay2026.github.io/DraftStudio/previews/hoodie-mockup.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://arclay2026.github.io/DraftStudio/d/magazine-cover-mockup.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://arclay2026.github.io/DraftStudio/d/magazine-cover-mockup.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://arclay2026.github.io/DraftStudio/d/magazine-cover-mockup.html?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://arclay2026.github.io/DraftStudio/d/magazine-cover-mockup.html?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://arclay2026.github.io/DraftStudio/d/magazine-cover-mockup.html?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://arclay2026.github.io/DraftStudio/d/magazine-cover-mockup.html?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://arclay2026.github.io/DraftStudio/d/magazine-cover-mockup.html?lang=zh"/>
+    <image:image><image:loc>https://arclay2026.github.io/DraftStudio/previews/magazine-cover-mockup.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://arclay2026.github.io/DraftStudio/d/logo-sign-mockup.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://arclay2026.github.io/DraftStudio/d/logo-sign-mockup.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://arclay2026.github.io/DraftStudio/d/logo-sign-mockup.html?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://arclay2026.github.io/DraftStudio/d/logo-sign-mockup.html?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://arclay2026.github.io/DraftStudio/d/logo-sign-mockup.html?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://arclay2026.github.io/DraftStudio/d/logo-sign-mockup.html?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://arclay2026.github.io/DraftStudio/d/logo-sign-mockup.html?lang=zh"/>
+    <image:image><image:loc>https://arclay2026.github.io/DraftStudio/previews/logo-sign-mockup.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://arclay2026.github.io/DraftStudio/d/iphone-15-pro-max-mockup.html</loc>
+    <lastmod>2026-11-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://arclay2026.github.io/DraftStudio/d/iphone-15-pro-max-mockup.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://arclay2026.github.io/DraftStudio/d/iphone-15-pro-max-mockup.html?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://arclay2026.github.io/DraftStudio/d/iphone-15-pro-max-mockup.html?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="pt" href="https://arclay2026.github.io/DraftStudio/d/iphone-15-pro-max-mockup.html?lang=pt"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://arclay2026.github.io/DraftStudio/d/iphone-15-pro-max-mockup.html?lang=ar"/>
+    <xhtml:link rel="alternate" hreflang="zh" href="https://arclay2026.github.io/DraftStudio/d/iphone-15-pro-max-mockup.html?lang=zh"/>
+    <image:image><image:loc>https://arclay2026.github.io/DraftStudio/previews/iphone-15-pro-max-mockup.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://arclay2026.github.io/DraftStudio/d/kaven-logo.html</loc>

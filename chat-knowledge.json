@@ -7,22 +7,20 @@
  },
  "files": [
   {
-   "id": "hoodie-mockup-one",
-   "title": "Hoodie Mockup — Flat Lay",
+   "id": "business-card-mockup",
+   "title": "Business Card Mockup — Chrome Rails",
    "category": "Mockups",
-   "formats": [
-    "PSD"
-   ],
-   "description": "A two-tone hoodie laid flat on concrete, styled with a branded coffee cup and burger wrapper on a tray. Drop your artwork into the smart object layers.",
-   "specs": "3456 × 4608 px · portrait",
+   "formats": [],
+   "description": "A business card resting on curved chrome rails against a soft grey studio backdrop. Swap in your front design through the smart object layer.",
+   "specs": "3543 × 5179 px · portrait",
    "tags": [
-    "hoodie",
-    "sweatshirt",
-    "apparel",
-    "merch",
-    "flat lay",
-    "cup",
-    "packaging",
+    "business card",
+    "card",
+    "stationery",
+    "branding",
+    "print",
+    "chrome",
+    "studio",
     "smart object"
    ],
    "price": "free",
@@ -30,20 +28,85 @@
    "requires": "Adobe Photoshop"
   },
   {
-   "id": "t-shirt-mockup-one",
-   "title": "T-Shirt Mockup — Held Up",
+   "id": "hoodie-mockup",
+   "title": "Hoodie Mockup — Flat Lay",
    "category": "Mockups",
-   "formats": [
-    "PSD"
-   ],
-   "description": "A ringer T-shirt held up against a clear blue sky. Place your artwork on the chest through the smart object layer.",
-   "specs": "3328 × 4864 px · portrait",
+   "formats": [],
+   "description": "A cream hoodie laid flat on concrete, styled with a coffee cup and a burger on a steel tray. Drop your artwork onto the chest through the smart object layer.",
+   "specs": "1737 × 2315 px · portrait",
    "tags": [
-    "t-shirt",
-    "tee",
+    "hoodie",
+    "sweatshirt",
     "apparel",
     "merch",
-    "sky",
+    "flat lay",
+    "streetwear",
+    "concrete",
+    "smart object"
+   ],
+   "price": "free",
+   "sold": false,
+   "requires": "Adobe Photoshop"
+  },
+  {
+   "id": "magazine-cover-mockup",
+   "title": "Magazine Cover Mockup — Red Chair",
+   "category": "Mockups",
+   "formats": [],
+   "description": "A magazine lying on a glossy red chair under a single dramatic spotlight. Place your cover design through the smart object layer.",
+   "specs": "3290 × 4699 px · portrait",
+   "tags": [
+    "magazine",
+    "cover",
+    "editorial",
+    "print",
+    "publication",
+    "chair",
+    "spotlight",
+    "smart object"
+   ],
+   "price": "free",
+   "sold": false,
+   "requires": "Adobe Photoshop"
+  },
+  {
+   "id": "logo-sign-mockup",
+   "title": "Outdoor Logo Sign Mockup — Hanging Round Sign",
+   "category": "Mockups",
+   "formats": [],
+   "description": "A round hanging shop sign on a sunlit stone facade, mounted on a navy bracket. Show off a logo or badge through the smart object layer.",
+   "specs": "1853 × 2565 px · portrait",
+   "tags": [
+    "sign",
+    "signage",
+    "shop sign",
+    "storefront",
+    "outdoor",
+    "logo",
+    "branding",
+    "round",
+    "smart object"
+   ],
+   "price": "free",
+   "sold": false,
+   "requires": "Adobe Photoshop"
+  },
+  {
+   "id": "iphone-15-pro-max-mockup",
+   "title": "iPhone 15 Pro Max Mockup — Floating Pair",
+   "category": "Mockups",
+   "formats": [],
+   "description": "Two titanium iPhone 15 Pro Max phones floating on a light grey backdrop, front and back. Put your app or website on the screen through the smart object layer.",
+   "specs": "2263 × 3395 px · portrait",
+   "tags": [
+    "iphone",
+    "phone",
+    "mobile",
+    "app",
+    "screen",
+    "device",
+    "ui",
+    "titanium",
     "smart object"
    ],
    "price": "free",
