@@ -377,7 +377,11 @@
     if (!cards.length) return;
     const W = grid.clientWidth - 1, cs = getComputedStyle(grid);
     const gap = parseFloat(cs.columnGap) || 0;
-    const H = parseFloat(cs.getPropertyValue("--rowh")) || 360;
+    // a shelf of logos (all square) is a plain four-across grid (two on phones), and a short last row
+    // keeps the same size instead of stretching
+    const allLogos = cards.every(c => c.classList.contains("is-logo"));
+    const cols = W < 600 ? 2 : 4;
+    const H = allLogos ? (W - gap * (cols - 1)) / cols - .5 : parseFloat(cs.getPropertyValue("--rowh")) || 360;
     const ar = c => parseFloat(c.style.getPropertyValue("--ar")) || 1;
     const fillOf = (sum, n) => (W - gap * (n - 1)) / sum;   // the height that makes a row exactly full
     const size = (row, h) => row.forEach(c => { c.style.width = Math.floor(ar(c) * h * 100) / 100 + "px"; });
@@ -396,7 +400,7 @@
     if (!row.length) { grid.classList.add("is-justified"); return; }
     // the last row fills the width too, unless that would blow it up; then it stays at the target height
     const last = fillOf(sum, row.length);
-    size(row, last > H * 1.5 ? H : last);
+    size(row, allLogos || last > H * 1.5 ? H : last);
     grid.classList.add("is-justified");
   };
   const justifyAll = () => $$(".grid").forEach(justify);
