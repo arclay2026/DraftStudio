@@ -1079,9 +1079,9 @@
         const latest = list[0];
         $("[data-drops-note]").textContent = latest ? `Last drop ${ago(latest.date)}` : "";
         if (!list.length) { drops.className = "drops is-empty"; drops.innerHTML = requestCard(c, true); reveal(drops); return; }
-        const [first, ...rest] = list;
-        drops.className = "drops is-whole n" + Math.min(rest.length, 4);
-        drops.innerHTML = `<div class="drops-row">${featuredDrop(first)}${requestCard(c)}</div>` + (rest.length ? `<div class="drops-strip">${rest.slice(0, 3).map(dropCard).join("")}</div>` : "");
+        // one row of the latest drops: whole pictures, all the same height, together filling the width
+        drops.className = "drops is-rail";
+        drops.innerHTML = list.map(it => `<a class="drop-tile reveal${slug(it.category) === "logos" ? " is-logo" : ""}" href="${itemUrl(it)}" style="--ar:${arOf(it.preview)}" aria-label="${esc(it.title)}"><img ${imgSrc(it.preview, "md")} alt="" loading="lazy" decoding="async"></a>`).join("");
         reveal(drops);
       };
       seg.addEventListener("click", e => {
