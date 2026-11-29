@@ -2074,7 +2074,7 @@
         <div class="wrap">
           <div class="sec-head"><div><span class="eyebrow"><span class="dot"></span>Keep going</span><h2>You might also like</h2></div>
           <a class="link-arrow" href="browse.html">Browse everything ${icon("arrow-right")}</a></div>
-          <div class="grid">${related.map(card).join("")}</div>
+          <div class="grid is-related">${related.map(card).join("")}</div>
         </div>
       </section>` : ""}`;
     bindItem(main, it);
@@ -2333,7 +2333,7 @@
         <section class="qv-more">
           <div class="qv-more-h"><h3>More ${esc((kind ? kind.name : it.category).toLowerCase())}</h3>
           <a class="link-arrow" href="browse.html?cat=${kind ? kind.slug : ""}">See all ${icon("arrow-right")}</a></div>
-          <div class="grid">${more.map(card).join("")}</div>
+          <div class="grid is-related">${more.map(card).join("")}</div>
         </section>` : "");
       bindItem(body, it);
       reveal(body);

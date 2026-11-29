@@ -145,6 +145,23 @@ window.DS = {
       featured: true
     },
     {
+      id: "luma-logo",
+      title: "Luma — Light Burst Logo",
+      category: "Logos",
+      description: "A rounded app-style icon with rays of light fanning out, in an electric blue-to-violet gradient with a mint glow, beside a clean Luma wordmark. Made for tech, apps and creative studios. Exclusive: sold once.",
+      specs: "Vector · any size (raster 2250 × 2250 px)",
+      letter: "L",
+      type: "Tech",
+      tags: ["letter l", "icon", "app icon", "wordmark", "gradient", "light", "rays", "aperture", "tech", "app", "blue", "purple", "teal"],
+      preview: "previews/luma-logo.jpg",
+      gallery: ["previews/luma-logo-2.jpg"],
+      price: "R500",
+      includes: ["AI", "EPS", "SVG", "PDF", "PNG"],
+      colors: ["blue", "purple", "teal", "white"],
+      date: "2026-11-29",
+      featured: true
+    },
+    {
       id: "kaven-logo",
       title: "Kaven — Letter K Logo",
       category: "Logos",

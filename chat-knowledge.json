@@ -114,6 +114,32 @@
    "requires": "Adobe Photoshop"
   },
   {
+   "id": "luma-logo",
+   "title": "Luma — Light Burst Logo",
+   "category": "Logos",
+   "formats": [],
+   "description": "A rounded app-style icon with rays of light fanning out, in an electric blue-to-violet gradient with a mint glow, beside a clean Luma wordmark. Made for tech, apps and creative studios. Exclusive: sold once.",
+   "specs": "Vector · any size (raster 2250 × 2250 px)",
+   "tags": [
+    "letter l",
+    "icon",
+    "app icon",
+    "wordmark",
+    "gradient",
+    "light",
+    "rays",
+    "aperture",
+    "tech",
+    "app",
+    "blue",
+    "purple",
+    "teal"
+   ],
+   "price": "R500",
+   "sold": false,
+   "requires": ""
+  },
+  {
    "id": "kaven-logo",
    "title": "Kaven — Letter K Logo",
    "category": "Logos",

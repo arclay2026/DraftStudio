@@ -4166,3 +4166,6 @@ html.lr-lock { overflow: hidden; }
 
 /* account: a plain person icon instead of someone's initials */
 .ua-av.is-anon svg { width: 46%; height: 46%; }
+/* "More like this" under a design: a smaller strip */
+.grid.is-related { --rowh: 280px; }
+@media (max-width: 899.98px) { .grid.is-related { --rowh: 180px; } }
