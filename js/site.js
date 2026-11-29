@@ -1102,14 +1102,11 @@
       panel.prepend(wall);
       return;
     }
-    // The wall is one pre-made image (a tilted, frosted wall of glossy cards), so nothing is blurred or
-    // redrawn while it moves. Layers, back to front: the image with a band of light sweeping across the
-    // cards, the glass tint with shadowed edges, and a fine film grain. It fades in only once the image has
-    // fully loaded, then drifts slowly; it shifts a little against the pointer and lags the scroll, which is
-    // what puts it behind the words.
-    wall.innerHTML = `<div class="hw-depth"><div class="hw-pan"><div class="hw-img"></div><div class="hw-shine"><i></i></div></div></div><i class="hw-veil"></i><i class="hw-grain"></i>`;
+    // The wall is one pre-made image (a tilted, frosted wall of files), so nothing is blurred or redrawn
+    // while it moves. It fades in only once the image has fully loaded, then drifts slowly.
+    wall.innerHTML = `<div class="hw-pan"><div class="hw-img"></div></div><i class="hw-veil"></i>`;
     panel.prepend(wall);
-    const depth = $(".hw-depth", wall), pan = $(".hw-pan", wall);
+    const pan = $(".hw-pan", wall);
     // the wall covers the headline area only, so it can fade out before the banner below it
     const fit = () => { wall.style.height = copy.offsetTop + copy.offsetHeight + 40 + "px"; };
     fit(); addEventListener("resize", fit);
@@ -1118,21 +1115,6 @@
     const ready = () => requestAnimationFrame(() => pan.classList.add("is-ready"));
     if (src) { const im = new Image(); im.src = src; (im.decode ? im.decode() : Promise.resolve()).then(ready, ready); } else ready();
     if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => wall.classList.toggle("is-off", !e.isIntersecting))).observe(wall);
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
-    const loop = () => {
-      x += (tx - x) * .07; y += (ty - y) * .07;
-      depth.style.transform = `translate3d(${x.toFixed(2)}px, ${(y + Math.min(scrollY, 900) * .3).toFixed(2)}px, 0)`;
-      raf = Math.abs(tx - x) + Math.abs(ty - y) > .05 ? requestAnimationFrame(loop) : 0;
-    };
-    const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
-    panel.addEventListener("pointermove", e => {
-      if (e.pointerType !== "mouse") return;
-      const r = panel.getBoundingClientRect();
-      tx = -((e.clientX - r.left) / r.width - .5) * 32; ty = -((e.clientY - r.top) / r.height - .5) * 32; kick();
-    });
-    panel.addEventListener("pointerleave", () => { tx = ty = 0; kick(); });
-    addEventListener("scroll", () => { if (scrollY < 1200) kick(); }, { passive: true });
   }
 
   function heroFx() {
