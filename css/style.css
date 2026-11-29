@@ -4163,3 +4163,6 @@ html.lr-lock { overflow: hidden; }
   .sx-stk { width: calc(var(--w, 120px) * .62); border-radius: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .sx-hand img, .sx-stk, .sx-deck > span, .sx-go { transition: none; } }
+
+/* account: a plain person icon instead of someone's initials */
+.ua-av.is-anon svg { width: 46%; height: 46%; }
