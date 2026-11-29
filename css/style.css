@@ -4096,14 +4096,6 @@ html.lr-lock { overflow: hidden; }
   left: var(--x); top: var(--y); transform: rotate(var(--r)); transition: transform .7s cubic-bezier(.34, 1.56, .64, 1); }
 .sx-stk img { display: block; max-width: none; width: 100%; height: 100%; object-fit: contain; }
 .sx-logo:hover .sx-stk { transform: rotate(calc(var(--r) * -1.4)) translate(var(--dx), var(--dy)) scale(1.06); }
-/* Vectors: a pen-tool curve */
-.sx-vec { background: #f1f1ef; color: #111; }
-.sx-vec .sx-go svg { color: #f1f1ef; }
-.sx-vec .sx-pen { position: absolute; left: 6%; top: 10%; width: 88%; height: 62%; overflow: visible; }
-.sx-pen .g { stroke: #9a9a9a; stroke-width: 1.4; stroke-dasharray: 4 4; fill: none; }
-.sx-pen .c { stroke: #111; stroke-width: 4; fill: none; stroke-linecap: round; }
-.sx-pen .h { fill: #fff; stroke: #111; stroke-width: 2; }
-.sx-pen .a { fill: #1f7aff; }
 /* Templates: a deck that fans open */
 .sx-tpl { background: #ff5a3c; color: #fff; }
 .sx-tpl .sx-go svg { color: #ff5a3c; }
@@ -4116,12 +4108,8 @@ html.lr-lock { overflow: hidden; }
 .sx-tpl:hover .sx-deck > span { transform: translate(-50%, -50%) rotate(calc(var(--k) * 13deg)) translateX(calc(var(--k) * 22px)); }
 /* dark */
 :root[data-theme="dark"] .sx-mock { background: #2a2620; color: #f3eee6; } :root[data-theme="dark"] .sx-mock .sx-go svg { color: #2a2620; }
-:root[data-theme="dark"] .sx-vec { background: #1d1d1d; color: #f2f2f2; } :root[data-theme="dark"] .sx-vec .sx-go svg { color: #1d1d1d; }
-:root[data-theme="dark"] .sx-pen .c { stroke: #f2f2f2; } :root[data-theme="dark"] .sx-pen .h { fill: #1d1d1d; stroke: #f2f2f2; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .sx-mock { background: #2a2620; color: #f3eee6; } :root:not([data-theme="light"]) .sx-mock .sx-go svg { color: #2a2620; }
-  :root:not([data-theme="light"]) .sx-vec { background: #1d1d1d; color: #f2f2f2; } :root:not([data-theme="light"]) .sx-vec .sx-go svg { color: #1d1d1d; }
-  :root:not([data-theme="light"]) .sx-pen .c { stroke: #f2f2f2; } :root:not([data-theme="light"]) .sx-pen .h { fill: #1d1d1d; stroke: #f2f2f2; }
 }
 @media (max-width: 899.98px) {
   .cats.sx { grid-template-columns: 1fr 1fr; grid-template-rows: 340px 260px 220px; }
@@ -4197,3 +4185,8 @@ img:not([src^="blob:"]):not([src^="data:"]) { -webkit-user-drag: none; user-drag
 @media (max-width: 899.98px) { .hero-mesh i { width: calc(var(--s) * 1.8); } }
 @media (prefers-reduced-motion: reduce) { .hero-mesh i { animation: none; } }
 @media (max-width: 899.98px) { .is-split .rot.is-fixed > span { right: auto; text-align: left; } .is-split .rot.is-play > span { transform-origin: 0 75%; } }
+
+/* "Pick a shelf" with three shelves: Mockups, Logos and Templates, all full height */
+.sx-tpl { grid-row: span 2; }
+.sx-tpl .sx-deck { right: 50%; transform: translateX(50%); }
+@media (max-width: 899.98px) { .cats.sx { grid-template-rows: 340px 260px; } .sx-tpl { grid-row: auto; grid-column: auto; } .sx-tpl .sx-deck { right: 46%; transform: none; } }

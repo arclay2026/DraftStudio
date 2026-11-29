@@ -13,7 +13,6 @@
 
   const CATS = [
     { name: "Mockups",   slug: "mockups",   blurb: "Photoshop scenes with smart objects. Drop your design in, done.", formats: ["PSD"] },
-    { name: "Vectors",   slug: "vectors",   blurb: "Illustrations, shapes, badges and patterns that scale to any size.", formats: ["AI", "SVG", "EPS"] },
     { name: "Logos",     slug: "logos",     blurb: "Editable logo files, ready to rename and make your own.", formats: ["AI", "SVG", "PDF"] },
     { name: "Templates", slug: "templates", blurb: "Flyers, posters, social posts and cards with editable text.", formats: ["PSD", "AI", "PDF"] }
   ];
@@ -476,7 +475,7 @@
   function header(active) {
     const GROUPS = [
       { items: [["index.html", "Home", "home", "home"], ["browse.html", "Browse all", "browse", "browse-all"]] },
-      { title: "Files", items: [["browse.html?cat=mockups", "Mockups", "mockups", "mockups"], ["browse.html?cat=vectors", "Vectors", "vectors", "vectors"],
+      { title: "Files", items: [["browse.html?cat=mockups", "Mockups", "mockups", "mockups"],
         ["browse.html?cat=logos", "Logos", "logos", "logos"], ["browse.html?cat=templates", "Templates", "templates", "templates"]] },
       { title: "Studio", items: [["websites.html", "Websites", "websites", "websites", true]]
         .concat((DS.clientLogos || []).length ? [["portfolio.html", "Portfolio", "portfolio", "portfolio", true]] : [])
@@ -1071,8 +1070,8 @@
       const mini = MINI.map(([k, shape, inner]) => ({ shape, html: `<span class="mt mt-${k}">${inner}</span>` }));
       pinWall(tplWall, real.concat(mini), SHAPES);
     }
-    // "Pick a shelf": the mockups fanned out like a hand of cards, logos stuck on like stickers, and a
-    // pen-tool curve whose handles follow the pointer (the template deck is plain HTML in index.html)
+    // "Pick a shelf": the mockups fanned out like a hand of cards and the logos stuck on like stickers
+    // (the template deck is plain HTML in index.html)
     const hand = $("[data-shelf-hand]");
     if (hand) {
       const mocks = items.filter(it => it.category === "Mockups").slice(0, 5), mid = (mocks.length - 1) / 2;
@@ -1085,27 +1084,6 @@
       const SPOTS = [["8%", "20%", "-8deg", 130, "-10px", "-8px"], ["52%", "14%", "7deg", 112, "12px", "-12px"], ["22%", "44%", "4deg", 140, "-6px", "10px"],
         ["58%", "48%", "-11deg", 104, "14px", "6px"], ["6%", "64%", "10deg", 96, "-12px", "8px"], ["46%", "72%", "-4deg", 92, "8px", "12px"]];
       if (pics.length) stick.innerHTML = SPOTS.map((p, i) => `<span class="sx-stk" style="--x:${p[0]};--y:${p[1]};--r:${p[2]};--w:${p[3]}px;--dx:${p[4]};--dy:${p[5]}"><img ${imgSrc(pics[i % pics.length], "sm")} alt="" loading="lazy" decoding="async"></span>`).join("");
-    }
-    const pen = $("[data-shelf-pen]");
-    if (pen && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const tile = pen.closest(".sx-t"), [g, c] = $$("path", pen), [h1, h2] = $$("circle", pen);
-      const A = [30, 160], B = [370, 150], REST = [[110, 20], [290, 10]];
-      let t = REST.map(v => [...v]), q = REST.map(v => [...v]), raf = 0;
-      const draw = () => {
-        g.setAttribute("d", `M${A} L${q[0]} M${B} L${q[1]}`); c.setAttribute("d", `M${A} C${q[0]} ${q[1]} ${B}`);
-        [h1, h2].forEach((h, i) => { h.setAttribute("cx", q[i][0].toFixed(1)); h.setAttribute("cy", q[i][1].toFixed(1)); });
-      };
-      const tick = () => {
-        let moving = 0;
-        q = q.map((v, i) => v.map((x, k) => { const d = t[i][k] - x; moving += Math.abs(d); return x + d * .12; }));
-        draw(); raf = moving > .2 ? requestAnimationFrame(tick) : 0;
-      };
-      const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
-      tile.addEventListener("pointermove", e => {
-        const r = pen.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 400, y = (e.clientY - r.top) / r.height * 200;
-        t = [[x - 70, y - 40], [x + 70, y - 60]]; go();
-      });
-      tile.addEventListener("pointerleave", () => { t = REST.map(v => [...v]); go(); });
     }
     heroFx();
     const heroPanel = $("[data-hero]");

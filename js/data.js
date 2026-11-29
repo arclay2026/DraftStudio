@@ -17,7 +17,7 @@
    FIELDS
      id           unique, lowercase, no spaces (used in the link)
      title        name shown on the site
-     category     "Mockups", "Vectors", "Logos" or "Templates"
+     category     "Mockups", "Logos" or "Templates"
      description  one or two sentences
      specs        size or format, e.g. "A4 portrait" or "3456 × 4608 px"
      colors       main colours, for the Colour filter. Pick from the names in
@@ -50,7 +50,7 @@
 window.DS = {
   site: {
     name: "Drafty Labs",
-    tagline: "Free mockups, vectors, logos and templates for people who make things.",
+    tagline: "Free mockups, logos and templates for people who make things.",
     // The site's public address, used for share previews and Google (tools/build-seo.js)
     url: "https://arclay2026.github.io/DraftStudio/",
     email: "thedraftstudio.design@gmail.com",

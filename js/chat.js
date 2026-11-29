@@ -45,7 +45,6 @@ window.DSChat = function (kit) {
   const CAT_WORDS = {
     Mockups: ["mockup", "maquette", "maqueta", "موك", "样机"],
     Logos: ["logo", "شعار", "标志"],
-    Vectors: ["vector", "vecteur", "vetor", "فيكتور", "矢量"],
     Templates: ["template", "modele", "plantilla", "قالب", "قوالب", "模板"]
   };
   const STOP = new Set(("a an the i im i'm me my you your we our for of to in on with and or is are do does have has any some can could show find get give need want looking look please file files design designs free " +
@@ -71,7 +70,7 @@ window.DSChat = function (kit) {
       a: () => ({ text: ["Drafty Labs is a one-person design studio.", "You can reach the designer directly on WhatsApp or email."], blocks: [{ type: "contact" }] }) },
     { k: ["site about", "this site", "this website", "what is draft studio", "what's draft studio", "whats draft studio", "what is drafty labs", "what's drafty labs", "whats drafty labs", "drafty labs", "what is this", "what's this", "whats this", "what do you do", "what do you offer", "what do you have", "tell me about", "about you", "about the site", "about draft studio",
           "propos", "ce site", "quoi ce", "que es", "de que trata", "este sitio", "esta web", "este site", "esse site", "o que e", "sobre o site", "عن الموقع", "ما هو", "这个网站", "是什么网站", "关于"],
-      a: () => ({ text: ["Drafty Labs is a library of free design files: PSD mockups, editable logos, vectors and templates.", "There are free tools too: a palette generator and QR Code Studio for custom QR codes. No sign-up, no watermark."],
+      a: () => ({ text: ["Drafty Labs is a library of free design files: PSD mockups, editable logos and templates.", "There are free tools too: a palette generator and QR Code Studio for custom QR codes. No sign-up, no watermark."],
         blocks: [{ type: "links", keys: ["browse", "palettes", "qr"] }] }) },
     { weak: true, k: ["what can you do", "how can you help", "who are you", "what are you", "help me", "can you help", "que peux-tu", "que puedes", "o que voce faz", "ماذا تستطيع", "你能做什么", "你是谁"],
       a: () => ({ text: [`I'm ${NAME}, the Drafty Labs assistant. I can find files and palettes, tell you which app opens a file, and answer license questions.`, "Try asking “show me logos” or “can I use this for a client?”"], blocks: [] }) },
@@ -365,7 +364,7 @@ window.DSChat = function (kit) {
       { at: ["#side"], t: "This is your map", b: "Files, the studio, tools and help. Everything on the site is one click away from here." },
       { at: [".menu-btn"], t: "This is your map", b: "Tap the menu for files, the studio, tools and help. Everything on the site is right there." },
       { at: ["[data-hsearch]", ".side-search", "[data-open-search]"], t: "Find anything", b: touch ? "Type what you need here: files, tools and pages all show up as you type." : `Type what you need here, or press <kbd>${mac ? "⌘" : "Ctrl"}</kbd> <kbd>K</kbd> on any page to search the whole site.` },
-      { at: ["a.side-link[href^='browse.html?cat=mockups']", "a.side-link[href^='browse.html?cat=templates']"], t: "Free files", b: "Mockups, logos, vectors and templates. Free for personal and commercial work, with no sign-up and no watermark." },
+      { at: ["a.side-link[href^='browse.html?cat=mockups']", "a.side-link[href^='browse.html?cat=templates']"], t: "Free files", b: "Mockups, logos and templates. Free for personal and commercial work, with no sign-up and no watermark." },
       { at: ["a.side-link[href='palettes.html']", "a.side-link[href='canvas.html']"], t: "Pro tools", b: "Design in your browser with <b>Canvas</b>, make QR codes and barcodes that look designed, and pick colour palettes in a click." },
       { at: ["a.side-link[href='websites.html']", "a.side-link[href='pricing.html']"], t: "The studio", b: "Need a website or a logo made just for you? The studio builds them." },
       { at: ["a.side-link[href='learn.html']"], t: "Learn design", b: "Six short, free lessons. Press play and I’ll read them to you, word by word." },
