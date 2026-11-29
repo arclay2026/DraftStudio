@@ -1921,7 +1921,6 @@
           <div class="item-media">
             <button class="frame" type="button" data-zoom aria-label="Zoom preview" style="--ar:${arOf(it.preview)}">
               <img ${imgSet(it.preview, "(max-width: 900px) 92vw, 50vw")} alt="${esc(it.title)} preview" fetchpriority="high">
-              <span class="zoom-hint">${icon("search")} Zoom</span>
             </button>
             ${shotsOf(it).length > 1 ? `<div class="item-thumbs" role="group" aria-label="Previews">${shotsOf(it).map((src, i) => `
               <button type="button" data-shot="${i}" aria-pressed="${i === 0}" aria-label="Preview ${i + 1}"><img ${imgSrc(src, "sm")} alt="" loading="lazy"></button>`).join("")}</div>` : ""}
