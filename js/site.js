@@ -113,7 +113,8 @@
     return r >= 2 ? "panoramic" : r > 1.05 ? "horizontal" : r < .95 ? "vertical" : "square";
   };
   const formatsOf = it => {
-    const list = isPaid(it) ? (it.includes || []) : (it.files || []).map(f => f.format.toUpperCase());
+    // free designs whose files aren't up yet show the formats they'll come in
+    const list = isPaid(it) || !(it.files || []).length ? (it.includes || []) : (it.files || []).map(f => f.format.toUpperCase());
     return list.filter(f => f !== "ZIP").filter((f, i, a) => a.indexOf(f) === i);
   };
   const isExternal = p => /^https?:\/\//.test(p);
