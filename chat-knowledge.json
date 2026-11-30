@@ -143,7 +143,13 @@
    "id": "kaven-logo",
    "title": "Kaven — Letter K Logo",
    "category": "Logos",
-   "formats": [],
+   "formats": [
+    "AI",
+    "EPS",
+    "PDF",
+    "SVG",
+    "PNG"
+   ],
    "description": "A sharp, chevron-cut K in burnt orange, paired with a strong uppercase KAVEN wordmark. Built for construction, logistics and outdoor brands. Free for personal and commercial use.",
    "specs": "Vector · any size (raster 2250 × 2250 px)",
    "tags": [

@@ -176,7 +176,18 @@ window.DS = {
       gallery: ["previews/kaven-logo-2.jpg"],
       includes: ["AI", "EPS", "SVG", "PDF", "PNG"],
       files: [
-        { format: "ZIP", path: "files/logos/kaven-logo.zip", size: "1.3 MB" }
+        { format: "ZIP", path: "files/logos/kaven-logo.zip", size: "1.3 MB" },
+        { format: "AI", path: "files/logos/kaven/kaven-logo.ai", size: "421 KB" },
+        { format: "EPS", path: "files/logos/kaven/kaven-logo.eps", size: "5.6 MB" },
+        { format: "PDF", path: "files/logos/kaven/kaven-logo.pdf", size: "406 KB" },
+        { format: "SVG", path: "files/logos/kaven/kaven-logo-full-colour.svg", size: "3 KB" },
+        { format: "SVG", path: "files/logos/kaven/kaven-logo-full-white.svg", size: "3 KB" },
+        { format: "SVG", path: "files/logos/kaven/kaven-icon-colour.svg", size: "11 KB" },
+        { format: "SVG", path: "files/logos/kaven/kaven-icon-white.svg", size: "11 KB" },
+        { format: "PNG", path: "files/logos/kaven/kaven-logo-full-colour.png", size: "36 KB" },
+        { format: "PNG", path: "files/logos/kaven/kaven-logo-full-white.png", size: "36 KB" },
+        { format: "PNG", path: "files/logos/kaven/kaven-icon-colour.png", size: "41 KB" },
+        { format: "PNG", path: "files/logos/kaven/kaven-icon-white.png", size: "42 KB" }
       ],
       colors: ["orange", "red", "white"],
       date: "2026-10-26",
