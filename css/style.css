@@ -4464,3 +4464,7 @@ body[data-page="pricing"] .shell > main { padding-top: 0; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pl-sky { --tile-fill: #1a1a1c; --tile-line: #242427; } }
 .pl-tiles { -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 30%, #000 75%), linear-gradient(180deg, #000 0, transparent 85%); -webkit-mask-composite: source-in;
   mask-image: linear-gradient(90deg, transparent 0, transparent 30%, #000 75%), linear-gradient(180deg, #000 0, transparent 85%); mask-composite: intersect; }
+/* the squares stay put while the page scrolls over them (clip-path keeps them inside the pricing area) */
+.pl-sky { clip-path: inset(0); }
+.pl-tiles { position: fixed; top: 0; height: 100vh; }
+@media (max-width: 899.98px) { .pl-tiles { height: 60vh; } }
