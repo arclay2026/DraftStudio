@@ -4475,3 +4475,9 @@ body[data-page="pricing"] .shell > main { padding-top: 0; }
 /* the native select behind every custom dropdown can never be tapped or shown (no browser pickers) */
 .sel-native { display: none !important; }
 .sel-btn { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+/* ---------- Browse all: Pinterest wall (pinwall() in site.js) ---------- */
+.grid.is-pins { display: block; position: relative; }
+.grid.is-pins .card { position: absolute; left: 0; top: 0; flex: none; margin: 0; transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+.grid.is-pins .card.is-logo .card-media { background: #fff; }
+@media (prefers-reduced-motion: reduce) { .grid.is-pins .card { transition: none; } }

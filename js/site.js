@@ -399,9 +399,32 @@
      Packs the cards of every .grid into rows that fill the full width, every picture in a row the same
      height and as wide as its own shape (nothing cropped). A short last row stays at the normal height
      instead of being blown up. Re-runs when a grid's cards change or the window resizes. */
+  // Pinterest wall: whole pictures in columns, each card dropped into the shortest column so the
+  // bottoms stay nearly level (absolute positions, recalculated on resize)
+  const pinwall = grid => {
+    const cards = $$(":scope > .card", grid);
+    const W = grid.clientWidth, gap = parseFloat(getComputedStyle(grid).columnGap) || 16;
+    const cols = W < 600 ? 2 : W < 1000 || cards.length < 12 ? 3 : 4, cw = (W - gap * (cols - 1)) / cols;
+    // balance the columns: tallest pictures first, each into the shortest column; then each column keeps
+    // the mixed order, so neighbours still alternate kinds
+    const hs = cards.map(c => cw / (parseFloat(c.style.getPropertyValue("--ar")) || 1));
+    const tot = new Array(cols).fill(0), colOf = [];
+    hs.map((v, i) => i).sort((a, b) => hs[b] - hs[a]).forEach(i => { const k = tot.indexOf(Math.min(...tot)); colOf[i] = k; tot[k] += hs[i] + gap; });
+    const y = new Array(cols).fill(0);
+    cards.forEach((c, i) => {
+      const k = colOf[i];
+      c.style.width = cw + "px";
+      c.style.transform = `translate(${(cw + gap) * k}px, ${y[k]}px)`;
+      y[k] += hs[i] + gap;
+    });
+    grid.style.height = Math.max(0, Math.max(...y) - gap) + "px";
+    grid.classList.add("is-justified");
+  };
   const justify = grid => {
     const cards = $$(":scope > .card", grid);
-    if (!cards.length) return;
+    if (!cards.length) { grid.style.height = ""; return; }
+    if (grid.classList.contains("is-pins")) return pinwall(grid);
+    grid.style.height = "";
     const W = grid.clientWidth - 1, cs = getComputedStyle(grid);
     const gap = parseFloat(cs.columnGap) || 0;
     // a shelf of logos (all square) is a plain four-across grid (two on phones), and a short last row
@@ -1830,6 +1853,15 @@
       if (state.sort === "old") list = list.slice().reverse();
 
       count.textContent = `${list.length} result${list.length === 1 ? "" : "s"}`;
+      // Browse all (and Saved) mixes categories, so it's a Pinterest wall with the kinds shuffled together
+      const mixed = state.cat === "all" || state.cat === "saved";
+      if (mixed && list.length > 2) {
+        const groups = {}; list.forEach(it => (groups[it.category] = groups[it.category] || []).push(it));
+        const qs = Object.values(groups), out = [];
+        while (qs.some(q => q.length)) qs.forEach(q => { if (q.length) out.push(q.shift()); });
+        list = out;
+      }
+      grid.classList.toggle("is-pins", mixed);
       grid.innerHTML = list.length ? list.map(card).join("") : state.cat === "saved"
         ? `<div class="empty"><h3>Nothing saved yet.</h3><p>Tap the bookmark on any design to keep it here.</p><a class="btn btn-dark" href="browse.html">Browse files</a></div>`
         : emptyState(state.q || state.fmt || state.lic || state.ori || state.color || state.letter || state.type ? null : cat);
