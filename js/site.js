@@ -404,7 +404,7 @@
   const pinwall = grid => {
     const cards = $$(":scope > .card", grid);
     const W = grid.clientWidth, gap = parseFloat(getComputedStyle(grid).columnGap) || 16;
-    const cols = W < 600 ? 2 : W < 1000 || cards.length < 12 ? 3 : 4, cw = (W - gap * (cols - 1)) / cols;
+    const cols = W < 600 ? 2 : W < 1000 ? 3 : 4, cw = (W - gap * (cols - 1)) / cols;
     // balance the columns: tallest pictures first, each into the shortest column; then each column keeps
     // the mixed order, so neighbours still alternate kinds
     const hs = cards.map(c => cw / (parseFloat(c.style.getPropertyValue("--ar")) || 1));
