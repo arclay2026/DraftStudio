@@ -4402,3 +4402,26 @@ img:not([src^="blob:"]):not([src^="data:"]) { -webkit-user-drag: none; user-drag
 .cz-tag { font-size: 0; color: transparent; }
 .cz.is-link .cz-tag::before { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { .cz-tag::before, .cz-arrow svg { transition: opacity .15s; } }
+
+/* ---------- Pricing: the moving Sunset gradient behind the header and the packages ---------- */
+.pl-sky { position: relative; isolation: isolate; overflow: hidden; --mesh-base: #fff6f1; --mesh-o: .55; background: var(--mesh-base); }
+:root[data-theme="dark"] .pl-sky { --mesh-base: #140d0e; --mesh-o: .4; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pl-sky { --mesh-base: #140d0e; --mesh-o: .4; } }
+.pl-sky > .hero-mesh { -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); }
+.pl-sky > section { position: relative; z-index: 1; background: transparent; }
+.pl-sky .page-head { border-bottom: 0; }
+.pl-sky .hl { background: linear-gradient(90deg, #ff6a4d, #ff5fa2 60%, #b48cff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* glassy cards over the gradient */
+.pl-sky .pl:not(.is-pop) { background: color-mix(in srgb, var(--surface) 78%, transparent); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); }
+/* the popular package: dark, lit with the Sunset colours */
+.pl-sky .pl.is-pop { background: radial-gradient(90% 60% at 100% 0%, rgba(255, 95, 162, .45), transparent 60%), radial-gradient(80% 60% at 0% 100%, rgba(255, 106, 77, .35), transparent 60%), #111112; }
+.pl-sky .pl.is-pop li svg { color: #ff8fb8; }
+.pl-sky .pl-badge { background: linear-gradient(90deg, #ff6a4d, #ff5fa2); }
+.pl-sky .pl li svg { color: #ff5a3c; }
+/* the "not sure" panel: dark, with the gradient drifting inside */
+.pl-cta { position: relative; overflow: hidden; isolation: isolate; background: #111112; --mesh-o: .5; }
+.pl-cta > :not(.hero-mesh) { position: relative; z-index: 1; }
+.pl-cta-mesh i { width: calc(var(--s) * .8); }
+body[data-page="pricing"] .shell > main { padding-top: 0; }
+.pl-sky { background: linear-gradient(180deg, var(--mesh-base) 55%, var(--bg) 100%); padding-top: clamp(18px, 2vw, 28px); }
+.pl-sky h1 .hl { background: linear-gradient(90deg, #ff6a4d, #ff5fa2 60%, #b48cff) !important; -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important; -webkit-text-fill-color: transparent; }
