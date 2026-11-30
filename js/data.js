@@ -175,7 +175,9 @@ window.DS = {
       preview: "previews/kaven-logo.jpg",
       gallery: ["previews/kaven-logo-2.jpg"],
       includes: ["AI", "EPS", "SVG", "PDF", "PNG"],
-      files: [],
+      files: [
+        { format: "ZIP", path: "files/logos/kaven-logo.zip", size: "1.3 MB" }
+      ],
       colors: ["orange", "red", "white"],
       date: "2026-10-26",
       featured: true

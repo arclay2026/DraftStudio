@@ -114,7 +114,9 @@
   };
   const formatsOf = it => {
     // free designs whose files aren't up yet show the formats they'll come in
-    const list = isPaid(it) || !(it.files || []).length ? (it.includes || []) : (it.files || []).map(f => f.format.toUpperCase());
+    // free designs whose files aren't up yet (or that come as one ZIP) show the formats inside, from "includes"
+    const own = (it.files || []).map(f => f.format.toUpperCase()).filter(f => f !== "ZIP");
+    const list = isPaid(it) || !own.length ? (it.includes || []) : own;
     return list.filter(f => f !== "ZIP").filter((f, i, a) => a.indexOf(f) === i);
   };
   const isExternal = p => /^https?:\/\//.test(p);
