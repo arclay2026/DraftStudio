@@ -4527,3 +4527,12 @@ svg.t3 { overflow: visible; filter: drop-shadow(0 2px 2px rgba(20, 20, 50, .18))
   :root:not([data-theme="light"]) .set { --surface: #1e2026; --fill: #26282f; --fill-2: #2e3038; --border: #33363e; }
   @media (max-width: 899.98px) { :root:not([data-theme="light"]) .side { background: #111216; border-right-color: #24262d; } }
 }
+
+/* tool tiles: the colourful gradient tile again, with the full 3D icon sitting on it (sized to the tile's height) */
+.tc-ic.is-3d svg.t3 { width: auto; height: 74%; aspect-ratio: 1; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .28)); transition: transform .5s cubic-bezier(.34, 1.56, .64, 1); }
+.sp-card .tc-ic.is-3d svg.t3, .tp-card .tc-ic.is-3d svg.t3 { width: auto; height: 74%; }
+a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { transform: translateY(-2px) scale(1.06); }
+.tc-ic.is-3d::before { content: ""; position: absolute; width: 58%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0)); }
+.tc-ic.is-3d svg.t3 { position: relative; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .3)) saturate(1.15) brightness(1.06); }
+.tc-ic.is-3d { display: flex; align-items: center; justify-content: center; }
+.tc-ic.is-3d svg.t3, .sp-card .tc-ic.is-3d svg.t3, .tp-card .tc-ic.is-3d svg.t3 { height: 74%; width: auto; max-width: 74%; }

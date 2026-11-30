@@ -2143,8 +2143,6 @@
     { id: "learn", href: "learn.html", ic: "learn", t: "Learn design", d: "Six short lessons with diagrams, read aloud word by word.", c: ["#ff9cc2", "#ff6a5b"] }];
   let tileN = 0;
   const toolTile = p => {
-    // tools with a 3D icon show it on a soft studio plate; others keep the gradient tile
-    if (T3[p.ic] && document.getElementById("t3-defs")) return `<span class="tc-tile is-3d"><svg class="t3" viewBox="0 0 120 120" aria-hidden="true"><use href="#t3-i-${T3[p.ic]}"/></svg></span>`;
     const n = ++tileN;
     return `<span class="tc-tile"><svg class="tc-art" viewBox="0 0 96 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
         <linearGradient id="tc-g${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.c[0]}"/><stop offset="1" stop-color="${p.c[1]}"/></linearGradient>
@@ -2156,7 +2154,7 @@
         <rect x="8" y="44" width="40" height="46" rx="14" transform="rotate(14 28 67)"/>
         <rect x="62" y="46" width="44" height="42" rx="14" transform="rotate(-12 84 67)"/>
       </g>
-      <circle cx="48" cy="40" r="26" fill="url(#tc-l${n})"/></svg><span class="tc-ic">${sideIcon(p.ic)}</span></span>`;
+      <circle cx="48" cy="40" r="26" fill="url(#tc-l${n})"/></svg><span class="tc-ic${T3[p.ic] ? " is-3d" : ""}">${sideIcon(p.ic)}</span></span>`;
   };
 
   function toolSpots() {
