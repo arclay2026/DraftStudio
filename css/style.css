@@ -4443,3 +4443,24 @@ body[data-page="pricing"] .shell > main { padding-top: 0; }
   :root:not([data-theme="light"]) .pl-sky { background: linear-gradient(180deg, #0e0e10 55%, var(--bg) 100%) !important; }
   :root:not([data-theme="light"]) .pl-cta { --mesh-o: .16; }
 }
+
+/* ---------- Pricing: the squircle square pattern (as on the home websites card) instead of the gradient ---------- */
+.pl-sky, :root[data-theme="dark"] .pl-sky { background: var(--bg) !important; --tile-fill: #ececee; --tile-line: #dedee1; }
+:root[data-theme="dark"] .pl-sky { --tile-fill: #1f1f22; --tile-line: #2a2a2d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pl-sky { background: var(--bg) !important; --tile-fill: #1f1f22; --tile-line: #2a2a2d; } }
+.pl-tiles { position: absolute; z-index: 0; left: 0; right: 0; top: 0; width: 100%; height: 470px; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0, rgba(0,0,0,.85) 35%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, rgba(0,0,0,.85) 35%, transparent 100%); }
+.pl-tiles .f { fill: var(--tile-fill); }
+.pl-tiles .o { fill: none; stroke: var(--tile-line); stroke-width: 1.5; }
+/* back to the site's own colours on the cards */
+.pl-sky .pl:not(.is-pop) { background: var(--surface); }
+.pl-sky .pl.is-pop { background: radial-gradient(100% 70% at 100% 0%, rgba(31, 122, 255, .35), transparent 60%), #111112; }
+.pl-sky .pl li svg { color: #1f7aff; opacity: 1; } .pl-sky .pl.is-pop li svg { color: #6fb0ff; opacity: 1; }
+.pl-sky .pl-badge { background: var(--blue-fill, #1f7aff); }
+.pl-cta { background: radial-gradient(70% 140% at 100% 0%, rgba(31, 122, 255, .45), transparent 60%), #111112; }
+@media (max-width: 899.98px) { .pl-tiles { height: 300px; } }
+.pl-sky { --tile-fill: #f1f1f3; --tile-line: #e6e6e9; }
+:root[data-theme="dark"] .pl-sky { --tile-fill: #1a1a1c; --tile-line: #242427; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pl-sky { --tile-fill: #1a1a1c; --tile-line: #242427; } }
+.pl-tiles { -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 30%, #000 75%), linear-gradient(180deg, #000 0, transparent 85%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0, transparent 30%, #000 75%), linear-gradient(180deg, #000 0, transparent 85%); mask-composite: intersect; }
