@@ -1797,7 +1797,7 @@
       const cat = catOf(state.cat);
       const mine = state.cat === "saved";
       $("[data-title]").innerHTML = mine ? `Saved <span class="hl">files.</span>` : cat ? esc(cat.name) : state.q ? `“${esc(state.q)}”` : `Every <span class="hl">file.</span>`;
-      $("[data-lede]").textContent = mine ? "Your favourites, kept in this browser. Tap the bookmark on any design to add it here." : cat ? cat.blurb : "Every mockup, vector, logo and template in the studio. Free to download, free to use.";
+      $("[data-lede]").textContent = mine ? "Your favourites, kept in this browser. Tap the bookmark on any design to add it here." : cat ? cat.blurb : "Every mockup, logo and template in the studio. Free to download, free to use.";
       document.title = (mine ? "Saved" : cat ? cat.name : "Browse") + " · Drafty Labs";
       const cur = options.find(o => o.slug === state.cat) || options[0];
       renderMenu();
@@ -2807,6 +2807,12 @@
       };
       const setOpen = open => { wrap.classList.toggle("is-open", open); toggle.setAttribute("aria-expanded", open); };
       toggle.addEventListener("click", e => { e.stopPropagation(); render(); const open = !wrap.classList.contains("is-open"); if (open) closeDropdowns(); setOpen(open); });
+      // a tap anywhere on the box opens the custom menu; it never reaches the hidden native select
+      // (inside a <label>, a tap on the text would otherwise open the browser's own picker on phones)
+      $(".sel-btn", wrap).addEventListener("click", e => { if (e.target.closest(".sel-toggle")) return; e.preventDefault(); e.stopPropagation(); toggle.click(); });
+      wrap.addEventListener("click", e => { if (wrap.closest("label")) e.preventDefault(); });
+      sel.addEventListener("mousedown", e => e.preventDefault());
+      sel.addEventListener("focus", () => { sel.blur(); });
       menu.addEventListener("click", e => {
         const b = e.target.closest("[data-v]"); if (!b) return;
         sel.value = b.dataset.v;
@@ -2821,6 +2827,13 @@
   }
 
   window.DSEnhanceSelects = scope => enhanceSelects(scope);
+  // any other custom dropdown (the colour filter and friends): a tap anywhere on the box opens it too
+  document.addEventListener("click", e => {
+    const btn = e.target.closest && e.target.closest(".sel-btn");
+    if (!btn || e.target.closest(".sel-toggle")) return;
+    const sel = btn.closest(".sel"); if (!sel || sel.previousElementSibling && sel.previousElementSibling.classList.contains("sel-native")) return;
+    const t = $(".sel-toggle", btn); if (t) { e.preventDefault(); t.click(); }
+  });
 
   /* ---------- Sliders: a custom track and handle that glide ---------- */
   // Each <input type="range"> gets a drawn track, fill and handle. The real input stays
