@@ -589,7 +589,6 @@
           </div>
           <div class="f-bottom">
             <span>© ${new Date().getFullYear()} ${esc(s.name)}</span>
-            <a href="#top" data-top>Back to top ↑</a>
           </div>
         </div>
       </footer>`;
