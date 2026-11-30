@@ -4468,3 +4468,9 @@ body[data-page="pricing"] .shell > main { padding-top: 0; }
 .pl-sky { clip-path: inset(0); }
 .pl-tiles { position: fixed; top: 0; height: 100vh; }
 @media (max-width: 899.98px) { .pl-tiles { height: 60vh; } }
+
+/* squares at their real size (44 px, as on the home card), pinned to the top-right of the window */
+.pl-tiles { left: auto !important; right: 0; top: 0; width: 2000px !important; height: 1100px !important; max-width: none; }
+@media (max-width: 899.98px) { .pl-tiles { height: 1100px !important; } }
+.pl-tiles { -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 52%, #000 88%), linear-gradient(180deg, #000 0, transparent 62%) !important;
+  mask-image: linear-gradient(90deg, transparent 0, transparent 52%, #000 88%), linear-gradient(180deg, #000 0, transparent 62%) !important; -webkit-mask-composite: source-in; mask-composite: intersect; }
