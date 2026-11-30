@@ -4516,3 +4516,14 @@ svg.t3 { overflow: visible; filter: drop-shadow(0 2px 2px rgba(20, 20, 50, .18))
 .tp-card:hover .tc-tile.is-3d svg.t3 { transform: translateY(-3px) scale(1.05); }
 :root[data-theme="dark"] .tc-tile.is-3d { background: radial-gradient(120% 90% at 50% 10%, #2a2c33 0%, #1c1e23 70%, #16171b 100%); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tc-tile.is-3d { background: radial-gradient(120% 90% at 50% 10%, #2a2c33 0%, #1c1e23 70%, #16171b 100%); } }
+
+/* studio dark, continued: the settings sheet, the phone menu, glass panels and the dark accent cards use the
+   same cool charcoal as the rest instead of the old neutral greys */
+:root[data-theme="dark"] { --glass: rgba(21, 22, 26, .82); --forest: #1d1f25; --forest-2: #2b2d35; --pink: #24262d; --lime-2: #24262d; }
+:root[data-theme="dark"] .set { --surface: #1e2026; --fill: #26282f; --fill-2: #2e3038; --border: #33363e; }
+@media (max-width: 899.98px) { :root[data-theme="dark"] .side { background: #111216; border-right-color: #24262d; } }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --glass: rgba(21, 22, 26, .82); --forest: #1d1f25; --forest-2: #2b2d35; --pink: #24262d; --lime-2: #24262d; }
+  :root:not([data-theme="light"]) .set { --surface: #1e2026; --fill: #26282f; --fill-2: #2e3038; --border: #33363e; }
+  @media (max-width: 899.98px) { :root:not([data-theme="light"]) .side { background: #111216; border-right-color: #24262d; } }
+}

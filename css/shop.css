@@ -19,8 +19,8 @@
   --sp-panel: #f7f7f8;
   --sp-ink-2: #3f3f46;
 }
-:root[data-theme="dark"] { --sp-panel: #1c1c1c; --sp-ink-2: #c4c4c8; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sp-panel: #1c1c1c; --sp-ink-2: #c4c4c8; } }
+:root[data-theme="dark"] { --sp-panel: #1e2026; --sp-ink-2: #c4c4c8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --sp-panel: #1e2026; --sp-ink-2: #c4c4c8; } }
 
 /* ---------- Brand bar (focus pages) ---------- */
 body.sp-focus { padding-inline-start: 0; background: var(--bg); }
