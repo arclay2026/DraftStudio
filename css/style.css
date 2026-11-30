@@ -4474,3 +4474,4 @@ body[data-page="pricing"] .shell > main { padding-top: 0; }
 @media (max-width: 899.98px) { .pl-tiles { height: 1100px !important; } }
 .pl-tiles { -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 52%, #000 88%), linear-gradient(180deg, #000 0, transparent 62%) !important;
   mask-image: linear-gradient(90deg, transparent 0, transparent 52%, #000 88%), linear-gradient(180deg, #000 0, transparent 62%) !important; -webkit-mask-composite: source-in; mask-composite: intersect; }
+.pl-tiles .o { stroke-width: 2.4; }
