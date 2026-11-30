@@ -1071,22 +1071,50 @@
       const mini = MINI.map(([k, shape, inner]) => ({ shape, html: `<span class="mt mt-${k}">${inner}</span>` }));
       pinWall(tplWall, real.concat(mini), SHAPES);
     }
-    // "Pick a shelf": the mockups fanned out like a hand of cards and the logos stuck on like stickers
-    // (the template deck is plain HTML in index.html)
-    const hand = $("[data-shelf-hand]");
-    if (hand) {
-      const mocks = items.filter(it => it.category === "Mockups").slice(0, 5), mid = (mocks.length - 1) / 2;
-      hand.innerHTML = mocks.map((it, i) => `<img ${imgSrc(it.preview, "md")} alt="" loading="lazy" decoding="async" style="--k:${i - mid};z-index:${10 - Math.abs(i - mid)}">`).join("");
-    }
-    const stick = $("[data-shelf-stickers]");
-    if (stick) {
-      const pics = [];
-      // each logo once first (so phones, which show four, get four different logos), then the alternate looks
-      const logos = items.filter(it => it.category === "Logos" && !it.sold);
-      logos.forEach(it => pics.push(it.preview)); logos.forEach(it => (it.gallery || []).forEach(g => pics.push(g)));
-      const SPOTS = [["8%", "20%", "-8deg", 130, "-10px", "-8px"], ["52%", "14%", "7deg", 112, "12px", "-12px"], ["22%", "44%", "4deg", 140, "-6px", "10px"],
-        ["58%", "48%", "-11deg", 104, "14px", "6px"], ["6%", "64%", "10deg", 96, "-12px", "8px"], ["46%", "72%", "-4deg", 92, "8px", "12px"]];
-      if (pics.length) stick.innerHTML = SPOTS.map((p, i) => `<span class="sx-stk" style="--x:${p[0]};--y:${p[1]};--r:${p[2]};--w:${p[3]}px;--dx:${p[4]};--dy:${p[5]}"><img ${imgSrc(pics[i % pics.length], "sm")} alt="" loading="lazy" decoding="async"></span>`).join("");
+    // "Pick a shelf": three tall panels; the one you point at widens. Each holds a tight collage of real
+    // work (whole pictures stacked in columns, hairline seams, repeated so the columns always run past the
+    // bottom: no empty gaps). The collage is a fixed width, so a closed panel shows a slice of it rather
+    // than reshuffling, and the open panel's collage drifts slowly upward.
+    const panels = $("[data-shelf-panels]");
+    if (panels) {
+      const pics = cat => {
+        const list = [];
+        items.filter(it => it.category === cat && !it.sold).forEach(it => { list.push(it.preview); (it.gallery || []).forEach(g => list.push(g)); });
+        return list;
+      };
+      const TPL = [
+        ["4 / 5", "ink", "Poster · A3", "Summer<br>Sessions", "Fri 28 · Doors 19:00"],
+        ["1 / 1", "coral", "Social post", "50%<br>off", "This weekend only"],
+        ["3 / 4", "cream", "Menu", "Small<br>Plates", "Kitchen open till 22:00"],
+        ["9 / 14", "blue", "Story", "Now<br>open", "Visit us · Braamfontein"],
+        ["3 / 2", "paper", "Business card", "Alex<br>Studio", "hello@studio.co"],
+        ["4 / 5", "sand", "Flyer", "Grand<br>Opening", "Saturday · 10:00"]];
+      const tplCard = t => `<span class="xp-t is-${t[1]}" style="aspect-ratio:${t[0]}"><small>${t[2]}</small><b>${t[3]}</b><i></i><em>${t[4]}</em></span>`;
+      const wall = (k, list, tile) => {
+        const w = $(`[data-shelf="${k}"] .xp-wall`, panels);
+        if (!w || !list.length) return;
+        // three columns, each starting at a different picture, so neighbours never repeat side by side
+        const col = k => { const start = Math.round(k * list.length / 3); let c = list.slice(start).concat(list.slice(0, start)); while (c.length < 8) c = c.concat(c); return c; };
+        w.innerHTML = `<div class="xp-cols">${[0, 1, 2].map(k => `<div class="xp-col">${col(k).map(tile).join("")}</div>`).join("")}</div>`;
+      };
+      const img = src => `<img ${imgSrc(src, "sm")} alt="" loading="lazy" decoding="async">`;
+      wall("mockups", pics("Mockups"), img);
+      wall("logos", pics("Logos"), img);
+      wall("templates", TPL, tplCard);
+      const ps = $$(".xp-p", panels);
+      // every collage is exactly as wide as an open panel, so the open one shows it whole
+      const fitWalls = () => {
+        if (matchMedia("(max-width: 899.98px)").matches) { $$(".xp-wall", panels).forEach(w => { w.style.width = ""; }); return; }
+        const gap = parseFloat(getComputedStyle(panels).columnGap) || 12;
+        const open = (panels.clientWidth - gap * (ps.length - 1)) * 2.6 / (2.6 + ps.length - 1);
+        $$(".xp-wall", panels).forEach(w => { w.style.width = open + "px"; });
+      };
+      fitWalls(); addEventListener("resize", fitWalls);
+      ps.forEach(p => {
+        const open = () => ps.forEach(q => q.classList.toggle("on", q === p));
+        p.addEventListener("pointerenter", open);
+        p.addEventListener("focus", open);
+      });
     }
     heroFx();
     const heroPanel = $("[data-hero]");

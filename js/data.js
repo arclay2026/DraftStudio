@@ -63,7 +63,7 @@ window.DS = {
     chat: false,
     // The website pop-up (prices, shown once a week when someone opens the site). false = off.
     // Add ?promo to any page address to preview it while it's off.
-    webPopup: false,
+    webPopup: true,
     // Visitor stats with GoatCounter (free, no cookies). Put your GoatCounter
     // code here, e.g. "draftstudio" for draftstudio.goatcounter.com. Empty = off.
     goatcounter: "",
