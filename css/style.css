@@ -4425,3 +4425,21 @@ img:not([src^="blob:"]):not([src^="data:"]) { -webkit-user-drag: none; user-drag
 body[data-page="pricing"] .shell > main { padding-top: 0; }
 .pl-sky { background: linear-gradient(180deg, var(--mesh-base) 55%, var(--bg) 100%); padding-top: clamp(18px, 2vw, 28px); }
 .pl-sky h1 .hl { background: linear-gradient(90deg, #ff6a4d, #ff5fa2 60%, #b48cff) !important; -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important; -webkit-text-fill-color: transparent; }
+
+/* ---------- Calmer gradient: softer on pricing, faint in dark mode ---------- */
+.pl-sky { --mesh-o: .26; }
+.pl-sky > .hero-mesh { -webkit-mask-image: linear-gradient(180deg, #000 25%, transparent 70%); mask-image: linear-gradient(180deg, #000 25%, transparent 70%); }
+.pl-sky .pl:not(.is-pop) { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.pl-sky .pl.is-pop { background: radial-gradient(100% 70% at 100% 0%, rgba(255, 95, 162, .22), transparent 60%), #111112; }
+.pl-sky .pl li svg, .pl-sky .pl.is-pop li svg { color: inherit; opacity: .55; }
+.pl-sky h1 .hl { background: none !important; -webkit-text-fill-color: currentColor; color: var(--mute) !important; }
+.pl-cta { --mesh-o: .22; }
+/* dark mode: neutral charcoal with only a faint hint of the colours */
+:root[data-theme="dark"] .hero-panel, :root[data-theme="dark"] .pl-sky { --mesh-base: #0e0e10 !important; --mesh-o: .18 !important; }
+:root[data-theme="dark"] .pl-sky { background: linear-gradient(180deg, #0e0e10 55%, var(--bg) 100%) !important; }
+:root[data-theme="dark"] .pl-cta { --mesh-o: .16; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hero-panel, :root:not([data-theme="light"]) .pl-sky { --mesh-base: #0e0e10 !important; --mesh-o: .18 !important; }
+  :root:not([data-theme="light"]) .pl-sky { background: linear-gradient(180deg, #0e0e10 55%, var(--bg) 100%) !important; }
+  :root:not([data-theme="light"]) .pl-cta { --mesh-o: .16; }
+}
