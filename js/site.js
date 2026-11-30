@@ -1243,16 +1243,13 @@
       })();
     }
 
-    // Spotlight and floating chips follow the pointer
+    // Floating chips follow the pointer (no glow)
     const panel = $("[data-hero]");
     if (panel && matchMedia("(hover: hover)").matches && !calm) {
       const chips = $$(".fchip", panel);
       panel.addEventListener("pointermove", e => {
         const r = panel.getBoundingClientRect();
         const x = e.clientX - r.left, y = e.clientY - r.top;
-        panel.style.setProperty("--mx", x + "px");
-        panel.style.setProperty("--my", y + "px");
-        panel.classList.add("is-lit");
         const dx = x / r.width - .5, dy = y / r.height - .5;
         chips.forEach((c, n) => {
           const depth = [18, 26, 12][n] || 16;
@@ -1260,7 +1257,6 @@
           c.style.setProperty("--py", (-dy * depth) + "px");
         });
       });
-      panel.addEventListener("pointerleave", () => panel.classList.remove("is-lit"));
     }
 
     // Photo card: crossfading slideshow of the mockups, with story-style bars
