@@ -4707,3 +4707,9 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
 }
+
+/* Collapsed (icon-only) side menu: always show the five tool icons, even when the Tools section is folded
+   shut in the full menu. Otherwise the section would show nothing but two dividers and a gap. */
+:root[data-rail] .side:not(.is-peek) .side-drop .side-drop-body { grid-template-rows: 1fr; }
+:root[data-rail] .side:not(.is-peek) .side-drop-btn { pointer-events: none; }
+:root[data-rail] .side:not(.is-peek) .side-drop-btn svg { opacity: 0; }
