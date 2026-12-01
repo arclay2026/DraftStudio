@@ -2614,9 +2614,20 @@
     const grid = $("[data-gr-grid]"), bar = $("[data-gr-filters]"), list = DS.gradients || [];
     if (!grid || !list.length) return;
     // a mesh: four soft colour clouds over a base colour (positions vary a little per gradient)
-    const SPOTS = [[18, 22], [82, 18], [78, 82], [22, 84]];
-    const spots = g => { const k = g.name.length % 4; return SPOTS.map(([x, y], i) => [x + ((k + i) % 3 - 1) * 6, y + ((k * 2 + i) % 3 - 1) * 6]); };
-    const css = g => spots(g).map(([x, y], i) => `radial-gradient(at ${x}% ${y}%, ${g.colors[i]} 0px, transparent 58%)`).join(", ") + `, ${g.base}`;
+    // each gradient gets its own composition: where its four clouds sit and how far each one spreads
+    const LAYOUTS = [
+      [[10, 10, 60], [90, 20, 50], [60, 95, 65], [20, 70, 45]],   // corners, wide
+      [[0, 50, 70], [100, 50, 70], [50, 0, 45], [50, 100, 45]],   // side to side
+      [[15, 85, 75], [85, 15, 75], [50, 50, 35], [95, 90, 40]],   // diagonal sweep
+      [[30, 20, 55], [75, 35, 50], [40, 80, 55], [90, 95, 40]],   // flowing S
+      [[50, 110, 80], [10, 30, 45], [90, 25, 45], [50, 40, 35]],  // sunrise from below
+      [[0, 0, 85], [100, 100, 85], [80, 10, 40], [20, 90, 40]],   // opposite corners
+      [[25, 50, 50], [55, 45, 45], [85, 55, 50], [50, 95, 55]],   // band across
+      [[70, 0, 70], [20, 35, 45], [95, 70, 50], [35, 100, 60]],   // waterfall
+    ];
+    const layoutOf = g => LAYOUTS[list.indexOf(g) % LAYOUTS.length];
+    const spots = g => layoutOf(g).map(([x, y]) => [x, y]);
+    const css = g => layoutOf(g).map(([x, y, r], i) => `radial-gradient(at ${x}% ${y}%, ${g.colors[i]} 0px, transparent ${r}%)`).join(", ") + `, ${g.base}`;
     const moods = ["All"].concat([...new Set(list.map(g => g.mood))]);
     let mood = "All";
     bar.innerHTML = moods.map(m => `<button type="button" data-gr-mood="${esc(m)}" aria-pressed="${m === mood}">${esc(m)}</button>`).join("");
@@ -2653,9 +2664,9 @@
         const cv = document.createElement("canvas"); cv.width = 1600; cv.height = 1000;
         const x = cv.getContext("2d");
         x.fillStyle = g.base; x.fillRect(0, 0, 1600, 1000);
-        const rad = Math.hypot(1600, 1000) * .58;
-        spots(g).forEach(([px, py], i) => {
-          const cx = px / 100 * 1600, cy = py / 100 * 1000, rg = x.createRadialGradient(cx, cy, 0, cx, cy, rad);
+        layoutOf(g).forEach(([px, py, pr], i) => {
+          const cx = px / 100 * 1600, cy = py / 100 * 1000, rad = Math.hypot(1600, 1000) * pr / 100;
+          const rg = x.createRadialGradient(cx, cy, 0, cx, cy, rad);
           rg.addColorStop(0, g.colors[i]); rg.addColorStop(1, g.colors[i] + "00");
           x.fillStyle = rg; x.fillRect(0, 0, 1600, 1000);
         });
