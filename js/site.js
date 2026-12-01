@@ -2613,7 +2613,10 @@
   function gradients() {
     const grid = $("[data-gr-grid]"), bar = $("[data-gr-filters]"), list = DS.gradients || [];
     if (!grid || !list.length) return;
-    const css = g => `linear-gradient(${g.angle}deg, ${g.colors.join(", ")})`;
+    // a mesh: four soft colour clouds over a base colour (positions vary a little per gradient)
+    const SPOTS = [[18, 22], [82, 18], [78, 82], [22, 84]];
+    const spots = g => { const k = g.name.length % 4; return SPOTS.map(([x, y], i) => [x + ((k + i) % 3 - 1) * 6, y + ((k * 2 + i) % 3 - 1) * 6]); };
+    const css = g => spots(g).map(([x, y], i) => `radial-gradient(at ${x}% ${y}%, ${g.colors[i]} 0px, transparent 58%)`).join(", ") + `, ${g.base}`;
     const moods = ["All"].concat([...new Set(list.map(g => g.mood))]);
     let mood = "All";
     bar.innerHTML = moods.map(m => `<button type="button" data-gr-mood="${esc(m)}" aria-pressed="${m === mood}">${esc(m)}</button>`).join("");
@@ -2621,10 +2624,10 @@
       const show = list.filter(g => mood === "All" || g.mood === mood);
       grid.innerHTML = show.map(g => `
         <article class="gr reveal" data-gr="${esc(g.name)}">
-          <div class="gr-swatch" style="background:${css(g)}"><span class="gr-angle">${g.angle}°</span></div>
+          <div class="gr-swatch" style="background:${css(g)}"><span class="gr-angle">Mesh</span></div>
           <div class="gr-body">
             <div class="gr-head"><b>${esc(g.name)}</b><span>${esc(g.mood)}</span></div>
-            <div class="gr-stops">${g.colors.map(c => `<button type="button" class="gr-stop" data-gr-hex="${c}" title="Copy ${c}"><i style="background:${c}"></i>${c.toUpperCase()}</button>`).join("")}</div>
+            <div class="gr-stops">${[g.base].concat(g.colors).map(c => `<button type="button" class="gr-stop" data-gr-hex="${c}" title="Copy ${c}"><i style="background:${c}"></i>${c.toUpperCase()}</button>`).join("")}</div>
             <div class="gr-actions">
               <button class="btn btn-sm" type="button" data-gr-css>Copy CSS</button>
               <button class="btn btn-sm btn-dl" type="button" data-gr-png>PNG</button>
@@ -2648,12 +2651,14 @@
       if (e.target.closest("[data-gr-css]")) return copy(`background: ${css(g)};`, "CSS copied");
       if (e.target.closest("[data-gr-png]")) {
         const cv = document.createElement("canvas"); cv.width = 1600; cv.height = 1000;
-        const x = cv.getContext("2d"), r = g.angle * Math.PI / 180, cx = 800, cy = 500;
-        const len = Math.abs(1600 * Math.sin(r)) + Math.abs(1000 * Math.cos(r));
-        const dx = Math.sin(r) * len / 2, dy = -Math.cos(r) * len / 2;
-        const lin = x.createLinearGradient(cx - dx, cy - dy, cx + dx, cy + dy);
-        g.colors.forEach((c, i) => lin.addColorStop(i / (g.colors.length - 1), c));
-        x.fillStyle = lin; x.fillRect(0, 0, 1600, 1000);
+        const x = cv.getContext("2d");
+        x.fillStyle = g.base; x.fillRect(0, 0, 1600, 1000);
+        const rad = Math.hypot(1600, 1000) * .58;
+        spots(g).forEach(([px, py], i) => {
+          const cx = px / 100 * 1600, cy = py / 100 * 1000, rg = x.createRadialGradient(cx, cy, 0, cx, cy, rad);
+          rg.addColorStop(0, g.colors[i]); rg.addColorStop(1, g.colors[i] + "00");
+          x.fillStyle = rg; x.fillRect(0, 0, 1600, 1000);
+        });
         cv.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = g.name.toLowerCase().replace(/\s+/g, "-") + "-gradient.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
       }
     });

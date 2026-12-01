@@ -4596,3 +4596,10 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 .gr-actions { margin-top: auto; }
 .gr-stops { gap: 5px; }
 .gr-stop { padding: 0 8px 0 4px; gap: 5px; font-size: 10.5px; }
+.gr-stop:first-child { opacity: .8; }
+/* gradient colours as a tidy row of overlapping dots (click one to copy its hex) */
+.gr-stops { gap: 0; padding-left: 4px; }
+.gr-stop { width: 26px; height: 26px; padding: 0; margin-left: -6px; border-radius: 50%; background: none; font-size: 0; color: transparent; overflow: hidden; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+.gr-stop:first-child { opacity: 1; }
+.gr-stop i { width: 26px; height: 26px; box-shadow: 0 0 0 2.5px var(--surface), inset 0 0 0 1px rgba(0, 0, 0, .08); }
+.gr-stop:hover { background: none; transform: translateY(-3px) scale(1.12); z-index: 1; }
