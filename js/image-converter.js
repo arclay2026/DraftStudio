@@ -309,7 +309,7 @@
       let t = n ? `${n} image${n > 1 ? "s" : ""}` : "";
       if (done.length) {
         const p = Math.round((1 - b / a) * 100);
-        t += ` · ${kb(a)} → ${kb(b)}` + (p > 0 ? ` (−${p}%)` : p < 0 ? ` (+${-p}%)` : "");
+        t += ` · ${kb(a)} to ${kb(b)}` + (p > 0 ? ` (−${p}%)` : p < 0 ? ` (+${-p}%)` : "");
       }
       sum.textContent = busy ? (n ? t + " · working…" : "") : t;
       dlAll.disabled = !done.length || busy;
@@ -415,12 +415,12 @@
         it.url = URL.createObjectURL(out);
         $(".ic-thumb", row).innerHTML = `<img src="${it.url}" alt="">`;
         $(".ic-meta b", row).textContent = it.outName;
-        const dims = outW === pic.w && outH === pic.h ? `${outW} × ${outH}` : `${pic.w} × ${pic.h} → ${outW} × ${outH}`;
+        const dims = outW === pic.w && outH === pic.h ? `${outW} × ${outH}` : `${pic.w} × ${pic.h} to ${outW} × ${outH}`;
         const extra = kept ? "Already as small as it gets, so the original is kept"
           : note || (alpha ? `Transparent areas filled with ${S.bg.toUpperCase()}` : "")
           || (/gif/.test(it.file.type) ? "GIFs: the first frame only" : "")
           || (shrunk ? "Made smaller to fit your browser's limit" : "");
-        meta.textContent = `${dims} · ${kb(it.file.size)} → ${kb(out.size)}` + (extra ? ` · ${extra}` : "");
+        meta.textContent = `${dims} · ${kb(it.file.size)} to ${kb(out.size)}` + (extra ? ` · ${extra}` : "");
         // a vector drawn as pixels isn't "compression", so no percentage for SVGs
         const p = pic.svg ? null : Math.round((1 - out.size / it.file.size) * 100);
         badge.textContent = p == null ? "" : p > 0 ? `−${p}%` : p < 0 ? `+${Math.min(999, -p)}%` : "0%";

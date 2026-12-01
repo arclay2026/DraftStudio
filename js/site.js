@@ -545,7 +545,7 @@
             // a group that folds: open when you're on one of its pages, otherwise as you left it last time
             const here = g.items.some(it => it[2] === active);
             let open = here; try { const v = localStorage.getItem("ds-side-tools"); if (!here && v !== null) open = v === "1"; } catch (e) {}
-            return `<div class="side-group side-drop${open ? " is-open" : ""}" data-side-drop><button class="side-label side-drop-btn" type="button" aria-expanded="${open}">${g.title}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="side-dock" aria-hidden="${open}">${g.items.map(([href, label, , ic]) => `<a class="side-dock-ic" href="${href}" data-tip="${label}" aria-label="${label}"${open ? ' tabindex="-1"' : ""}>${sideIcon(ic)}</a>`).join("")}</div><div class="side-drop-body"><div>${g.items.map(link).join("")}</div></div></div>`;
+            return `<div class="side-group side-drop${open ? " is-open" : ""}" data-side-drop><button class="side-label side-drop-btn" type="button" aria-expanded="${open}">${g.title}${icon("chevron-down")}</button><div class="side-dock" aria-hidden="${open}">${g.items.map(([href, label, , ic]) => `<a class="side-dock-ic" href="${href}" data-tip="${label}" aria-label="${label}"${open ? ' tabindex="-1"' : ""}>${sideIcon(ic)}</a>`).join("")}</div><div class="side-drop-body"><div>${g.items.map(link).join("")}</div></div></div>`;
           })() : `<div class="side-group">${g.title ? `<p class="side-label">${g.title}</p>` : ""}${g.items.map(link).join("")}</div>`).join("")}
         </nav>
         <div class="side-foot">
@@ -3369,7 +3369,7 @@
     const from = packs.length ? packs[0].price : "";
     const el = document.createElement("div");
     el.className = "wstrip"; el.setAttribute("role", "region"); el.setAttribute("aria-label", "Websites");
-    el.innerHTML = `<div class="wstrip-in"><span class="wstrip-t"><b>Need a website?</b> <span class="wstrip-long">I'll design and build it for your business, ready in weeks.</span></span>${from ? `<i class="wstrip-dot" aria-hidden="true"></i><span class="wstrip-from">From ${esc(from)}</span>` : ""}<a class="wstrip-btn" href="pricing.html">See packages <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><button class="wstrip-x" type="button" aria-label="Close">${icon("close")}</button>`;
+    el.innerHTML = `<div class="wstrip-in"><span class="wstrip-t"><b>Need a website?</b> <span class="wstrip-long">I'll design and build it for your business, ready in weeks.</span></span>${from ? `<i class="wstrip-dot" aria-hidden="true"></i><span class="wstrip-from">From ${esc(from)}</span>` : ""}<a class="wstrip-btn" href="pricing.html">See packages ${icon("arrow-up-right")}</a></div><button class="wstrip-x" type="button" aria-label="Close">${icon("close")}</button>`;
     document.body.prepend(el);
     document.documentElement.classList.add("has-strip");
     $(".wstrip-x", el).addEventListener("click", () => {
@@ -3447,7 +3447,7 @@
     const b = document.createElement("button");
     b.type = "button"; b.className = "totop"; b.setAttribute("aria-label", "Back to top");
     b.innerHTML = `<svg class="totop-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><circle class="totop-fill" cx="24" cy="24" r="22" pathLength="100"/></svg>
-      <span class="totop-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+      <span class="totop-arrow" aria-hidden="true"><svg class="mi" viewBox="0 -960 960 960" fill="currentColor"><path d="M579-480 285-774q-15-15-14.5-35.5T286-845q15-15 35.5-15t35.5 15l307 308q12 12 18 27t6 30q0 15-6 30t-18 27L356-115q-15 15-35 14.5T286-116q-15-15-15-35.5t15-35.5l293-293Z" transform="rotate(-90 480 -480)"/></svg></span>`;
     document.body.append(b);
     let raf = 0;
     const update = () => {

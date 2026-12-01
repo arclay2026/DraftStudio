@@ -20,7 +20,7 @@ window.DS_MAT_ALIAS = {
   search: "search", close: "close", x: "close", share: "share", bookmark: "bookmark", saved: "bookmark-fill",
   "chevron-right": "forward", "arrow-right": "forward", right: "forward",
   "chevron-left": "back", "arrow-left": "back", left: "back",
-  chev: "down", "chevron-down": "down", up: "up",
+  chev: "down", "chevron-down": "down", up: "up", "arrow-down": "down", "arrow-up": "up", "chevron-up": "up", down: "down",
   "arrow-up-right": "more-up", "external-link": "open-new",
   sidebar: "dock", panels: "dock", "ui-side": "dock",
   chat: "support", "message-circle": "support"
