@@ -4680,3 +4680,15 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
   .wstrip-in { gap: 10px; }
 }
 @media (max-width: 360px) { .wstrip-from { display: none; } }
+
+/* Image converter: the chosen format pops in Sunset (coral to pink) with a white tick, a slim glow and a small lift */
+.ic-fmt { position: relative; transition: background .25s, box-shadow .25s, transform .35s cubic-bezier(.34, 1.56, .64, 1); }
+.ic-fmt[aria-pressed="true"] { background: linear-gradient(135deg, #ff6a4d, #ff5fa2); color: #fff; transform: translateY(-1px);
+  box-shadow: 0 4px 12px -6px rgba(255, 95, 130, .75), inset 0 1px 0 rgba(255, 255, 255, .22); }
+.ic-fmt[aria-pressed="true"]:hover { background: linear-gradient(135deg, #ff6a4d, #ff5fa2); }
+.ic-fmt[aria-pressed="true"] small { color: rgba(255, 255, 255, .85); }
+.ic-fmt[aria-pressed="true"]::after { content: ""; position: absolute; top: 11px; right: 11px; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4 8-9' fill='none' stroke='%23111' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .2); animation: ic-tick .35s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes ic-tick { from { transform: scale(.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ic-fmt { transition: none; } .ic-fmt[aria-pressed="true"] { transform: none; } .ic-fmt[aria-pressed="true"]::after { animation: none; } }
