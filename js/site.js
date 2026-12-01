@@ -509,7 +509,7 @@
       { title: "Studio", items: [["websites.html", "Websites", "websites", "websites", true]]
         .concat((DS.clientLogos || []).length ? [["portfolio.html", "Portfolio", "portfolio", "portfolio", true]] : [])
         .concat([["pricing.html", "Pricing", "pricing", "pricing"]]) },
-      { title: "Tools", items: [["palettes.html", "Palettes", "palettes", "palettes"], ["qr.html", "QR Code Studio", "qr", "qr", true], ["barcode.html", "Barcode Studio", "barcode", "barcode", true], ["convert.html", "Image Converter", "convert", "convert", true], ["canvas.html", "Canvas", "canvas", "canvas", true]] },
+      { title: "Tools", fold: true, items: [["palettes.html", "Palettes", "palettes", "palettes"], ["qr.html", "QR Code Studio", "qr", "qr"], ["barcode.html", "Barcode Studio", "barcode", "barcode"], ["convert.html", "Image Converter", "convert", "convert"], ["canvas.html", "Canvas", "canvas", "canvas"]] },
       { title: "Help", items: [["learn.html", "Learn", "learn", "learn"], ["license.html", "License", "license", "license"]] }
     ];
     // A fifth `true` marks a page as new: it gets a NEW badge (a dot when the menu is folded)
@@ -517,6 +517,13 @@
       `<a class="side-link${fresh ? " has-new" : ""}" href="${href}" data-label="${label}"${active === key ? ' aria-current="page"' : ""}>${sideIcon(ic)}<span>${label}</span>${fresh ? '<em class="side-new" data-no-i18n>New</em>' : ""}</a>`;
     const el = $("[data-header]");
     if (!el) return;
+    document.addEventListener("click", e => {
+      const b = e.target.closest(".side-drop-btn"); if (!b) return;
+      const g = b.closest("[data-side-drop]"), open = !g.classList.contains("is-open");
+      g.classList.toggle("is-open", open); b.setAttribute("aria-expanded", open);
+      const dock = $(".side-dock", g); if (dock) { dock.setAttribute("aria-hidden", open); $$("a", dock).forEach(a => (open ? a.setAttribute("tabindex", "-1") : a.removeAttribute("tabindex"))); }
+      try { localStorage.setItem("ds-side-tools", open ? "1" : "0"); } catch (err) {}
+    });
     el.outerHTML = `
       <a class="skip" href="#main">Skip to content</a>
       <header class="topbar">
@@ -534,7 +541,12 @@
           <button class="side-fold" type="button" aria-label="Collapse menu" data-side-fold>${sideIcon("fold")}</button>
         </div>
         <nav class="side-nav" aria-label="Main">
-          ${GROUPS.map(g => `<div class="side-group">${g.title ? `<p class="side-label">${g.title}</p>` : ""}${g.items.map(link).join("")}</div>`).join("")}
+          ${GROUPS.map(g => g.fold ? (() => {
+            // a group that folds: open when you're on one of its pages, otherwise as you left it last time
+            const here = g.items.some(it => it[2] === active);
+            let open = here; try { const v = localStorage.getItem("ds-side-tools"); if (!here && v !== null) open = v === "1"; } catch (e) {}
+            return `<div class="side-group side-drop${open ? " is-open" : ""}" data-side-drop><button class="side-label side-drop-btn" type="button" aria-expanded="${open}">${g.title}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="side-dock" aria-hidden="${open}">${g.items.map(([href, label, , ic]) => `<a class="side-dock-ic" href="${href}" data-tip="${label}" aria-label="${label}"${open ? ' tabindex="-1"' : ""}>${sideIcon(ic)}</a>`).join("")}</div><div class="side-drop-body"><div>${g.items.map(link).join("")}</div></div></div>`;
+          })() : `<div class="side-group">${g.title ? `<p class="side-label">${g.title}</p>` : ""}${g.items.map(link).join("")}</div>`).join("")}
         </nav>
         <div class="side-foot">
           <button class="side-link set-btn" type="button" data-label="Settings" aria-expanded="false" aria-controls="settings" data-open-settings>${sideIcon("settings")}<span>Settings</span></button>
