@@ -4713,3 +4713,5 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 :root[data-rail] .side:not(.is-peek) .side-drop .side-drop-body { grid-template-rows: 1fr; }
 :root[data-rail] .side:not(.is-peek) .side-drop-btn { pointer-events: none; }
 :root[data-rail] .side:not(.is-peek) .side-drop-btn svg { opacity: 0; }
+/* buttons that have a 1px border: pull the light edge out over it so it sits right on the outer edge */
+:is(.btn-dark, .btn-ink, .btn.btn-dl, .pal-btn.is-dl)::after { inset: -1px; }
