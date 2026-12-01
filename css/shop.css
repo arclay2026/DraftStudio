@@ -98,7 +98,8 @@ body.sp-focus { padding-inline-start: 0; background: var(--bg); }
 .sp-eye svg { width: 16px; height: 16px; }
 .sp-hint { display: flex; align-items: center; gap: 6px; margin: 7px 0 0; font-size: calc(12px * var(--ts)); color: var(--mute); }
 .sp-hint svg { width: 13px; height: 13px; flex: none; }
-.sp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.sp-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; }
+.sp-two > *, .sp-input, .sp-input input { min-width: 0; }
 
 .sp-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: var(--sp-r); corner-shape: superellipse(1.5);
@@ -698,3 +699,11 @@ textarea, select { outline: none !important; }
 .wl-empty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 56px 20px; text-align: center; border-radius: var(--sp-r-lg); box-shadow: 0 0 0 1px var(--border); }
 .wl-empty b { font-size: calc(16px * var(--ts)); }
 .wl-empty span { color: var(--mute); margin-bottom: 10px; }
+
+/* Checkout on wide screens: the two panels meet in the middle and both hug the centre line, so the form and
+   the order summary stay side by side as one unit instead of drifting to opposite edges */
+@media (min-width: 1180px) {
+  .co { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .co-main-in { max-width: 600px; margin-left: auto; margin-right: 0; }
+  .co-rail-in { max-width: 520px; margin-right: auto; padding-left: clamp(32px, 3.5vw, 56px); }
+}
