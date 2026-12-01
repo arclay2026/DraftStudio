@@ -4696,7 +4696,7 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 /* Blue buttons: a hairline of light on the top-left and bottom-right corners that fades away along the sides,
    like light catching glass. Drawn as an overlay ring (so it can be thinner than a 1px border) and never
    catches clicks. The selected image format uses ::before because its ::after is the tick. */
-:root { --blue-edge: linear-gradient(135deg, rgba(255, 255, 255, .7) 0%, rgba(255, 255, 255, .12) 14%, rgba(255, 255, 255, 0) 26%, rgba(255, 255, 255, 0) 74%, rgba(255, 255, 255, .12) 86%, rgba(255, 255, 255, .6) 100%); }
+:root { --blue-edge: linear-gradient(135deg, rgba(255, 255, 255, .35) 0%, rgba(255, 255, 255, .06) 14%, rgba(255, 255, 255, 0) 26%, rgba(255, 255, 255, 0) 74%, rgba(255, 255, 255, .06) 86%, rgba(255, 255, 255, .3) 100%); }
 :is(.btn-dark, .btn-ink, .btn.btn-dl, .pal-btn.is-dl, .hsearch-go, .ch-send, .cx-primary, .cx-btn.is-blue, .cx-tool.is-on,
     .letter-menu .lt[aria-pressed="true"], .sp-btn.is-primary, .ic-fmt) { position: relative; }
 .ic-fmt[aria-pressed="true"], .ic-fmt[aria-pressed="true"]:hover { background: var(--blue-fill); }
@@ -4713,8 +4713,6 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 :root[data-rail] .side:not(.is-peek) .side-drop .side-drop-body { grid-template-rows: 1fr; }
 :root[data-rail] .side:not(.is-peek) .side-drop-btn { pointer-events: none; }
 :root[data-rail] .side:not(.is-peek) .side-drop-btn svg { opacity: 0; }
-/* buttons that have a 1px border: pull the light edge out over it so it sits right on the outer edge */
-:is(.btn-dark, .btn-ink, .btn.btn-dl, .pal-btn.is-dl)::after { inset: -1px; }
 
 /* custom arrows (Material, filled) in spots that used to draw their own line arrows */
 .xp-go svg.mi { width: 20px; height: 20px; }
