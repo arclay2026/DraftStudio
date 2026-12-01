@@ -168,7 +168,7 @@
       rect(20, 20, 220, 150, { r: 8, fill: sec }) + circle(130, 95, 38, { fill: "#2c5249" }) + path("M108 95 q22 -30 44 0 q-22 30 -44 0 Z", { fill: bg, op: .9 }) +
       text(20, 206, "Slow Mornings", { size: 26, w: 800, fill: sec, ls: -.6 }) + text(20, 230, "Coffee & pastries · Open 7am", { size: 12, w: 500, fill: sec, op: .75 }) +
       lines(20, 248, 200, 3, { fill: "#d9d0bf", gap: 11, h: 4 }) +
-      rect(20, 288, 104, 32, { r: 16, fill: acc }) + text(72, 309, "Visit us", { size: 12.5, w: 700, fill: "#fff", anchor: "middle" }) +
+      rect(20, 288, 104, 32, { r: 16, fill: acc }) + text(72, 309, "Now open", { size: 12.5, w: 700, fill: "#fff", anchor: "middle" }) +
       rect(188, 30, 44, 20, { r: 10, fill: acc }) + text(210, 44, "NEW", { size: 10, w: 800, fill: "#fff", anchor: "middle", ls: .6 }) + `</g>`;
     // the proportion bar
     s += `<g transform="translate(390 60)">` + cap(0, 0, "How the colour is shared") +

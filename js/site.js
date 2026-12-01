@@ -851,10 +851,10 @@
             <div class="lr-field"><span>When do you need it?</span><div class="lr-chips">${chips("when", WHEN)}</div></div>
             <label class="lr-field"><span>Anything else? <small>optional</small></span><textarea data-f="notes" rows="3" maxlength="600" placeholder="Ideas, logos you like, things to avoid…"></textarea></label>
             <div class="lr-two">
-              <label class="lr-field"><span>Your name <small>optional</small></span><input type="text" data-f="name" maxlength="60" placeholder="So we know who we're talking to" autocomplete="name"></label>
+              <label class="lr-field"><span>Your name <small>optional</small></span><input type="text" data-f="name" maxlength="60" placeholder="So I know who I'm talking to" autocomplete="name"></label>
               <label class="lr-field"><span>Email <em>*</em></span><input type="email" data-f="email" maxlength="120" placeholder="you@example.com" autocomplete="email" inputmode="email"><small class="lr-miss" role="alert"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><rect x="9" y="5" width="2" height="6.5" rx="1" fill="#fff"/><circle cx="10" cy="14.4" r="1.2" fill="#fff"/></svg><span></span></small></label>
             </div>
-            <p class="lr-hint">We'll send your finished logo files to this email.</p>
+            <p class="lr-hint">I'll send your finished logo files to this email.</p>
           </section>
         </div>
         <p class="lr-err" role="alert"></p>
@@ -919,7 +919,7 @@
           const em = $('[data-f="email"]', root), v = st.email.trim();
           if (!v || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) {
             e.preventDefault();
-            miss(em, v ? "That email doesn't look right. Check it for typos." : "Add your email so we can send you the finished logo.");
+            miss(em, v ? "That email doesn't look right. Check it for typos." : "Add your email so I can send you the finished logo.");
             em.focus({ preventScroll: true }); return;
           }
           send.href = `https://wa.me/${LOGO_WA}?text=${encodeURIComponent(message())}`; setTimeout(close, 400); return;
@@ -1104,7 +1104,7 @@
         ["post", "1 / 1", `<span class="ph"></span><i></i><i></i>`],
         ["event", "5 / 7", `<small>Fri 28</small><b>Live<br>music</b><em>Tickets</em>`],
         ["menu", "3 / 4", `<b>Menu</b><i></i><i></i><i></i><i></i>`],
-        ["story", "9 / 14", `<b>Now<br>open</b><small>Visit us</small>`],
+        ["story", "9 / 14", `<b>Now<br>open</b><small>Braamfontein</small>`],
         ["invoice", "4 / 5", `<small>Invoice</small><i></i><i></i><i></i><span class="tot"></span>`]];
       const real = items.filter(it => it.category === "Templates").slice(0, 4).map(it => ({ html: `<img ${imgSrc(it.preview, "sm")} alt="" loading="lazy">` }));
       const mini = MINI.map(([k, shape, inner]) => ({ shape, html: `<span class="mt mt-${k}">${inner}</span>` }));
@@ -1125,7 +1125,7 @@
         ["4 / 5", "ink", "Poster · A3", "Summer<br>Sessions", "Fri 28 · Doors 19:00"],
         ["1 / 1", "coral", "Social post", "50%<br>off", "This weekend only"],
         ["3 / 4", "cream", "Menu", "Small<br>Plates", "Kitchen open till 22:00"],
-        ["9 / 14", "blue", "Story", "Now<br>open", "Visit us · Braamfontein"],
+        ["9 / 14", "blue", "Story", "Now<br>open", "Now open in Braamfontein"],
         ["3 / 2", "paper", "Business card", "Alex<br>Studio", "hello@studio.co"],
         ["4 / 5", "sand", "Flyer", "Grand<br>Opening", "Saturday · 10:00"]];
       const tplCard = t => `<span class="xp-t is-${t[1]}" style="aspect-ratio:${t[0]}"><small>${t[2]}</small><b>${t[3]}</b><i></i><em>${t[4]}</em></span>`;
@@ -1547,14 +1547,14 @@
   /* ---------- License checker (home) ---------- */
   const USES = [
     { q: "Client work", tone: "yes", a: "Use any free file in work you deliver to clients, and charge for that work." },
-    { q: "Merch you sell", tone: "yes", a: "T-shirts, hoodies, mugs, stickers. Put our designs in your product and sell it." },
+    { q: "Merch you sell", tone: "yes", a: "T-shirts, hoodies, mugs, stickers. Put my designs in your product and sell it." },
     { q: "Social media posts", tone: "yes", a: "Posts, stories, ads and thumbnails. No credit needed (a tag is always nice)." },
     { q: "Websites & apps", tone: "yes", a: "Icons, logos and graphics in sites and apps, personal or commercial." },
     { q: "Print & packaging", tone: "yes", a: "Flyers, posters, labels, boxes. Print as many copies as you need." },
     { q: "Pitch decks", tone: "yes", a: "Make your slides look expensive. Nobody needs to know." },
     { q: "My own brand logo", tone: "but", a: "You can, but free logos can be downloaded by anyone. For a logo only you own, buy an exclusive one." },
-    { q: "Reselling the files", tone: "no", a: "Please don't sell our files as they are, alone or in a bundle. Make something new with them instead." },
-    { q: "Re-uploading them", tone: "no", a: "Don't post our files on other download sites. Link to Drafty Labs instead, so people get the latest version." },
+    { q: "Reselling the files", tone: "no", a: "Please don't sell my files as they are, alone or in a bundle. Make something new with them instead." },
+    { q: "Re-uploading them", tone: "no", a: "Don't post my files on other download sites. Link to Drafty Labs instead, so people get the latest version." },
     { q: "Claiming you made them", tone: "no", a: "Use them in your work, sure. Just don't present the original files as your own design." }
   ];
   const WORD = { yes: "Yes.", no: "No.", but: "Yes, but…" };
@@ -1767,7 +1767,7 @@
         <span class="req-icon">${icon("plus")}</span>
         <div>
           <h3>${empty ? `Fresh ${esc(cat ? cat.name.toLowerCase() : "files")} <br>are on the way.` : `Your ${esc(what)} <br>could be next.`}</h3>
-          <p>${empty ? "Nothing on this shelf yet. Tell us what you'd like and it could be the first drop." : "Tell us what you need. Popular requests become free drops for everyone."}</p>
+          <p>${empty ? "Nothing on this shelf yet. Tell me what you'd like and it could be the first drop." : "Tell me what you need. Popular requests become free drops for everyone."}</p>
         </div>
         <a class="btn btn-dark" href="${waLink(`Hi Drafty Labs, I'd like to request a ${what}: `)}" target="_blank" rel="noopener" data-logo-request>Request a drop <span class="arr">${ARR}</span></a>
       </article>`;
@@ -1777,7 +1777,7 @@
     const name = cat ? cat.name.toLowerCase() : "files";
     return `<div class="empty">
       <h3>Fresh ${esc(name)} are on the way.</h3>
-      <p>Nothing here yet. Tell us what you'd like to see and we'll draft it.</p>
+      <p>Nothing here yet. Tell me what you'd like to see and I'll draft it.</p>
       <a class="btn btn-dark" href="${waLink(`Hi Drafty Labs, I'd like to request ${cat ? "some " + name : "a design"}: `)}" target="_blank" rel="noopener"><span class="wa-ic" aria-hidden="true"></span> Request on WhatsApp</a>
     </div>`;
   }
@@ -2111,7 +2111,7 @@
     const it = items.find(i => i.id === id);
     const main = $("[data-item]");
     if (!it) {
-      main.innerHTML = `<div class="wrap section"><div class="empty"><h3>That file has moved.</h3><p>We couldn't find “${esc(id || "")}”. Try browsing instead.</p><a class="btn btn-dark" href="browse.html">Browse all files</a></div></div>`;
+      main.innerHTML = `<div class="wrap section"><div class="empty"><h3>That file has moved.</h3><p>I couldn't find “${esc(id || "")}”. Try browsing instead.</p><a class="btn btn-dark" href="browse.html">Browse all files</a></div></div>`;
       return;
     }
     document.title = `${it.title} · Drafty Labs`;
@@ -2709,7 +2709,7 @@
       </div>
       <div class="pv-cards">
         <div class="pv-card"><small>Growth</small><b>84%</b><div class="pv-bars"><i style="height:38%"></i><i style="height:62%"></i><i style="height:48%"></i><i style="height:80%"></i><i style="height:66%"></i><i style="height:94%"></i></div></div>
-        <div class="pv-card pv-alt"><div class="pv-avatars"><i></i><i></i><i></i></div><small>Team</small><b>12 people</b><span class="pv-line"></span><span class="pv-line s"></span></div>
+        <div class="pv-card pv-alt"><div class="pv-avatars"><i></i><i></i><i></i></div><small>Members</small><b>12 people</b><span class="pv-line"></span><span class="pv-line s"></span></div>
       </div>`;
     const rolesOf = colors => {
       const idx = colors.map((c, i) => i);
@@ -3347,6 +3347,7 @@
   pressFX();
   reveal();
   webPromo();
+  webStrip();
   if (DS.site.chat === false) toTop();
   else if (window.DSChat) window.DSChat({ $, $$, esc, icon, libIcon, imgSrc, items, DS, itemUrl, formatsOf, fmtBadge, waLink, mailLink, FORMATS, APPS, LANG });
 
@@ -3355,6 +3356,30 @@
      prices, compact on phones. It drops in from the top and fades in like an iOS notification. It shows
      once a week at most, never on the pricing, websites or checkout
      pages, and closes with the X, "Maybe later", Esc or a click outside. ?promo forces it. */
+  /* Website banner: a thin colourful strip across the very top (violet, blue, teal, slowly flowing) that
+     advertises the website packages. Closes with the X and stays away for a week. Not shown on the pages
+     that already sell websites, at checkout, or in the Canvas editor. Switch off with DS.site.webBanner: false. */
+  function webStrip() {
+    const KEY = "ds-strip-closed", WEEK = 7 * 864e5;
+    if (DS.site.webBanner === false) return;
+    if (/^(pricing|websites|checkout|thanks|signin|account|preview|canvas)$/.test(page)) return;
+    let last = 0; try { last = +localStorage.getItem(KEY) || 0; } catch (e) {}
+    if (Date.now() - last < WEEK) return;
+    const packs = DS.webPackages || [];
+    const from = packs.length ? packs[0].price : "";
+    const el = document.createElement("div");
+    el.className = "wstrip"; el.setAttribute("role", "region"); el.setAttribute("aria-label", "Websites");
+    el.innerHTML = `<div class="wstrip-in"><span class="wstrip-t"><b>Need a website?</b> <span class="wstrip-long">I'll design and build it for your business, ready in weeks.</span></span>${from ? `<i class="wstrip-dot" aria-hidden="true"></i><span class="wstrip-from">From ${esc(from)}</span>` : ""}<a class="wstrip-btn" href="pricing.html">See packages <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><button class="wstrip-x" type="button" aria-label="Close">${icon("close")}</button>`;
+    document.body.prepend(el);
+    document.documentElement.classList.add("has-strip");
+    $(".wstrip-x", el).addEventListener("click", () => {
+      try { localStorage.setItem(KEY, Date.now()); } catch (e) {}
+      el.classList.add("is-closing");
+      document.documentElement.classList.remove("has-strip");
+      setTimeout(() => el.remove(), 350);
+    });
+  }
+
   function webPromo() {
     const packs = DS.webPackages || [];
     const KEY = "ds-promo-seen", WEEK = 7 * 864e5;

@@ -64,7 +64,7 @@
     const TEXT = {
       signin: ["Sign in", "Welcome back", "Sign in to download your files, view receipts and manage your saved designs."],
       signup: ["Create account", "Join Drafty Labs", "Keep every purchase, certificate and saved design in one place."],
-      forgot: ["Password reset", "Forgot your password?", "Enter the email you signed up with and we'll send you a secure link to choose a new one."]
+      forgot: ["Password reset", "Forgot your password?", "Enter the email you signed up with and I'll send you a secure link to choose a new one."]
     };
     const show = v => {
       $$(".au-view", au).forEach(x => { x.hidden = x.dataset.view !== v; });

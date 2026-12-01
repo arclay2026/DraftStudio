@@ -47,8 +47,8 @@
     if (!/^\d+$/.test(d)) return { error: `${name} uses digits only.` };
     if (d.length === n - 1) return { value: d + gtinCheck(d), note: `Check digit ${gtinCheck(d)} added` };
     if (d.length === n) return gtinCheck(d.slice(0, -1)) === +d.slice(-1) ? { value: d, note: "Check digit verified" }
-      : { error: `The last digit should be ${gtinCheck(d.slice(0, -1))}. Leave it off and we'll add the right one.` };
-    return { error: `${name} needs ${n - 1} digits (we add the ${n === 13 ? "13th" : n === 12 ? "12th" : n === 8 ? "8th" : "14th"}). You have ${d.length}.` };
+      : { error: `The last digit should be ${gtinCheck(d.slice(0, -1))}. Leave it off and the right one is added for you.` };
+    return { error: `${name} needs ${n - 1} digits (the ${n === 13 ? "13th" : n === 12 ? "12th" : n === 8 ? "8th" : "14th"} is added for you). You have ${d.length}.` };
   };
   const bitsToBars = (bits, guardAt) => {
     const bars = [];
@@ -68,7 +68,7 @@
   };
 
   const FORMATS = {
-    ean13: { name: "EAN-13", hint: "Product barcode used worldwide. 12 digits; we add the 13th.", ph: "590123412345", sample: "590123412345", retail: true,
+    ean13: { name: "EAN-13", hint: "Product barcode used worldwide. 12 digits; the 13th is added for you.", ph: "590123412345", sample: "590123412345", retail: true,
       prep: gtin(13, "EAN-13"),
       encode(v) {
         const p = PARITY[+v[0]];
@@ -80,7 +80,7 @@
         return { bars: bitsToBars(bits, inRanges([[0, 3], [45, 50], [92, 95]])), W: 95, quiet: [11, 7],
           text: [{ t: v[0], x: -3, a: "end" }, { t: v.slice(1, 7), x: 24 }, { t: v.slice(7), x: 71 }] };
       } },
-    upca: { name: "UPC-A", hint: "Product barcode for the USA and Canada. 11 digits; we add the 12th.", ph: "03600029145", sample: "03600029145", retail: true,
+    upca: { name: "UPC-A", hint: "Product barcode for the USA and Canada. 11 digits; the 12th is added for you.", ph: "03600029145", sample: "03600029145", retail: true,
       prep: gtin(12, "UPC-A"),
       encode(v) {
         let bits = "101";
@@ -91,7 +91,7 @@
         return { bars: bitsToBars(bits, inRanges([[0, 10], [45, 50], [85, 95]])), W: 95, quiet: [9, 9],
           text: [{ t: v[0], x: -3, a: "end", small: true }, { t: v.slice(1, 6), x: 27.5 }, { t: v.slice(6, 11), x: 67.5 }, { t: v[11], x: 98, a: "start", small: true }] };
       } },
-    ean8: { name: "EAN-8", hint: "Short product barcode for small packs. 7 digits; we add the 8th.", ph: "9638507", sample: "9638507", retail: true,
+    ean8: { name: "EAN-8", hint: "Short product barcode for small packs. 7 digits; the 8th is added for you.", ph: "9638507", sample: "9638507", retail: true,
       prep: gtin(8, "EAN-8"),
       encode(v) {
         let bits = "101";
@@ -143,7 +143,7 @@
         const { bars, W } = widthsToBars(widths);
         return { bars, W, quiet: [10, 10], text: [{ t: `*${v}*`, x: W / 2 }] };
       } },
-    itf14: { name: "ITF-14", hint: "Outer cartons and shipping boxes. 13 digits; we add the 14th.", ph: "1540014128876", sample: "1540014128876", itf: true,
+    itf14: { name: "ITF-14", hint: "Outer cartons and shipping boxes. 13 digits; the 14th is added for you.", ph: "1540014128876", sample: "1540014128876", itf: true,
       prep: gtin(14, "ITF-14"),
       encode(v) {
         const N = 1, Wd = 2.5, widths = [N, N, N, N];
@@ -342,7 +342,7 @@
         else if (lum(st.c1) > lum(bgC)) setMeter("warn", "Light bars on dark", "Phone apps read it, but most shop scanners need dark bars on a light background.");
         else if (st.margin < need) setMeter("warn", "Needs more space", `Scanners need a clear margin either side: at least ${need} bar widths. Raise the quiet zone.`);
         else if (contrast < 4.5) setMeter("warn", "Scans, low contrast", "It reads, but darker bars are safer once it's printed.");
-        else setMeter("ok", "Scans perfectly", FORMATS[st.fmt].retail ? "Read back from the pixels. For shops, the number must be registered with GS1." : "We read it back from the pixels the way a scanner would.");
+        else setMeter("ok", "Scans perfectly", FORMATS[st.fmt].retail ? "Read back from the pixels. For shops, the number must be registered with GS1." : "Read back from the pixels the way a scanner would.");
       } catch (e) { if (id === checkId) setMeter("ok", "Ready", "Test it with a scanner app before printing."); }
     };
 

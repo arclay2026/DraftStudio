@@ -81,7 +81,7 @@ window.DSChat = function (kit) {
     { k: ["how do i download", "how to download", "how can i download", "where do i download", "can't download", "cant download", "download not", "telecharger", "descargar", "baixar", "تنزيل", "下载"],
       a: () => ({ text: ["Open a file, pick the format you want in the dropdown, then press the blue Download button. “Download all” gets every format at once.", "Big PSDs open in Google Drive: press Download there."], blocks: [{ type: "links", keys: ["browse"] }] }) },
     { k: ["no photoshop", "without photoshop", "don't have photoshop", "dont have photoshop", "free photoshop", "photopea", "sans photoshop", "pas photoshop", "pas de photoshop", "sin photoshop", "no tengo photoshop", "sem photoshop", "nao tenho photoshop", "بدون فوتوشوب", "没有 photoshop", "没有photoshop"],
-      a: () => ({ text: ["No Photoshop? Use Photopea. It's free and runs in your browser, and it opens our PSD mockups with smart objects."], blocks: [{ type: "links", keys: ["learn"] }] }) },
+      a: () => ({ text: ["No Photoshop? Use Photopea. It's free and runs in your browser, and it opens my PSD mockups with smart objects."], blocks: [{ type: "links", keys: ["learn"] }] }) },
     { k: ["smart object", "use a mockup", "use the mockup", "use mockup", "how do mockups", "how does a mockup", "put my design", "add my logo", "utiliser un mockup", "usar un mockup", "usar o mockup", "استخدام الموك", "怎么用样机", "如何使用样机"],
       a: () => ({ text: ["Open the PSD, double-click the smart object layer, paste your design, save, and close it. The mockup updates with realistic folds and lighting."], blocks: [{ type: "apps", ext: "PSD" }, { type: "links", keys: ["mockups"] }] }) },
     { weak: true, k: ["new", "latest", "recent", "nouveau", "nuevo", "novo", "جديد", "最新"],
@@ -109,8 +109,8 @@ window.DSChat = function (kit) {
     const words = q.split(/[^\p{L}\p{N}]+/u);
     if (short && KW.hello.some(h => words.includes(h) || (!/[a-z]/.test(h) && q.includes(h))) && !topic(q)) return greeting();
     if (short && has(q, KW.thanks)) return say("You're welcome. Anything else I can help with?");
-    if (has(q, KW.human)) return say("Happy to connect you with a person. We usually reply within a few hours.", [{ type: "contact" }]);
-    if (has(q, KW.request)) return say("We make custom designs too. Tell us what you need on WhatsApp.", [{ type: "contact" }]);
+    if (has(q, KW.human)) return say("Happy to connect you with me directly. I usually reply within a few hours.", [{ type: "contact" }]);
+    if (has(q, KW.request)) return say("I make custom designs too. Tell me what you need on WhatsApp.", [{ type: "contact" }]);
     const t = topic(q);
     if (t && !(t.weak && searchItems(q).length)) return t.a();
 

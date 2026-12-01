@@ -368,10 +368,10 @@
         const ok = await decodes(lastSVG, lastRatio, text, () => id === checkId);
         if (ok === null) return;
         const bgL = lum(st.transparent ? "#ffffff" : st.bg), contrast = (Math.max(lum(st.c1), bgL) + .05) / (Math.min(lum(st.c1), bgL) + .05);
-        if (ok && contrast >= 4) setMeter("ok", "Scans perfectly", "We decoded this design the way a phone camera would.");
+        if (ok && contrast >= 4) setMeter("ok", "Scans perfectly", "Decoded the way a phone camera would.");
         else if (ok) setMeter("warn", "Scans, low contrast", "It reads, but more contrast between code and background is safer for print.");
         else if (contrast < 2.5) setMeter("bad", "Hard to scan", "Make the code much darker (or lighter) than the background.");
-        else setMeter("warn", "Test with your phone", st.logo.kind !== "none" ? "Our checker couldn't confirm it. A smaller logo or higher error correction helps." : "Our checker couldn't confirm it. Bigger dots, solid corners or more quiet zone help.");
+        else setMeter("warn", "Test with your phone", st.logo.kind !== "none" ? "The checker couldn't confirm it. A smaller logo or higher error correction helps." : "The checker couldn't confirm it. Bigger dots, solid corners or more quiet zone help.");
       } catch (e) { if (id === checkId) setMeter("ok", "Ready", "Test it with your phone camera before printing."); }
     };
 

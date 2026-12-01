@@ -271,7 +271,7 @@ window.DS = {
     { name: "Online Store", price: "R22,000", from: true, desc: "Sell online with card and instant EFT payments built in.",
       items: ["Up to 50 products to start", "PayFast or Yoco payments", "Delivery and collection options", "Order emails and stock control", "Training and 3 months of support"] }
   ],
-  webPackagesNote: "Domain and hosting are not included. We'll help you set them up and quote them separately.",
+  webPackagesNote: "Domain and hosting are not included. I'll help you set them up and quote them separately.",
 
   // LOGO TYPES for the Type filter on the Logos page
   logoTypes: ["Agency", "Tech", "Sport", "Construction", "Fashion & beauty", "Food & drink", "Finance", "Health", "Other"],

@@ -4636,5 +4636,47 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 .gr .gr-stop:hover { transform: translateY(-2px) scale(1.08); }
 .gr .gr-stop { display: block; gap: 0; }
 
-/* cursor trail layer (js/cursor.js): above the page, never catches clicks */
-.cz-trail { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2147483000; pointer-events: none; }
+/* Website banner (webStrip in site.js): a thin colourful strip across the very top, slowly flowing */
+.wstrip { position: relative; z-index: 70; display: flex; align-items: center; justify-content: center; height: 38px; padding: 0 44px;
+  background: linear-gradient(90deg, #6a5cff 0%, #1f7aff 25%, #2fd6b5 50%, #1f7aff 75%, #6a5cff 100%); background-size: 200% 100%;
+  color: #fff; font-size: 13px; line-height: 1; letter-spacing: .005em; text-shadow: 0 1px 2px rgba(0, 0, 0, .18); overflow: hidden;
+  animation: wstrip-flow 14s linear infinite; transition: margin-top .35s var(--ease), opacity .3s; }
+.wstrip::after { content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-100%);
+  background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, .28) 50%, transparent 65%); animation: wstrip-sheen 7s ease-in-out 1.5s infinite; }
+@keyframes wstrip-flow { to { background-position: -200% 0; } }
+@keyframes wstrip-sheen { 0% { transform: translateX(-100%); } 35%, 100% { transform: translateX(100%); } }
+.wstrip.is-closing { margin-top: -38px; opacity: 0; }
+.wstrip-in { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; min-width: 0; white-space: nowrap; }
+.wstrip-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: rgba(255, 255, 255, .9); }
+.wstrip-t b { font-weight: 600; color: #fff; }
+.wstrip-dot { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .55; flex: none; }
+.wstrip-from { color: rgba(255, 255, 255, .9); flex: none; }
+.wstrip-btn { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 12px; border-radius: 9px; background: #fff; color: #16171b;
+  font-weight: 600; text-shadow: none; box-shadow: 0 2px 8px -2px rgba(0, 0, 0, .25); transition: transform .25s var(--ease), box-shadow .25s; }
+.wstrip-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 14px -4px rgba(0, 0, 0, .3); }
+.wstrip-btn svg { width: 13px; height: 13px; }
+.wstrip-x { position: absolute; z-index: 1; right: 8px; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px;
+  color: rgba(255, 255, 255, .85); transition: background .2s, color .2s; }
+.wstrip-x:hover { background: rgba(255, 255, 255, .18); color: #fff; }
+.wstrip-x svg { width: 15px; height: 15px; }
+@supports (corner-shape: squircle) { .wstrip-btn { corner-shape: squircle; border-radius: 13px; } .wstrip-x { corner-shape: squircle; border-radius: 13px; } }
+@media (prefers-reduced-motion: reduce) { .wstrip, .wstrip::after { animation: none; } }
+/* desktop: the strip is pinned and the side menu, top bar and sticky panels sit just below it */
+@media (min-width: 900px) {
+  .wstrip { position: fixed; inset: 0 0 auto 0; }
+  .wstrip.is-closing { margin-top: 0; transform: translateY(-100%); transition: transform .35s var(--ease), opacity .3s; }
+  :root.has-strip body { padding-top: 38px; }
+  :root.has-strip .side { top: 38px; }
+  :root.has-strip .tnav { top: 38px; }
+  :root.has-strip .set { top: calc(66.5px + 38px); }
+  :root.has-strip .item-media, :root.has-strip .qs-left { top: calc(var(--bar-h) + 15.5px + 38px); }
+  :root.has-strip .shell { min-height: calc(100vh - 38px); }
+}
+/* phones: a shorter line that scrolls away with the page */
+@media (max-width: 899px) {
+  .wstrip { height: 40px; padding: 0 40px 0 12px; font-size: 12.5px; }
+  .wstrip.is-closing { margin-top: -40px; }
+  .wstrip-long, .wstrip-dot { display: none; }
+  .wstrip-in { gap: 10px; }
+}
+@media (max-width: 360px) { .wstrip-from { display: none; } }

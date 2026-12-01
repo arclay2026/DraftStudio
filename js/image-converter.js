@@ -181,7 +181,7 @@
       const bg = field("bg").closest(".qs-color");
       bg.style.setProperty("--sw", S.bg); $("span", bg).textContent = S.bg.toUpperCase();
       $("[data-ic-qnote]", root).textContent = lossy
-        ? (S.mode === "target" ? "We find the best quality that fits. If it still won't fit, the image is made smaller." : "80% looks the same to most eyes and is far smaller.")
+        ? (S.mode === "target" ? "It finds the best quality that fits. If it still won't fit, the image is made smaller." : "80% looks the same to most eyes and is far smaller.")
         : (S.mode === "target" ? "PNG has no quality setting, so the image is made smaller until it fits." : "PNG keeps every pixel exactly, so there's no quality setting.");
     };
     let wait;
@@ -393,7 +393,7 @@
             if (token !== run) return;
           }
           blob = best || await toBlob(canvas, F.type, F.lossy ? .05 : undefined);
-          if (!best) note = `Couldn't get it under ${kb(lim)}; this is the smallest we could make`;
+          if (!best) note = `Couldn't get it under ${kb(lim)}; this is the smallest it could make`;
         } else {
           blob = await toBlob(canvas, F.type, F.lossy ? q : undefined);
           if (!blob) { // the canvas was too big for this device: try smaller
