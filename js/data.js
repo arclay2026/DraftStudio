@@ -282,6 +282,34 @@ window.DS = {
     pink: "#ffb8c9", red: "#ff5252", orange: "#ffa024", yellow: "#ffd77a", grey: "#c4c4c4"
   },
 
+  // GRADIENT COMBOS on palettes.html: name, mood, angle (deg), colour stops
+  gradients: [
+    { name: "Sunset Boulevard", mood: "Warm", angle: 135, colors: ["#ff6a4d", "#ff5fa2", "#ffb547"] },
+    { name: "Peach Soda", mood: "Warm", angle: 120, colors: ["#ffd6a5", "#ff8fab"] },
+    { name: "Golden Hour", mood: "Warm", angle: 160, colors: ["#ffe259", "#ffa751"] },
+    { name: "Ember", mood: "Warm", angle: 135, colors: ["#f83600", "#f9d423"] },
+    { name: "Coral Reef", mood: "Warm", angle: 150, colors: ["#ff9a8b", "#ff6a88", "#ff99ac"] },
+    { name: "Ocean Breeze", mood: "Cool", angle: 135, colors: ["#2af598", "#009efd"] },
+    { name: "Arctic", mood: "Cool", angle: 160, colors: ["#e0f7ff", "#7cc6ff", "#3a7bd5"] },
+    { name: "Deep Sea", mood: "Cool", angle: 135, colors: ["#1e3c72", "#2a5298"] },
+    { name: "Mint Fizz", mood: "Cool", angle: 120, colors: ["#d4fc79", "#96e6a1"] },
+    { name: "Lagoon", mood: "Cool", angle: 135, colors: ["#43e97b", "#38f9d7"] },
+    { name: "Cotton Candy", mood: "Pastel", angle: 135, colors: ["#fbc2eb", "#a6c1ee"] },
+    { name: "Lavender Mist", mood: "Pastel", angle: 150, colors: ["#e0c3fc", "#8ec5fc"] },
+    { name: "Morning Dew", mood: "Pastel", angle: 135, colors: ["#fdfbfb", "#ebedee", "#d7e9ff"] },
+    { name: "Sorbet", mood: "Pastel", angle: 120, colors: ["#ffecd2", "#fcb69f"] },
+    { name: "Lilac Haze", mood: "Pastel", angle: 160, colors: ["#f5f0ff", "#d6c8ff", "#ffd1ec"] },
+    { name: "Electric Violet", mood: "Bold", angle: 135, colors: ["#4776e6", "#8e54e9"] },
+    { name: "Neon Pop", mood: "Bold", angle: 120, colors: ["#f72585", "#7209b7", "#3a0ca3"] },
+    { name: "Cyber Lime", mood: "Bold", angle: 135, colors: ["#b6f400", "#00c9a7"] },
+    { name: "Blaze", mood: "Bold", angle: 150, colors: ["#ff0844", "#ffb199"] },
+    { name: "Aurora", mood: "Bold", angle: 135, colors: ["#00c6fb", "#005bea", "#8e2de2"] },
+    { name: "Midnight City", mood: "Dark", angle: 160, colors: ["#232526", "#414345"] },
+    { name: "Night Sky", mood: "Dark", angle: 135, colors: ["#0f2027", "#203a43", "#2c5364"] },
+    { name: "Black Cherry", mood: "Dark", angle: 135, colors: ["#1a0b12", "#5c1a33", "#b02e5a"] },
+    { name: "Royal Ink", mood: "Dark", angle: 150, colors: ["#10002b", "#3c096c", "#7b2cbf"] }
+  ],
+
   /* ---------- Colour palettes (palettes.html) ----------
      name: shown on the card · mood: one of Warm, Cool, Pastel, Earthy, Bold, Dark, Neutral, Retro
      colors: hex values, light or dark in any order (5 reads best) */

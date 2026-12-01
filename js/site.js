@@ -2609,6 +2609,57 @@
     return out;
   }
 
+  /* ---------- Gradient combos (palettes.html): filter by mood, copy a hex or the CSS, download a PNG ---------- */
+  function gradients() {
+    const grid = $("[data-gr-grid]"), bar = $("[data-gr-filters]"), list = DS.gradients || [];
+    if (!grid || !list.length) return;
+    const css = g => `linear-gradient(${g.angle}deg, ${g.colors.join(", ")})`;
+    const moods = ["All"].concat([...new Set(list.map(g => g.mood))]);
+    let mood = "All";
+    bar.innerHTML = moods.map(m => `<button type="button" data-gr-mood="${esc(m)}" aria-pressed="${m === mood}">${esc(m)}</button>`).join("");
+    const draw = () => {
+      const show = list.filter(g => mood === "All" || g.mood === mood);
+      grid.innerHTML = show.map(g => `
+        <article class="gr reveal" data-gr="${esc(g.name)}">
+          <div class="gr-swatch" style="background:${css(g)}"><span class="gr-angle">${g.angle}°</span></div>
+          <div class="gr-body">
+            <div class="gr-head"><b>${esc(g.name)}</b><span>${esc(g.mood)}</span></div>
+            <div class="gr-stops">${g.colors.map(c => `<button type="button" class="gr-stop" data-gr-hex="${c}" title="Copy ${c}"><i style="background:${c}"></i>${c.toUpperCase()}</button>`).join("")}</div>
+            <div class="gr-actions">
+              <button class="btn btn-sm" type="button" data-gr-css>Copy CSS</button>
+              <button class="btn btn-sm btn-dl" type="button" data-gr-png>PNG</button>
+            </div>
+          </div>
+        </article>`).join("");
+      reveal(grid);
+    };
+    bar.addEventListener("click", e => {
+      const b = e.target.closest("[data-gr-mood]"); if (!b) return;
+      mood = b.dataset.grMood;
+      $$("[data-gr-mood]", bar).forEach(x => x.setAttribute("aria-pressed", x === b));
+      draw();
+    });
+    const copy = (text, msg) => { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast(msg), () => toast(text)); };
+    grid.addEventListener("click", e => {
+      const card = e.target.closest("[data-gr]"); if (!card) return;
+      const g = list.find(x => x.name === card.dataset.gr);
+      const hex = e.target.closest("[data-gr-hex]");
+      if (hex) return copy(hex.dataset.grHex.toUpperCase(), `Copied ${hex.dataset.grHex.toUpperCase()}`);
+      if (e.target.closest("[data-gr-css]")) return copy(`background: ${css(g)};`, "CSS copied");
+      if (e.target.closest("[data-gr-png]")) {
+        const cv = document.createElement("canvas"); cv.width = 1600; cv.height = 1000;
+        const x = cv.getContext("2d"), r = g.angle * Math.PI / 180, cx = 800, cy = 500;
+        const len = Math.abs(1600 * Math.sin(r)) + Math.abs(1000 * Math.cos(r));
+        const dx = Math.sin(r) * len / 2, dy = -Math.cos(r) * len / 2;
+        const lin = x.createLinearGradient(cx - dx, cy - dy, cx + dx, cy + dy);
+        g.colors.forEach((c, i) => lin.addColorStop(i / (g.colors.length - 1), c));
+        x.fillStyle = lin; x.fillRect(0, 0, 1600, 1000);
+        cv.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = g.name.toLowerCase().replace(/\s+/g, "-") + "-gradient.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
+      }
+    });
+    draw();
+  }
+
   function palettes() {
     const pg = $("[data-pg]"), strip = $("[data-pg-strip]", pg), preview = $("[data-ps-preview]", pg);
     const mode = $("[data-pg-mode]"), count = $("[data-pg-count]"), baseIn = $("[data-pg-base]");
@@ -3257,6 +3308,7 @@
   topNav();
   settings();
   ({ home, browse, item, palettes, qr, barcode, convert, learn, license, canvas }[page] || (() => {}))();
+  if (page === "palettes") gradients();
   enhanceSelects();
   sliders();
   tooltips();
