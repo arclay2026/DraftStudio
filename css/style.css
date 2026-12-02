@@ -1943,7 +1943,7 @@ body { padding-inline-start: var(--side-w); background: var(--side-bg); transiti
 .side-group { display: flex; flex-direction: column; gap: 4px; } /* room between items so a hovered row never touches the active one */
 .side-label { margin: 16px 0 5px; padding: 0 10px; font-size: calc(11px * var(--ts)); font-weight: 500; color: var(--mute); opacity: .85; white-space: nowrap; letter-spacing: .01em; }
 .side-link {
-  position: relative; display: flex; align-items: center; gap: 11px; width: 100%; height: 34px; padding: 0 10px; border-radius: 9px;
+  position: relative; display: flex; align-items: center; gap: 11px; width: 100%; height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid transparent;
   font-size: calc(13px * var(--ts)); font-weight: 450; letter-spacing: -.005em; color: var(--mute); white-space: nowrap; text-align: start;
   transition: background .15s, color .15s, box-shadow .15s;
 }
@@ -1953,7 +1953,7 @@ body { padding-inline-start: var(--side-w); background: var(--side-bg); transiti
 .side-link:hover { background: color-mix(in srgb, var(--fg) 5%, transparent); color: var(--fg); }
 .side-link[aria-current="page"] {
   background: var(--surface); color: var(--fg); font-weight: 500;
-  box-shadow: 0 0 0 1px var(--border), 0 1px 2px rgba(0, 0, 0, .05);
+  border-color: var(--border); box-shadow: none;  /* a real border: drawn evenly all round, even on the squircle corners */
 }
 /* NEW badge: violet, to sit with the black, white and blue UI */
 .side-new {
