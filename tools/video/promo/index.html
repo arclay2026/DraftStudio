@@ -1,0 +1,153 @@
+<!doctype html>
+<!-- Drafty Labs promo (1920x1080, 30 fps, 7.6 s). Render with real motion blur: cd tools/video/promo && node render-blur.js out.mp4 -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..800&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  html, body { background: #000; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: #f2f3f6; font-family: Inter, sans-serif; color: #15161a; -webkit-font-smoothing: antialiased; }
+  #world { position: absolute; left: 0; top: 0; width: 3400px; height: 1080px; will-change: transform; }
+  .title { position: absolute; left: 180px; top: 170px; }
+  .title b { display: block; font: 600 68px/1 Inter; letter-spacing: -.035em; }
+  .title span { display: block; margin-top: 16px; font: 400 32px/1 Inter; color: #8a8e99; letter-spacing: -.01em; }
+  #lines { position: absolute; left: 0; top: 0; width: 3400px; height: 1080px; overflow: visible; }
+  #lines path { fill: none; stroke: #c3c7cf; stroke-width: 4; stroke-linecap: round; }
+  .chip { position: absolute; height: 132px; display: flex; align-items: center; gap: 24px; padding: 0 46px 0 27px; border-radius: 66px; background: #fff;
+    box-shadow: 0 1px 1px rgba(20,24,40,.05), 0 14px 30px -18px rgba(20,24,40,.35); white-space: nowrap; will-change: transform, opacity; }
+  .chip .ic { position: relative; flex: none; width: 78px; height: 78px; border-radius: 26px; background: #eef0f4; overflow: hidden; corner-shape: squircle; }
+  .chip .ic > * { position: absolute; inset: 0; display: grid; place-items: center; }
+  .chip .ok { transform: scale(0); } .chip .ok svg { width: 38px; height: 38px; }
+  .chip .lb { text-box: trim-both cap alphabetic; font: 600 44px/1 Inter; letter-spacing: -.025em; }
+      .chip .fill { position: absolute; inset: 0; border-radius: inherit; background: #2b2d34; transform-origin: 0 50%; transform: scaleX(0); z-index: -1; }
+  .chip { isolation: isolate; }
+  .chip.done .lb { color: #fff; }
+  .sw { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 46px; } .sw i { height: 20px; border-radius: 6px; }
+  #dot { position: absolute; left: 0; top: 0; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; background: #0071e3;
+    box-shadow: 0 0 0 8px rgba(0,113,227,.16), 0 0 24px 4px rgba(0,113,227,.45); }
+  #morph { position: absolute; left: 0; top: 0; border-radius: 46px; overflow: hidden; background: #2b2d34; visibility: hidden; corner-shape: squircle;
+    box-shadow: 0 50px 90px -40px rgba(20,24,40,.5), 0 2px 4px rgba(20,24,40,.08); }
+  #morph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+  #end { position: absolute; left: 0; right: 0; top: 842px; text-align: center; }
+  #end .t { display: inline-flex; align-items: center; gap: 18px; font: 600 66px/1 Inter; letter-spacing: -.035em; }
+  #end .t svg { width: 60px; height: 60px; }
+  #end .s { margin-top: 18px; font: 400 32px/1 Inter; color: #8a8e99; letter-spacing: -.01em; }
+</style></head><body>
+<div id="stage">
+  <div id="world">
+    <div class="title"><b>Your next project</b><span>Five steps, all free on Drafty Labs</span></div>
+    <svg id="lines"></svg>
+    <div id="chips"></div>
+    <div id="dot"></div>
+  </div>
+  <div id="morph"><img src="../../../previews/hoodie-mockup.jpg"></div>
+  <div id="end"><div class="t"><svg viewBox="55 55 890 890" id="mk"></svg>Drafty Labs</div><div class="s">Free mockups, logos and design tools</div></div>
+</div>
+<script src="../shared/vendor/gsap.min.js"></script>
+<script src="mark.js"></script>
+<script>
+const W = 1920, H = 1080, FPS = 30, DURATION = 7.6, SFX = [], hooks = [];
+const sfx = (n, t, g = 1, p = 0) => SFX.push({ n, t: +t.toFixed(3), g, p });
+const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const CHECK = '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const STEPS = [
+  { x: 180, y: 480, lb: "Brief", ic: '<svg viewBox="0 0 24 24" width="40" height="40"><rect x="5" y="3.5" width="14" height="17" rx="3" fill="none" stroke="#15161a" stroke-width="1.8"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4" stroke="#15161a" stroke-width="1.8" stroke-linecap="round"/></svg>' },
+  { x: 790, y: 710, lb: "Palette", ic: '<div class="sw"><i style="background:#0071e3"></i><i style="background:#ff6a4d"></i><i style="background:#ffb547"></i><i style="background:#2fd6b5"></i></div>' },
+  { x: 1400, y: 480, lb: "Type", ic: '<span style="font:700 38px/1 Inter;letter-spacing:-.04em">Aa</span>' },
+  { x: 1990, y: 720, lb: "Logo", ic: '<svg viewBox="55 55 890 890" width="44" height="44" fill="#0071e3">' + window.MARK + '</svg>' },
+  { x: 2600, y: 500, lb: "Mockup", ic: '<img src="../../../previews/hoodie-mockup.jpg" style="height:66px;width:auto;border-radius:8px">' },
+];
+const chipsEl = $("#chips");
+STEPS.forEach(s => { const c = document.createElement("div"); c.className = "chip"; c.style.left = s.x + "px"; c.style.top = s.y + "px";
+  c.innerHTML = `<i class="fill"></i><span class="ic"><span class="ico">${s.ic}</span><span class="ok">${CHECK}</span></span><span class="lb">${s.lb}</span>`; chipsEl.appendChild(c); s.el = c; });
+
+function layout() {
+  // connectors: from each chip's right edge, curving into the next chip's left edge; the dot rides one long path
+  let d = "", full = "";
+  STEPS.forEach((s, i) => { s.w = s.el.offsetWidth; s.cy = s.y + 66; });
+  const segs = [];
+  for (let i = 0; i < STEPS.length - 1; i++) {
+    const a = STEPS[i], b = STEPS[i + 1], x0 = a.x + a.w + 34, y0 = a.cy, x1 = b.x - 34, y1 = b.cy, mx = (x0 + x1) / 2;
+    segs.push(`M${x0} ${y0} C${mx} ${y0}, ${mx} ${y1}, ${x1} ${y1}`);
+  }
+  $("#lines").innerHTML = segs.map(p => `<path d="${p}"/>`).join("");
+  // the dot's route: through each chip's middle, then along the connector
+  full = segs.join(" ");
+  const route = document.createElementNS("http://www.w3.org/2000/svg", "path"); route.setAttribute("d", full); route.style.stroke = "none"; $("#lines").appendChild(route);
+  return { route, len: route.getTotalLength() };
+}
+
+(async () => {
+  await document.fonts.load('600 30px Inter'); await document.fonts.load('400 24px Inter'); await document.fonts.ready;
+  await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
+  $("#mk").innerHTML = window.MARK;
+  const { route, len } = layout();
+  const cam = { x: 0 }, dot = { p: 0, s: 0 };
+
+  // 1 · title and the five steps arrive
+  tl.from(".title b", { y: 24, opacity: 0, filter: "blur(8px)", duration: .9 }, .15);
+  tl.from(".title span", { y: 16, opacity: 0, duration: .8 }, .3);
+  STEPS.forEach((s, i) => { tl.from(s.el, { y: 22, scale: .94, opacity: 0, duration: .8 }, .5 + i * .09); sfx("ui/tap", .55 + i * .09, .28, -0.6 + i * .3); });
+  // 2 · connectors draw in
+  $$("#lines path").forEach((p, i) => { if (!p.getAttribute("d")) return; const l = p.getTotalLength(); if (p.style.stroke === "none") return;
+    p.style.strokeDasharray = l; tl.fromTo(p, { strokeDashoffset: l }, { strokeDashoffset: 0, duration: .6, ease: "power2.inOut", immediateRender: true }, 1.0 + i * .1); });
+  sfx("ui/slide", 1.15, .35);
+  // 3 · the dot travels the flow; each step completes as it arrives
+
+  // arrival points along the route (each chip's middle), with a slow-in at every step
+  // where each connector ends along the route (moveto jumps add no length)
+  const segLen = $$("#lines path").filter(p => p.style.stroke !== "none").map(p => p.getTotalLength());
+  const ends = []; segLen.reduce((acc, l) => (ends.push((acc + l) / len), acc + l), 0);
+  const starts = [0, ...ends.slice(0, -1)];
+  let t0 = 1.85;
+  const done = [];
+  STEPS.forEach((s, i) => {
+    if (i > 0) {
+      // the dot slides along the connector, then slips into the next step's edge
+      tl.to(dot, { p: ends[i - 1], duration: .55, ease: "power2.inOut" }, t0);
+      tl.to(dot, { s: 0, duration: .16, ease: "power2.in" }, t0 + .45);
+      t0 += .55;
+    }
+    const t = t0;
+    tl.to(s.el.querySelector(".fill"), { scaleX: 1, duration: .35, ease: "power3.out" }, t);
+    // the icon tile turns blue and its icon swaps to a white tick: always light on colour, never dark on dark
+    tl.to(s.el.querySelector(".ic"), { backgroundColor: "#0071e3", duration: .3 }, t + .05);
+    tl.to(s.el.querySelector(".ico"), { scale: .5, opacity: 0, duration: .22, ease: "power2.in" }, t + .05);
+    tl.to(s.el.querySelector(".ok"), { scale: 1, duration: .45, ease: "back.out(2.6)" }, t + .2);
+    sfx("ui/tick", t + .1, .45, -0.6 + i * .3);
+    done.push(t);
+    // ...and pops out of its right edge onto the next connector
+    if (i < STEPS.length - 1) { tl.set(dot, { p: starts[i] }, t + .2); tl.to(dot, { s: 1, duration: .32, ease: "back.out(2.6)" }, t + .22); sfx("ui/pop", t + .26, .3); }
+    t0 += .34;
+  });
+  // 4 · the camera follows the dot to the last step (motion blur comes from the renderer)
+  const lastChip = STEPS[4], camEnd = lastChip.x + lastChip.w / 2 - 960;
+  tl.to(cam, { x: camEnd, duration: 1.15, ease: "power2.inOut" }, done[2] - .1);
+  sfx("whoosh", done[2] + .5, .7);
+  // 5 · the last step lifts out and grows into the mockup
+  const tm = done[4] + .35, M = $("#morph");
+  const ratio = 2132 / 1600, ch = 620, cw = Math.round(ch / ratio);
+  const r = { x: lastChip.x - camEnd, y: lastChip.y, w: lastChip.w, h: 132, rad: 66, img: 0 };
+  tl.set(M, { visibility: "visible" }, tm); tl.set(lastChip.el, { opacity: 0 }, tm);
+  tl.to(r, { x: 960 - cw / 2, y: 170, w: cw, h: ch, rad: 64, duration: .85, ease: "expo.inOut" }, tm);
+  tl.to(r, { img: 1, duration: .5, ease: "power2.out" }, tm + .35);
+  tl.to(["#world .chip", "#lines", ".title", "#dot"], { opacity: 0, filter: "blur(6px)", duration: .45, ease: "power2.in" }, tm - .02);
+  sfx("ui/whoosh_soft", tm + .4, .55); sfx("ui/impact", tm + .82, .45);
+  tl.from("#end .t", { y: 26, opacity: 0, duration: .8 }, tm + .75);
+  tl.from("#end .s", { y: 18, opacity: 0, duration: .8 }, tm + .9);
+  sfx("ui/shimmer", tm + .95, .3);
+
+  hooks.push(() => {
+    $("#world").style.transform = `translate3d(${-cam.x}px,0,0)`;
+    const pt = route.getPointAtLength(dot.p * len);
+    $("#dot").style.transform = `translate(${pt.x}px, ${pt.y}px) scale(${dot.s})`;
+    M.style.left = r.x + "px"; M.style.top = r.y + "px"; M.style.width = r.w + "px"; M.style.height = r.h + "px"; M.style.borderRadius = r.rad + "px";
+    M.querySelector("img").style.opacity = r.img;
+    const now = tl.time(); STEPS.forEach((s, i) => s.el.classList.toggle("done", now >= done[i] + .08));
+  });
+  tl.set({}, {}, DURATION);
+  window.seek = t => { tl.seek(t, true); hooks.forEach(h => h(t)); };
+  Object.assign(window, { SFX, DURATION, FPS, INTRO: 0, SIZE: [W, H] });
+  window.seek(0); window.ready = true;
+})();
+</script></body></html>
