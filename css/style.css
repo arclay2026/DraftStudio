@@ -4485,11 +4485,11 @@ body[data-page="pricing"] .shell > main { padding-top: 0; }
 /* ---------- Light mode: the soft grey "studio" background, with white cards standing out on it ---------- */
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
   --bg: #eceef3; --bg-2: #e6e8ee; --side-bg: #f3f4f7; --card: #e7e9ee; --card-2: #dfe2e8;
-  --surface-2: #f4f5f8; --fill: #e6e8ed; --fill-2: #dde0e6; --border: #dcdfe5; --border-2: #c9cdd5;
+  --surface-2: #f4f5f8; --fill: #e6e8ed; --fill-2: #dde0e6; --border: #d9dce2; --border-2: #c2c6cf;
 } }
 :root[data-theme="light"] {
   --bg: #eceef3; --bg-2: #e6e8ee; --side-bg: #f3f4f7; --card: #e7e9ee; --card-2: #dfe2e8;
-  --surface-2: #f4f5f8; --fill: #e6e8ed; --fill-2: #dde0e6; --border: #dcdfe5; --border-2: #c9cdd5;
+  --surface-2: #f4f5f8; --fill: #e6e8ed; --fill-2: #dde0e6; --border: #d9dce2; --border-2: #c2c6cf;
 }
 @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) .shell { background: radial-gradient(120% 60% at 50% 0%, #fbfbfd 0%, #eef0f4 55%, #e7e9ee 100%) fixed; } }
 :root[data-theme="light"] .shell { background: radial-gradient(120% 60% at 50% 0%, #fbfbfd 0%, #eef0f4 55%, #e7e9ee 100%) fixed; }
@@ -4497,13 +4497,13 @@ body[data-page="pricing"] .shell > main { padding-top: 0; }
 /* ---------- Dark mode: the studio look at night (cool charcoal with a soft glow at the top) ---------- */
 :root[data-theme="dark"] {
   --bg: #15161a; --bg-2: #1a1c21; --side-bg: #111216; --card: #1d1f25; --card-2: #24262d;
-  --surface: #1e2026; --surface-2: #25272e; --raised: #2a2c33; --fill: #23252c; --fill-2: #2b2d35; --border: #2a2d34; --border-2: #3a3d46;
+  --surface: #1e2026; --surface-2: #25272e; --raised: #2a2c33; --fill: #23252c; --fill-2: #2b2d35; --border: #2e3239; --border-2: #41454f;
 }
 :root[data-theme="dark"] .shell { background: radial-gradient(120% 60% at 50% 0%, #24262c 0%, #17181d 55%, #121317 100%) fixed; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #15161a; --bg-2: #1a1c21; --side-bg: #111216; --card: #1d1f25; --card-2: #24262d;
-    --surface: #1e2026; --surface-2: #25272e; --raised: #2a2c33; --fill: #23252c; --fill-2: #2b2d35; --border: #2a2d34; --border-2: #3a3d46;
+    --surface: #1e2026; --surface-2: #25272e; --raised: #2a2c33; --fill: #23252c; --fill-2: #2b2d35; --border: #2e3239; --border-2: #41454f;
   }
   :root:not([data-theme="light"]) .shell { background: radial-gradient(120% 60% at 50% 0%, #24262c 0%, #17181d 55%, #121317 100%) fixed; }
 }
@@ -4520,11 +4520,11 @@ svg.t3 { overflow: visible; filter: drop-shadow(0 2px 2px rgba(20, 20, 50, .18))
 /* studio dark, continued: the settings sheet, the phone menu, glass panels and the dark accent cards use the
    same cool charcoal as the rest instead of the old neutral greys */
 :root[data-theme="dark"] { --glass: rgba(21, 22, 26, .82); --forest: #1d1f25; --forest-2: #2b2d35; --pink: #24262d; --lime-2: #24262d; }
-:root[data-theme="dark"] .set { --surface: #1e2026; --fill: #26282f; --fill-2: #2e3038; --border: #33363e; }
+:root[data-theme="dark"] .set { --surface: #1e2026; --fill: #26282f; --fill-2: #2e3038; --border: #373a43; }
 @media (max-width: 899.98px) { :root[data-theme="dark"] .side { background: #111216; border-right-color: #24262d; } }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { --glass: rgba(21, 22, 26, .82); --forest: #1d1f25; --forest-2: #2b2d35; --pink: #24262d; --lime-2: #24262d; }
-  :root:not([data-theme="light"]) .set { --surface: #1e2026; --fill: #26282f; --fill-2: #2e3038; --border: #33363e; }
+  :root:not([data-theme="light"]) .set { --surface: #1e2026; --fill: #26282f; --fill-2: #2e3038; --border: #373a43; }
   @media (max-width: 899.98px) { :root:not([data-theme="light"]) .side { background: #111216; border-right-color: #24262d; } }
 }
 
