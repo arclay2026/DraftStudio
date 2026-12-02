@@ -4728,3 +4728,64 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --act-bg: #c9ccd4; --act-fg: #15161a; } }
 .side-link[aria-current="page"], .side-link[aria-current="page"]:hover { background: var(--act-bg); border-color: var(--act-bg); color: var(--act-fg); }
 .side-link[aria-current="page"] svg, .side-link[aria-current="page"]:hover svg { color: var(--act-fg); }
+
+/* =====================================================================
+   LEARN · the course path (js/academy.js, live diagrams in js/learn-figs.js)
+   ===================================================================== */
+.lp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 420px); gap: clamp(24px, 4vw, 60px); align-items: start; }
+.lp-panel { position: sticky; top: 84px; display: block; width: 100%; height: clamp(440px, 42vw, 600px); padding: 0; text-align: start; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 40px; overflow: hidden; transition: transform .45s var(--ease), box-shadow .45s var(--ease); }
+.lp-panel:hover { transform: translateY(-4px); box-shadow: 0 40px 70px -40px rgba(20, 30, 60, .35); }
+@supports (corner-shape: squircle) { .lp-panel { corner-shape: squircle; border-radius: 56px; } }
+.lp-fig { position: absolute; inset: 26px 26px 112px; border-radius: 26px; overflow: hidden; background: #fff; }
+@supports (corner-shape: squircle) { .lp-fig { corner-shape: squircle; border-radius: 40px; } }
+.lp-fig-in { position: absolute; inset: 0; display: block; }
+.lp-fig svg.lf { display: block; width: 100%; height: 100%; }
+.lp-cap { position: absolute; left: 32px; right: 32px; bottom: 30px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+.lp-cap b { display: block; font: 600 calc(26px * var(--ts))/1.1 var(--font-display); letter-spacing: -.035em; color: var(--fg); }
+.lp-cap small { display: block; margin-top: 8px; font-size: calc(15px * var(--ts)); color: var(--mute); }
+.lp-cap em { flex: none; font-style: normal; font-size: calc(13px * var(--ts)); color: var(--mute); }
+
+.lp-path { position: relative; margin: 0; padding: 4px 0 0 62px; list-style: none; }
+.lp-rail, .lp-fill { position: absolute; left: 21px; top: 30px; width: 3px; border-radius: 2px; }
+.lp-rail { bottom: 30px; background: var(--border); }
+.lp-fill { height: 0; background: #0071e3; }
+.lp-row { position: relative; padding: 4px 0; }
+.lp-head { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 0; text-align: start; background: none; border: 0; cursor: pointer; color: var(--mute); }
+.lp-node { position: absolute; left: -62px; top: 10px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px; background: var(--surface); border: 1px solid var(--border);
+  font: 600 15px/1 var(--font-display); color: var(--mute); transition: background .35s, color .35s, border-color .35s, box-shadow .35s, transform .35s var(--spring, var(--ease)); }
+@supports (corner-shape: squircle) { .lp-node { corner-shape: squircle; border-radius: 20px; } }
+.lp-t { flex: 1; font: 600 calc(22px * var(--ts))/1.15 var(--font-display); letter-spacing: -.028em; transition: color .3s; }
+.lp-time { flex: none; font-size: calc(13px * var(--ts)); color: var(--mute); }
+.lp-head:hover .lp-t { color: var(--fg); }
+.lp-head:hover .lp-node { transform: translateY(-2px); }
+.lp-row.is-done .lp-node { background: var(--act-bg); border-color: var(--act-bg); color: var(--act-fg); }
+.lp-row.is-on .lp-node { background: #0071e3; border-color: #0071e3; color: #fff; box-shadow: 0 0 0 6px rgba(0, 113, 227, .16); }
+.lp-row.is-on .lp-t, .lp-row.is-done .lp-t { color: var(--fg); }
+.lp-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s var(--ease); }
+.lp-more > div { min-height: 0; overflow: hidden; }
+.lp-row.is-on .lp-more { grid-template-rows: 1fr; }
+.lp-more p { margin: 0 0 14px; font-size: calc(15px * var(--ts)); line-height: 1.45; color: var(--mute); }
+.lp-go { display: inline-flex; align-items: center; gap: 10px; height: 44px; margin-bottom: 10px; padding: 0 6px 0 20px; border: 0; border-radius: 22px; cursor: pointer;
+  background: var(--blue-fill, #0071e3); color: #fff; font: 600 calc(14px * var(--ts))/1 var(--font-display); box-shadow: var(--blue-glow, none); }
+.lp-go-ic { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 16px; background: #fff; color: #0071e3; transition: transform .3s var(--spring, var(--ease)); }
+.lp-go-ic svg { width: 14px; height: 14px; }
+.lp-go:hover .lp-go-ic { transform: translateX(3px); }
+@media (max-width: 899.98px) {
+  .lp { grid-template-columns: 1fr; gap: 28px; }
+  .lp-panel { position: relative; top: 0; height: min(118vw, 520px); }
+  .lp-fig { inset: 16px 16px 112px; }
+  .lp-cap { left: 22px; right: 22px; bottom: 24px; flex-direction: column; align-items: flex-start; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .lp-panel, .lp-node, .lp-more { transition: none; } }
+
+/* the mockup figure: a card turning in 3D */
+.lf-mock { position: relative; width: 100%; height: 100%; background: linear-gradient(180deg, #f3f4f7, #e6e8ee); perspective: 900px; overflow: hidden; }
+.mk-stage { position: absolute; inset: 0; display: grid; place-items: center; }
+.mk-card { position: relative; height: 70%; aspect-ratio: 3 / 4; border-radius: 14px; background: #fff; box-shadow: 0 30px 40px -24px rgba(20, 30, 60, .45); overflow: hidden; transform-style: preserve-3d; }
+.mk-art { position: absolute; inset: 0; background: #111216; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.mk-art i { width: 34%; aspect-ratio: 1; border-radius: 50%; background: #0071e3; box-shadow: inset -12px -10px 0 0 #0a4fa3; }
+.mk-art b { color: #fff; font: 700 clamp(12px, 2vw, 22px)/1 "Inter", sans-serif; letter-spacing: -.03em; }
+.mk-art span { width: 50%; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .3); }
+.mk-sheen { position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .5) 50%, transparent 65%); }
+.mk-shadow { position: absolute; bottom: 10%; left: 50%; width: 34%; height: 14px; margin-left: -17%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .25), transparent); }

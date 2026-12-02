@@ -1,0 +1,2 @@
+GSAP 3.13 (https://gsap.com) is free to use under the GreenSock "Standard No Charge" license:
+https://gsap.com/standard-license

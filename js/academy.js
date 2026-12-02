@@ -26,7 +26,74 @@ window.DSAcademy = function (kit) {
       </span>
     </button>`;
   const drawCards = () => { root.innerHTML = `<div class="ac-grid">${LESSONS.map(card).join("")}</div>`; };
-  drawCards();
+
+  /* ---------- The course path (needs GSAP and the live figures; otherwise the card grid above) ----------
+     A big panel plays the live diagram of the chosen lesson; beside it, the six lessons sit on a path
+     that fills with blue up to the one you're on. Hover or tap a lesson to preview it; "Start lesson"
+     (or the panel) opens the reader. It cycles through the lessons on its own until you touch it. */
+  const LIVE = window.LearnFigs, GS = window.gsap;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const drawPath = () => {
+    root.innerHTML = `<div class="lp">
+      <button class="lp-panel" type="button" data-ac="0" aria-label="Open the lesson">
+        <span class="lp-fig" aria-hidden="true"></span>
+        <span class="lp-cap"><span><b data-lp-title></b><small data-lp-line></small></span><em data-lp-meta></em></span>
+      </button>
+      <ol class="lp-path"><i class="lp-rail"></i><i class="lp-fill"></i>${LESSONS.map((l, i) => `
+        <li class="lp-row" data-lp="${i}">
+          <button class="lp-head" type="button" aria-expanded="false"><span class="lp-node">${i + 1}</span><span class="lp-t">${l.title}</span><span class="lp-time">${l.time}</span></button>
+          <div class="lp-more"><div><p>${l.line}</p><button class="lp-go" type="button" data-ac="${i}">Start lesson <span class="lp-go-ic">${icon("arrow-right")}</span></button></div></div>
+        </li>`).join("")}</ol>
+    </div>`;
+    const panelEl = $(".lp-panel", root), figBox = $(".lp-fig", root), rows = $$(".lp-row", root), fillEl = $(".lp-fill", root);
+    let on = -1, holder = null, auto = !calm, timer = 0;
+    const keyOf = l => ({ colour: "colour", type: "type", layout: "layout", hierarchy: "hierarchy", logos: "logos", mockups: "mockups" }[l.key]);
+    const show = i => {
+      if (i === on) return;
+      on = i;
+      const l = LESSONS[i];
+      panelEl.dataset.ac = i;
+      $("[data-lp-title]", root).textContent = `Lesson ${i + 1} · ${l.title}`;
+      $("[data-lp-line]", root).textContent = l.line;
+      $("[data-lp-meta]", root).textContent = `${l.time} · ${l.sections.length} parts`;
+      rows.forEach((r, k) => {
+        r.classList.toggle("is-on", k === i); r.classList.toggle("is-done", k < i);
+        $(".lp-head", r).setAttribute("aria-expanded", k === i);
+      });
+      const top = rows[i].offsetTop + rows[i].querySelector(".lp-node").offsetTop + 23;
+      GS.to(fillEl, { height: top, duration: calm ? 0 : .6, ease: "power3.inOut" });
+      // the new diagram opens through a squircle iris over the old one
+      const make = LIVE[keyOf(l)];
+      if (!make) return;
+      const f = make(), h = document.createElement("span");
+      h.className = "lp-fig-in"; h.appendChild(f.el); figBox.appendChild(h);
+      if (calm) { f.tl.progress(.6).pause(); } else f.tl.play();
+      const old = holder; holder = h;
+      if (calm) { if (old) old.remove(); return; }
+      GS.fromTo(h, { clipPath: "inset(42% 42% 42% 42% round 60px)", opacity: .5 }, { clipPath: "inset(0% 0% 0% 0% round 0px)", opacity: 1, duration: .8, ease: "expo.inOut",
+        onComplete: () => { if (old) old.remove(); } });
+      GS.fromTo($(".lp-cap", root), { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .5, ease: "power3.out" });
+    };
+    const stopAuto = () => { auto = false; clearInterval(timer); };
+    rows.forEach((r, i) => {
+      $(".lp-head", r).addEventListener("click", () => { stopAuto(); show(i); });
+      r.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { stopAuto(); show(i); } });
+    });
+    panelEl.addEventListener("pointerenter", stopAuto);
+    show(0);
+    if (auto) {
+      // only cycles while the course is on screen
+      let visible = false;
+      new IntersectionObserver(es => { visible = es[0].isIntersecting; }, { threshold: .4 }).observe(root);
+      timer = setInterval(() => { if (auto && visible && document.visibilityState === "visible") show((on + 1) % LESSONS.length); }, 5200);
+    }
+    // entrance: the panel lifts out of a blur, the lessons slide in one by one
+    if (!calm) {
+      GS.from(panelEl, { y: 40, scale: .97, opacity: 0, filter: "blur(10px)", duration: 1, ease: "expo.out", clearProps: "filter" });
+      GS.from(rows, { x: 30, opacity: 0, duration: .8, stagger: .06, ease: "expo.out", delay: .1 });
+    }
+  };
+  if (LIVE && GS) drawPath(); else drawCards();
 
   /* ---------- The reader ---------- */
   const reader = document.createElement("div");
@@ -330,7 +397,7 @@ window.DSAcademy = function (kit) {
   // Only the drawings are replaced: redrawing the cards themselves would leave them invisible,
   // because the page's fade-in has already started watching the first ones
   if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => {
-    $$(".ac-card .ac-stage", root).forEach((st, k) => { st.innerHTML = cover(LESSONS[k]); });
+    if ($(".ac-card", root)) $$(".ac-card .ac-stage", root).forEach((st, k) => { st.innerHTML = cover(LESSONS[k]); });
     if (!reader.hidden) $$(".ac-fig", doc).forEach(f => { const sv = f.querySelector("svg"), name = f.dataset.fig; if (sv && name && FIG.fig[name]) sv.outerHTML = FIG.fig[name](); });
   });
 };
