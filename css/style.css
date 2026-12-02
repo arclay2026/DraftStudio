@@ -4721,10 +4721,10 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 .au-back svg.mi { width: 13px; height: 13px; }
 .wstrip-btn svg.mi { width: 13px; height: 13px; }
 
-/* Side menu: the page you're on is an inverted tile: charcoal with a light icon and label on the light theme,
-   light with a charcoal icon and label on the dark theme */
-:root { --act-bg: #1b1c21; --act-fg: #f4f5f7; }
-:root[data-theme="dark"] { --act-bg: #eceef3; --act-fg: #15161a; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --act-bg: #eceef3; --act-fg: #15161a; } }
+/* Side menu: the page you're on is an inverted tile: soft graphite with a white icon and label on the light theme,
+   soft light grey with a charcoal icon and label on the dark theme */
+:root { --act-bg: #3a3d46; --act-fg: #ffffff; }
+:root[data-theme="dark"] { --act-bg: #c9ccd4; --act-fg: #15161a; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --act-bg: #c9ccd4; --act-fg: #15161a; } }
 .side-link[aria-current="page"], .side-link[aria-current="page"]:hover { background: var(--act-bg); border-color: var(--act-bg); color: var(--act-fg); }
 .side-link[aria-current="page"] svg, .side-link[aria-current="page"]:hover svg { color: var(--act-fg); }
