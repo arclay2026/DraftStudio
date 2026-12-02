@@ -1,0 +1,35 @@
+Most of what you design is words. Posters, menus, websites, logos. So the way you set type does more for your work than any other single skill.
+
+In the next few minutes, you'll learn the seven things that make type look professional.
+
+Part one: the anatomy of a letter.
+
+Every letter sits on an invisible line, called the baseline. The height of a lowercase x is the x-height. Capitals reach the cap height, tall letters like f rise above it, and letters like g drop below the baseline. Knowing these lines lets you line type up perfectly.
+
+Part two: the main kinds of font.
+
+Serif fonts have small feet on their letters. They feel classic and trusted. Sans serif means without the feet. They feel clean and modern. Script fonts look like handwriting, so use them sparingly. And in monospace, every letter is the same width.
+
+Part three: size and a type scale.
+
+Don't guess your sizes. Pick a type scale: twelve, sixteen, twenty, twenty-eight, forty, fifty-six. Each step is about one and a half times the last, so every size feels related.
+
+Part four: weight.
+
+Most fonts come in weights, from a thin light to a heavy black. Use two weights, not five. A bold for headlines and a regular for reading.
+
+Part five: line height and line length.
+
+Lines too close together feel cramped. Give body text about one and a half times its size between lines. Lines too long are tiring to read. Aim for about sixty to seventy-five characters per line.
+
+Part six: letter spacing.
+
+Small text reads better with a little extra space. Big headlines look tighter with less. And text in all capitals always needs a little more.
+
+Part seven: pairing two fonts.
+
+The easiest pairing is contrast: a serif headline with a sans serif body. Stick to two fonts at most. Or use one family in two weights. That never fails.
+
+So: know the lines, pick the right kind, use a scale, two weights, room to breathe, and no more than two fonts.
+
+Try it in the free Canvas on Drafty Labs. Stay drafty.
