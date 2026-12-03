@@ -5034,3 +5034,8 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 .sp.is-inside { margin: 10px 0 2px; }
 /* the desktop menu always offers the card now (it adapts to the room instead of vanishing) */
 @media (min-width: 900px) { .sp { display: block; } }
+
+/* Pricing: one modest gap between the last box and the footer (it was two stacked 110 px spaces) */
+.pl-sky > .section:last-of-type { padding-bottom: 56px; }
+main:has(> .pl-sky) + .footer { margin-top: 0; }
+.pl-sky::after { height: 120px; }
