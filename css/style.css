@@ -4949,3 +4949,19 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
   .hero-tools .ht b { max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) { .ht-c svg * { animation: none !important; } }
+
+/* ---------- "Pro" badge on every picture of a paid item ---------- */
+.pro-tag { position: absolute; z-index: 3; top: 10px; left: 10px; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px 0 7px; border-radius: 8px;
+  background: rgba(29, 29, 31, .82); color: #fff; backdrop-filter: blur(8px) saturate(1.4); -webkit-backdrop-filter: blur(8px) saturate(1.4);
+  font: 600 calc(11.5px * var(--ts))/1 var(--font-body); letter-spacing: .01em; pointer-events: none; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 4px 10px -4px rgba(0, 0, 0, .35); }
+@supports (corner-shape: squircle) { .pro-tag { corner-shape: squircle; border-radius: 12px; } }
+.pro-tag svg { width: 13px; height: 13px; color: #ffc94d; flex: none; }
+.drop-top .pro-tag { position: static; }
+.drop-media, .drop-tile, .pin, .xp-pro { position: relative; }
+.xp-pro { display: block; }
+.xp-pro img { display: block; width: 100%; }
+.pin .pro-tag, .xp-pro .pro-tag { top: 7px; left: 7px; height: 20px; padding: 0 7px 0 6px; gap: 3px; font-size: 10px; border-radius: 7px; }
+.pin .pro-tag svg, .xp-pro .pro-tag svg { width: 11px; height: 11px; }
+@supports (corner-shape: squircle) { .pin .pro-tag, .xp-pro .pro-tag { border-radius: 10px; } }
+.item-media .frame .pro-tag { top: 14px; left: 14px; height: 28px; padding: 0 11px 0 9px; font-size: calc(13px * var(--ts)); gap: 5px; }
+.item-media .frame .pro-tag svg { width: 15px; height: 15px; }

@@ -101,6 +101,9 @@
   items.slice().reverse().forEach((it, i) => { it.num = "DS–" + String(i + 1).padStart(3, "0"); });
 
   const isPaid = it => !!it.price;
+  // the badge on every picture of a paid item (logos and anything else with a price)
+  const PRO = `<span class="pro-tag" aria-label="Premium"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 8.4 7.6 12 12 5.2l4.4 6.8 4.4-3.6-1.8 9.8H5z" fill="currentColor"/></svg>Pro</span>`;
+  const proTag = it => isPaid(it) ? PRO : "";
   // "R450", or "From R450" when the price is a starting price
   const priceText = it => (it.priceFrom ? "From " : "") + it.price;
   // Orientation: set it on a design with orientation: "vertical" (etc.), or it's worked out from the first "W × H" in specs
@@ -359,7 +362,7 @@
     return `
       <article class="card${slug(it.category) === "logos" ? " is-logo" : ""} reveal" style="--ar:${arOf(it.preview)}">
         <div class="card-media">
-          <img ${imgSrc(it.preview, "sm")} alt=""${early ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">
+          <img ${imgSrc(it.preview, "sm")} alt=""${early ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">${proTag(it)}
           <button class="card-save glass-btn" type="button" data-save="${esc(it.id)}" aria-pressed="${on}" aria-label="${on ? "Remove from saved" : "Save"}">${icon("bookmark")}</button>
           <span class="card-cta glass-btn" aria-hidden="true">${ARR}</span>
         </div>
@@ -1097,7 +1100,7 @@
       const logos = items.filter(it => it.category === "Logos" && !it.sold).slice(0, 6);
       const look = (it, alt) => (alt ? it.preview : (it.gallery && it.gallery[0])) || it.preview;
       const pins = logos.map((it, i) => look(it, i % 2)).concat(logos.map((it, i) => look(it, (i + 1) % 2)))
-        .map(src => ({ html: `<img ${imgSrc(src, "sm")} alt="" loading="lazy">` }));
+        .map(src => ({ html: `<img ${imgSrc(src, "sm")} alt="" loading="lazy">${logos.some(it => isPaid(it) && (it.preview === src || (it.gallery || []).includes(src))) ? PRO : ""}` }));
       if (pins.length >= 4) pinWall(logoWall, pins, SHAPES);
     }
     // Templates: real template previews first, then a set of mini layouts drawn in CSS
@@ -1124,7 +1127,7 @@
     if (panels) {
       const pics = cat => {
         const list = [];
-        items.filter(it => it.category === cat && !it.sold).forEach(it => { list.push(it.preview); (it.gallery || []).forEach(g => list.push(g)); });
+        items.filter(it => it.category === cat && !it.sold).forEach(it => { [it.preview, ...(it.gallery || [])].forEach(g => list.push({ src: g, pro: isPaid(it) })); });
         return list;
       };
       const TPL = [
@@ -1142,7 +1145,7 @@
         const col = k => { const start = Math.round(k * list.length / 3); let c = list.slice(start).concat(list.slice(0, start)); while (c.length < 8) c = c.concat(c); return c; };
         w.innerHTML = `<div class="xp-cols">${[0, 1, 2].map(k => `<div class="xp-col">${col(k).map(tile).join("")}</div>`).join("")}</div>`;
       };
-      const img = src => `<img ${imgSrc(src, "sm")} alt="" loading="lazy" decoding="async">`;
+      const img = p => p.pro ? `<span class="xp-pro"><img ${imgSrc(p.src, "sm")} alt="" loading="lazy" decoding="async">${PRO}</span>` : `<img ${imgSrc(p.src, "sm")} alt="" loading="lazy" decoding="async">`;
       wall("mockups", pics("Mockups"), img);
       wall("logos", pics("Logos"), img);
       wall("templates", TPL, tplCard);
@@ -1202,7 +1205,7 @@
         if (!list.length) { drops.className = "drops is-empty"; drops.innerHTML = requestCard(c, true); reveal(drops); return; }
         // one row of the latest drops: whole pictures, all the same height, together filling the width
         drops.className = "drops is-rail";
-        drops.innerHTML = list.map(it => `<a class="drop-tile reveal${slug(it.category) === "logos" ? " is-logo" : ""}" href="${itemUrl(it)}" style="--ar:${arOf(it.preview)}" aria-label="${esc(it.title)}"><img ${imgSrc(it.preview, "md")} alt="" loading="lazy" decoding="async"></a>`).join("");
+        drops.innerHTML = list.map(it => `<a class="drop-tile reveal${slug(it.category) === "logos" ? " is-logo" : ""}" href="${itemUrl(it)}" style="--ar:${arOf(it.preview)}" aria-label="${esc(it.title)}"><img ${imgSrc(it.preview, "md")} alt="" loading="lazy" decoding="async">${proTag(it)}</a>`).join("");
         reveal(drops);
       };
       seg.addEventListener("click", e => {
@@ -1740,7 +1743,7 @@
         <div class="drop-media">
           <img ${imgSet(it.preview, "(max-width: 900px) 92vw, 40vw")} alt="" loading="lazy" decoding="async">
           <div class="drop-top">
-            <span class="drop-new"><i></i>Latest drop</span>
+            <span class="drop-new"><i></i>Latest drop</span>${proTag(it)}
           </div>
         </div>
         <div class="drop-panel">
@@ -1758,7 +1761,7 @@
   function dropCard(it) {
     return `
       <article class="drop drop-card${slug(it.category) === "logos" ? " is-logo" : ""} reveal" style="--ar:${arOf(it.preview)}">
-        <div class="drop-media"><img ${imgSrc(it.preview, "sm")} alt="" loading="lazy" decoding="async"></div>
+        <div class="drop-media"><img ${imgSrc(it.preview, "sm")} alt="" loading="lazy" decoding="async">${proTag(it)}</div>
         <div class="drop-info">
           <span><b><a href="${itemUrl(it)}">${esc(it.title)}</a></b><small>${esc(it.category)} · ${ago(it.date)}</small></span>
           <span class="go" aria-hidden="true">${ARR}</span>
@@ -2000,7 +2003,7 @@
     return `
           <div class="item-media">
             <button class="frame" type="button" data-zoom aria-label="Zoom preview" style="--ar:${arOf(it.preview)}">
-              <img ${imgSet(it.preview, "(max-width: 900px) 92vw, 50vw")} alt="${esc(it.title)} preview" fetchpriority="high">
+              <img ${imgSet(it.preview, "(max-width: 900px) 92vw, 50vw")} alt="${esc(it.title)} preview" fetchpriority="high">${proTag(it)}
             </button>
             ${shotsOf(it).length > 1 ? `<div class="item-thumbs" role="group" aria-label="Previews">${shotsOf(it).map((src, i) => `
               <button type="button" data-shot="${i}" aria-pressed="${i === 0}" aria-label="Preview ${i + 1}"><img ${imgSrc(src, "sm")} alt="" loading="lazy"></button>`).join("")}</div>` : ""}
