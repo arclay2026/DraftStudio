@@ -4893,3 +4893,10 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 .tc-ic .side-mark path { fill: #fff; }
 .tp-card .tc-ic svg { width: 36px; height: 36px; }
 .sp-card .tc-ic svg { width: 32px; height: 32px; }
+/* light mode: a softer grey for the current page, with hover a touch lighter still */
+:root:not([data-theme="dark"]) .side-link[aria-current="page"], :root:not([data-theme="dark"]) .side-link[aria-current="page"]:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
+:root:not([data-theme="dark"]) .side-link:not([aria-current="page"]):hover { background: color-mix(in srgb, var(--fg) 4%, transparent); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .side-link[aria-current="page"], :root:not([data-theme="light"]):not([data-theme="dark"]) .side-link[aria-current="page"]:hover { background: color-mix(in srgb, var(--fg) 13%, transparent); }
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .side-link:not([aria-current="page"]):hover { background: color-mix(in srgb, var(--fg) 5%, transparent); }
+}
