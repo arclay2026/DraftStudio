@@ -4950,19 +4950,19 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 }
 @media (prefers-reduced-motion: reduce) { .ht-c svg * { animation: none !important; } }
 
-/* ---------- Premium badge (a crown) on every picture of a paid item ---------- */
-.pro-tag { position: absolute; z-index: 3; top: 10px; left: 10px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px;
-  background: rgba(29, 29, 31, .82); color: #ffc94d; backdrop-filter: blur(8px) saturate(1.4); -webkit-backdrop-filter: blur(8px) saturate(1.4);
-  pointer-events: none; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 4px 10px -4px rgba(0, 0, 0, .35); }
-@supports (corner-shape: squircle) { .pro-tag { corner-shape: squircle; border-radius: 12px; } }
-.pro-tag svg { width: 15px; height: 15px; }
+/* ---------- Premium badge (a crown) on every picture of a paid item ----------
+   Same size, shape and inset as the frosted hover buttons on cards, but white frosted glass and always on */
+.pro-tag { position: absolute; z-index: 3; top: 11px; left: 11px; display: grid; place-items: center; width: 35px; height: 35px; border-radius: 50%; corner-shape: superellipse(1.5);
+  background: rgba(255, 255, 255, .5); color: #f0a800; backdrop-filter: blur(11px) saturate(1.6); -webkit-backdrop-filter: blur(11px) saturate(1.6);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55), 0 0 0 1px rgba(15, 15, 15, .06), 0 4px 12px -6px rgba(15, 15, 15, .3); pointer-events: none; }
+.pro-tag svg { width: 16px; height: 16px; }
+@media (max-width: 640px) { .card-media .pro-tag { top: 7px; left: 7px; width: 29.5px; height: 29.5px; } .card-media .pro-tag svg { width: 14px; height: 14px; } }
 .drop-top .pro-tag { position: static; }
 .drop-media, .drop-tile, .pin { position: relative; }
-.pin .pro-tag { top: 7px; left: 7px; width: 22px; height: 22px; border-radius: 7px; }
+.pin .pro-tag { top: 7px; left: 7px; width: 28px; height: 28px; }
 .pin .pro-tag svg { width: 13px; height: 13px; }
-@supports (corner-shape: squircle) { .pin .pro-tag { border-radius: 10px; } }
-.item-media .frame .pro-tag { top: 14px; left: 14px; width: 32px; height: 32px; }
-.item-media .frame .pro-tag svg { width: 18px; height: 18px; }
+.item-media .frame .pro-tag { top: 14px; left: 14px; width: 40px; height: 40px; }
+.item-media .frame .pro-tag svg { width: 19px; height: 19px; }
 
 /* ---------- Top bars: solid, no see-through blur (same colours they showed over the page) ---------- */
 .tnav { background: var(--bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
