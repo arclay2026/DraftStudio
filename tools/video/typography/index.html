@@ -2,226 +2,31 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Typography · Drafty Labs lesson</title>
-<!-- Design Basics, lesson 2: Typography. A 1920×1080, 30 fps YouTube lesson in the studio style.
-     Preview: open in a browser (space plays/pauses, arrows skip 5 s, 1-7 jump to the parts).
-     Render: node ../shared/render.js typography out.mp4 --sfx [--audio typography/typography-narration.mp3]
-     Cues are estimated from the script until timing.js holds times measured from the recording. -->
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Playfair+Display:wght@400;600&family=Caveat:wght@600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<title>Typography · Drafty Labs</title>
+<!-- Design Basics: Typography. 1920x1080, 30 fps, one continuous shot timed to typography-narration.mp3 (words.js).
+     Preview: open in a browser (space plays, arrows skip 5 s). Render with motion blur and sound: node render.js out.mp4 -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Playfair+Display:wght@500;700&family=Lora:wght@400&family=Caveat:wght@600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-  :root { --grey: #eceef3; --char: #111216; --ink: #111216; --soft: #9a9da8; --mute: #6b7080; --line: #d9dce2; --blue: #0071e3; --graph: #3a3d46; }
+  :root { --bg: #f2f3f6; --ink: #15161a; --mute: #7d818c; --soft: #a3a7b1; --line: #d9dce2; --blue: #0071e3; --graph: #2b2d34; }
   * { box-sizing: border-box; margin: 0; }
   html, body { background: #000; overflow: hidden; }
-  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--grey); color: var(--ink);
-    font-family: "Inter", sans-serif; -webkit-font-smoothing: antialiased; transform-origin: 0 0; }
-  #cam { position: absolute; inset: 0; will-change: transform; transform-origin: 50% 45%; }
-  .sc { position: absolute; inset: 0; visibility: hidden; }
-  .dark { background: var(--char); color: #f4f5f7; }
-  .light { background: var(--grey); }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--ink);
+    font-family: Inter, sans-serif; -webkit-font-smoothing: antialiased; transform-origin: 0 0; }
+  #world { position: absolute; left: 0; top: 0; height: 1080px; will-change: transform; }
+  .sc { position: absolute; top: 0; width: 1920px; height: 1080px; }
   .abs { position: absolute; }
-  .card { background: #fff; border: 1px solid var(--line); border-radius: 56px; corner-shape: squircle; }
-  .w { display: inline-block; will-change: transform; }
-
-  /* chrome: the course bar, the part label and the logo */
-  #chrome { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
-  .course { position: absolute; left: 96px; top: 92px; display: grid; grid-template-columns: repeat(6, 64px); gap: 10px; }
-  .course i { height: 10px; border-radius: 5px; background: rgba(17,18,22,.12); transition: none; }
-  .course i.done { background: var(--graph); } .course i.on { background: var(--blue); }
-  .on-dark .course i { background: rgba(255,255,255,.14); } .on-dark .course i.done { background: #c9ccd4; } .on-dark .course i.on { background: var(--blue); }
-  .partlab { position: absolute; left: 96px; top: 134px; display: flex; gap: 14px; font: 500 30px/1 "Inter"; letter-spacing: -.015em; color: var(--mute); }
-  .partlab b { font-weight: 500; color: var(--blue); }
-  .on-dark .partlab { color: #8d919c; }
-  .brand { position: absolute; right: 96px; top: 80px; display: flex; align-items: center; gap: 14px; font: 600 28px/1 "Inter"; letter-spacing: -.02em; }
-  .brand svg { width: 40px; height: 40px; }
-  .on-dark .brand { color: #f4f5f7; } .on-dark .brand svg { fill: #fff; }
-
-  /* captions: the sentence being spoken; words light up as they're said */
-  #cap { position: absolute; left: 160px; right: 160px; bottom: 76px; text-align: center; font: 600 46px/1.22 "Inter"; letter-spacing: -.025em; z-index: 21; text-wrap: balance; }
-  #cap span { display: inline-block; color: #b6b9c3; }
-  #cap span.on { color: var(--ink); } #cap span.hi.on { background: var(--blue); color: #fff; padding: 0 12px; margin: 0 -2px; border-radius: 14px; corner-shape: squircle; }
-  .on-dark #cap span { color: #4b4e57; } .on-dark #cap span.on { color: #fff; }
-
-  /* chapter card */
-  .chap { display: grid; place-items: center; }
-  .chap .n { position: absolute; left: 50%; top: 300px; transform: translateX(-50%); font: 200 300px/1 "Inter"; letter-spacing: -.06em; color: var(--blue); }
-  .chap .t { position: absolute; left: 0; right: 0; top: 640px; text-align: center; font: 600 96px/1 "Inter"; letter-spacing: -.045em; }
-  .chap .k { position: absolute; left: 0; right: 0; top: 590px; text-align: center; font: 500 32px/1 "Inter"; color: var(--mute); letter-spacing: -.01em; }
-
-  /* opening */
-  #s0 .kick { left: 96px; top: 330px; font: 500 40px/1 "Inter"; color: var(--mute); letter-spacing: -.02em; }
-  #s0 h1 { position: absolute; left: 88px; top: 390px; font: 600 172px/.9 "Inter"; letter-spacing: -.055em; white-space: nowrap; }
-  #s0 .lead { left: 96px; top: 610px; width: 760px; font: 400 40px/1.35 "Inter"; color: var(--mute); letter-spacing: -.015em; }
-  #s0 .spec { right: 96px; top: 230px; width: 700px; height: 640px; overflow: hidden; }
-  #s0 .spec .aa { position: absolute; left: 70px; top: 120px; font: 300 400px/1 "Inter"; letter-spacing: -.04em; }
-  #s0 .spec .g { position: absolute; left: 50px; right: 50px; height: 2px; background: #dfe2e7; transform-origin: 0 50%; }
-  #s0 .spec .g.base { background: var(--blue); }
-
-  /* 1 · anatomy */
-  #s1 .word { left: 140px; top: 210px; font: 400 520px/1 "Inter"; letter-spacing: -.035em; color: #f4f5f7; }
-  #s1 .gl { left: 110px; width: 1250px; height: 2px; background: #3a3d46; transform-origin: 0 50%; }
-  #s1 .gl.base { background: #3b9bff; height: 3px; }
-  #s1 .lab { left: 1400px; font: 500 34px/1 "Inter"; letter-spacing: -.015em; color: #8d919c; transform: translateY(-50%); white-space: nowrap; }
-  #s1 .lab.base { color: #3b9bff; }
-
-  /* 2 · kinds */
-  #s2 .grid { left: 96px; right: 96px; top: 250px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; perspective: 1600px; }
-  #s2 .k { height: 560px; display: flex; flex-direction: column; justify-content: space-between; padding: 44px; transform-style: preserve-3d; }
-  #s2 .k .s { font-size: 230px; line-height: 1; color: var(--ink); }
-  #s2 .k b { display: block; font: 600 40px/1 "Inter"; letter-spacing: -.03em; }
-  #s2 .k small { display: block; margin-top: 12px; font: 400 26px/1.3 "Inter"; color: var(--mute); }
-
-  /* 3 · scale */
-  #s3 .steps { left: 96px; right: 96px; top: 250px; height: 560px; display: flex; align-items: flex-end; gap: 30px; }
-  #s3 .st { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
-  #s3 .st .a { font-weight: 600; letter-spacing: -.04em; line-height: .9; }
-  #s3 .st .px { margin-top: 26px; font: 500 30px/1 "JetBrains Mono", monospace; color: var(--mute); }
-  #s3 .st .bar { margin-top: 18px; height: 10px; border-radius: 5px; background: var(--line); }
-  #s3 .ratio { left: 96px; top: 856px; font: 500 34px/1 "Inter"; color: var(--blue); letter-spacing: -.015em; }
-
-  /* 4 · weight */
-  #s4 .ramp { left: 96px; right: 96px; top: 290px; display: grid; grid-template-columns: repeat(9, 1fr); align-items: end; }
-  #s4 .ramp div { text-align: center; }
-  #s4 .ramp .a { font-size: 230px; line-height: 1; letter-spacing: -.04em; color: #c9ccd4; }
-  #s4 .ramp .n { margin-top: 28px; font: 500 30px/1 "Inter"; color: #8a8f9a; }
-  #s4 .ramp .pick .a { color: var(--ink); } #s4 .ramp .pick .n { color: var(--blue); font-weight: 600; }
-  #s4 .track { left: 180px; right: 180px; top: 720px; height: 10px; border-radius: 5px; background: var(--line); }
-  #s4 .track i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 5px; background: var(--blue); }
-  #s4 .track b { position: absolute; left: 0; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px var(--blue), 0 10px 20px -6px rgba(0,60,140,.5); }
-
-  /* 5 · line height and length */
-  #s5 .doc { left: 96px; top: 230px; width: 1000px; height: 620px; padding: 60px; overflow: hidden; }
-  #s5 .doc p { font: 400 30px/1.05 "Inter"; color: #3a3d46; letter-spacing: -.005em; }
-  #s5 .meter { left: 1160px; top: 230px; width: 664px; height: 620px; padding: 56px; }
-  #s5 .meter .big { font: 200 200px/1 "Inter"; letter-spacing: -.06em; }
-  #s5 .meter .big small { font: 500 36px/1 "Inter"; letter-spacing: -.01em; color: var(--mute); margin-left: 12px; }
-  #s5 .meter .lbl { margin-top: 24px; font: 500 32px/1.3 "Inter"; color: var(--mute); letter-spacing: -.015em; }
-  #s5 .meter .ok { margin-top: 40px; display: inline-flex; padding: 14px 26px; border-radius: 22px; corner-shape: squircle; font: 600 30px/1 "Inter"; background: #e6e8ed; color: var(--mute); }
-
-  /* 6 · letter spacing */
-  #s6 .row { left: 96px; right: 96px; display: flex; align-items: center; justify-content: space-between; gap: 40px; }
-  #s6 .row .tag { flex: none; width: 300px; font: 500 30px/1.25 "Inter"; color: #8d919c; letter-spacing: -.01em; }
-  #s6 .row .tag b { display: block; color: #3b9bff; font-weight: 500; }
-  #s6 .r1 { top: 280px; } #s6 .r2 { top: 470px; } #s6 .r3 { top: 700px; }
-  #s6 .t1 { flex: 1; font: 400 34px/1.3 "Inter"; color: #f4f5f7; }
-  #s6 .t2 { flex: 1; font: 700 150px/1 "Inter"; color: #f4f5f7; white-space: nowrap; }
-  #s6 .t3 { flex: 1; font: 600 54px/1 "Inter"; color: #f4f5f7; text-transform: uppercase; white-space: nowrap; }
-
-  /* 7 · pairing */
-  #s7 .poster { left: 96px; top: 230px; width: 900px; height: 620px; padding: 64px; overflow: hidden; }
-  #s7 .poster .h { font: 600 120px/.95 "Playfair Display", serif; letter-spacing: -.02em; }
-  #s7 .poster .b { margin-top: 36px; width: 620px; font: 400 32px/1.5 "Inter"; color: var(--mute); }
-  #s7 .rules { left: 1060px; top: 230px; width: 764px; display: flex; flex-direction: column; gap: 24px; }
-  #s7 .rule { height: 186px; padding: 44px 48px; display: flex; flex-direction: column; justify-content: center; }
-  #s7 .rule b { font: 600 46px/1 "Inter"; letter-spacing: -.035em; }
-  #s7 .rule small { margin-top: 14px; font: 400 28px/1.3 "Inter"; color: var(--mute); }
-  #s7 .fam { display: flex; gap: 28px; align-items: baseline; }
-  #s7 .fam span { font-family: "Inter"; letter-spacing: -.04em; font-size: 72px; }
-
-  /* recap */
-  #s8 h2 { position: absolute; left: 96px; top: 230px; font: 600 110px/1 "Inter"; letter-spacing: -.05em; }
-  #s8 .chips { left: 96px; right: 96px; top: 420px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-  #s8 .chip { height: 170px; padding: 0 40px; display: flex; align-items: center; gap: 26px; font: 600 40px/1.1 "Inter"; letter-spacing: -.03em; }
-  #s8 .chip i { flex: none; width: 64px; height: 64px; border-radius: 22px; corner-shape: squircle; background: var(--blue); display: grid; place-items: center; }
-  #s8 .chip i svg { width: 30px; height: 30px; }
-
-  /* sign-off */
-  #s9 .mk { left: 50%; top: 250px; width: 180px; height: 180px; margin-left: -90px; }
-  #s9 .sig, #s9 .sigx { position: absolute; left: 0; right: 0; top: 480px; text-align: center; font: 600 210px/.9 "Inter"; letter-spacing: -.055em; white-space: nowrap; }
-  #s9 .sig { color: #fff; } #s9 .sigx { color: transparent; -webkit-text-stroke: 2px rgba(255,255,255,var(--a)); }
-  #s9 .sub2 { left: 0; right: 0; top: 760px; text-align: center; font: 500 40px/1 "Inter"; color: #8d919c; letter-spacing: -.02em; }
-  #s9 .sub2 b { color: #fff; font-weight: 500; }
-
-  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 30; }
+  .card { position: absolute; background: #fff; border-radius: 52px; corner-shape: squircle;
+    box-shadow: 0 1px 2px rgba(20,24,40,.06), 0 30px 60px -36px rgba(20,24,40,.35); }
+  .w { display: inline-block; }
+  .ring { box-shadow: 0 0 0 4px var(--blue), 0 40px 70px -36px rgba(0,60,140,.45) !important; }
 </style>
 </head>
 <body>
-<div id="stage">
-  <div id="cam">
-    <section class="sc light" id="s0">
-      <div class="abs kick">Lesson 2 · Design Basics</div>
-      <h1>Typography.</h1>
-      <p class="abs lead">Choose fonts and pair them like a pro, in seven short parts.</p>
-      <div class="abs card spec">
-        <i class="g" style="top:173px"></i><i class="g" style="top:242px"></i><i class="g base" style="top:467px"></i>
-        <div class="aa"><span class="w" id="bigA">A</span><span class="w" id="bigA2" style="font-weight:800">a</span></div>
-      </div>
-    </section>
-
-    <section class="sc light chap" id="chap"><div class="n"></div><div class="k"></div><div class="t"></div></section>
-
-    <section class="sc dark" id="s1">
-      <i class="abs gl" data-c="asc" style="top:261px"></i><i class="abs gl" data-c="cap" style="top:278px"></i><i class="abs gl" data-c="xh" style="top:375px"></i>
-      <i class="abs gl base" data-c="base" style="top:660px"></i><i class="abs gl" data-c="desc" style="top:773px"></i>
-      <div class="abs word">Hxgf</div>
-      <div class="abs lab" data-c="asc" style="top:214px">Ascender</div>
-      <div class="abs lab" data-c="cap" style="top:290px">Cap height</div>
-      <div class="abs lab" data-c="xh" style="top:396px">x-height</div>
-      <div class="abs lab base" data-c="base" style="top:660px">Baseline</div>
-      <div class="abs lab" data-c="desc" style="top:773px">Descender</div>
-    </section>
-
-    <section class="sc light" id="s2"><div class="abs grid">
-      <div class="card k" data-c="serif"><div class="s" style="font-family:'Playfair Display',serif">Ag</div><div><b>Serif</b><small>Small feet. Classic, trusted.</small></div></div>
-      <div class="card k" data-c="sans"><div class="s" style="font-weight:500;letter-spacing:-.04em">Ag</div><div><b>Sans serif</b><small>No feet. Clean, modern.</small></div></div>
-      <div class="card k" data-c="script"><div class="s" style="font-family:Caveat,cursive;font-weight:600">Ag</div><div><b>Script</b><small>Like handwriting. Use sparingly.</small></div></div>
-      <div class="card k" data-c="mono"><div class="s" style="font-family:'JetBrains Mono',monospace;font-weight:500;font-size:200px">Ag</div><div><b>Monospace</b><small>Every letter the same width.</small></div></div>
-    </div></section>
-
-    <section class="sc light" id="s3">
-      <div class="abs steps"></div>
-      <div class="abs ratio">× 1.5 each step</div>
-    </section>
-
-    <section class="sc light" id="s4">
-      <div class="abs ramp"></div>
-      <div class="abs track"><i></i><b></b></div>
-    </section>
-
-    <section class="sc light" id="s5">
-      <div class="abs card doc"><p>Good typography is invisible. When the spacing is right, the reader never notices it; they simply keep reading. Lines that sit too close make the eye jump to the wrong row, and lines that run too long lose the reader on the way back to the start. A comfortable measure and a little air between lines turn a wall of words into something people actually finish.</p></div>
-      <div class="abs card meter"><div class="big"><span id="lh">1.05</span><small>line height</small></div><div class="lbl" id="lhlbl">Too tight</div><div class="ok" id="lhok">Cramped</div></div>
-    </section>
-
-    <section class="sc dark" id="s6">
-      <div class="abs row r1"><div class="tag"><b>Small text</b>add a little space</div><div class="t1" id="ls1">Captions, labels and footnotes read more easily with a touch of extra letter spacing.</div></div>
-      <div class="abs row r2"><div class="tag"><b>Big headlines</b>tighten them up</div><div class="t2" id="ls2">Headline</div></div>
-      <div class="abs row r3"><div class="tag"><b>All capitals</b>always open them up</div><div class="t3" id="ls3">Free delivery</div></div>
-    </section>
-
-    <section class="sc light" id="s7">
-      <div class="abs card poster"><div class="h" id="ph">Slow<br>mornings.</div><div class="b" id="pb">A small café on the corner, open from seven. Good coffee, fresh bread and a quiet seat by the window.</div></div>
-      <div class="abs rules">
-        <div class="card rule" data-c="max"><b>Two fonts at most</b><small>More than two starts to look messy.</small></div>
-        <div class="card rule" data-c="one"><div class="fam"><span style="font-weight:700">Aa</span><span style="font-weight:400">Aa</span></div><small>One family, two weights. It never fails.</small></div>
-      </div>
-    </section>
-
-    <section class="sc light" id="s8">
-      <h2>The recap.</h2>
-      <div class="abs chips"></div>
-    </section>
-
-    <section class="sc dark" id="s9">
-      <svg class="abs mk" viewBox="55 55 890 890" fill="#fff" id="mk9"></svg>
-      <div class="sigx" style="--a:.12" data-y="80">Stay drafty.</div><div class="sigx" style="--a:.24" data-y="40">Stay drafty.</div><div class="sig">Stay drafty.</div>
-      <p class="abs sub2"><b>Try it free in Canvas</b> on Drafty Labs</p>
-    </section>
-  </div>
-  <div id="chrome">
-    <div class="course"><i class="done"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
-    <div class="partlab"><b id="pn"></b><span id="pt"></span></div>
-    <div class="brand"><svg viewBox="55 55 890 890" id="mkb"></svg>Drafty Labs</div>
-  </div>
-  <p id="cap"></p>
-  <div id="flash"></div>
-</div>
+<div id="stage"><div id="world"></div></div>
 <script src="../shared/vendor/gsap.min.js"></script>
 <script src="../shared/vendor/SplitText.min.js"></script>
-<script src="../shared/vendor/CustomEase.min.js"></script>
 <script src="mark.js"></script>
-<script src="script.js"></script>
-<script>window.TIMING = window.TIMING || {};</script>
-<script src="timing.js" onerror="void 0"></script>
+<script src="words.js"></script>
 <script src="lesson.js"></script>
 </body>
 </html>

@@ -1,295 +1,319 @@
-// Typography lesson: one paused GSAP timeline, drawn exactly at any time with seek(t) (shared/render.js steps it).
-// Cues come from the script ({name} marks), estimated from its words until timing.js holds measured times.
-gsap.registerPlugin(SplitText, CustomEase);
-CustomEase.create("silk", "0.16, 1, 0.3, 1");
-CustomEase.create("snap", "0.05, 0.9, 0.1, 1");
-CustomEase.create("pop", "0.34, 1.56, 0.64, 1");
-const W = 1920, H = 1080, FPS = 30, LEAD_IN = .9, WPS = 2.78;
+// Typography · one continuous shot. Ten scenes sit side by side in a long world; the camera glides from one to the
+// next as the voice moves on, and every move inside a scene lands on the word that names it (words.js).
+gsap.registerPlugin(SplitText);
+const W = 1920, H = 1080, FPS = 30, GAP = 2600;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const tl = gsap.timeline({ paused: true, defaults: { ease: "silk", duration: .8 } });
+const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out", duration: .8 } });
 const SFX = [], hooks = [];
-const sfx = (n, t, g = 1, p = 0) => { if (t >= 0) SFX.push({ n, t: +t.toFixed(3), g, p }); };
+const sfx = (n, t, g = .3) => SFX.push({ n, t: +t.toFixed(3), g });
 
-// ---------- words and cues ----------
-const WORDS = [], EST = {};
-(() => {
-  let t = LEAD_IN;
-  window.NARRATION.trim().split(/\n\s*\n/).forEach(par => {
-    const chapter = /^\{ch\d\}/.test(par.trim());
-    for (const m of par.matchAll(/\{(\w+)\}|([^\s{]+)/g)) {
-      if (m[1]) { EST[m[1]] = +t.toFixed(2); continue; }
-      WORDS.push({ w: m[2], t: +t.toFixed(2) });
-      t += 1 / WPS;
-      if (/[,;:]$/.test(m[2])) t += .2; else if (/[.?!]$/.test(m[2])) t += .45;
-    }
-    t += chapter ? 1 : .55;
-  });
-})();
-const CUE = Object.assign({}, EST, window.TIMING || {});
-if (window.WORD_TIMES && window.WORD_TIMES.length === WORDS.length) WORDS.forEach((w, i) => (w.t = window.WORD_TIMES[i]));
-const T = n => { if (!(n in CUE)) throw new Error("no cue: " + n); return CUE[n]; };
-const DURATION = +(T("stay") + 4.2).toFixed(2);
-// the time a given word is spoken, searching from a cue onwards
-const wordAt = (from, re) => { const i = WORDS.findIndex(w => w.t >= T(from) - .01 && re.test(w.w)); return i < 0 ? T(from) : WORDS[i].t; };
-
-// ---------- scene schedule (hard cuts) ----------
-const PARTS = [
-  ["ch1", "base", "s1", "The anatomy of a letter", true],
-  ["ch2", "serif", "s2", "The main kinds of font", false],
-  ["ch3", "guess", "s3", "Size and a type scale", false],
-  ["ch4", "range", "s4", "Weight", false],
-  ["ch5", "cramped", "s5", "Line height and line length", false],
-  ["ch6", "small", "s6", "Letter spacing", true],
-  ["ch7", "contrast", "s7", "Pairing two fonts", false],
-];
-const NUM = ["one", "two", "three", "four", "five", "six", "seven"];
-const SCHED = [{ id: "s0", a: 0, dark: false, part: null }];
-PARTS.forEach(([ch, first, id, name, dark], i) => {
-  SCHED.push({ id: "chap", a: T(ch), dark: false, part: null, chap: i });
-  SCHED.push({ id, a: T(first) - .3, dark, part: [i + 1, name] });
-});
-SCHED.push({ id: "s8", a: T("recap") - .25, dark: false, part: null });
-SCHED.push({ id: "s9", a: T("end") - .25, dark: true, part: null });
-SCHED.forEach((s, i) => (s.b = i + 1 < SCHED.length ? SCHED[i + 1].a : DURATION + 1));
-const sceneAt = t => SCHED.findLast(s => t >= s.a) || SCHED[0];
-
-// ---------- the camera: a slow handheld drift, plus punch-ins on key words ----------
-const cam = { s: 1, x: 0, y: 0 };
-const punch = (t, s, x = 0, y = 0, hold = 1.2) => {
-  tl.to(cam, { s, x, y, duration: .45, ease: "power3.out" }, t);
-  tl.to(cam, { s: 1, x: 0, y: 0, duration: .9, ease: "power2.inOut" }, t + .45 + hold);
+// ---------- the voice ----------
+const VW = window.VO.words, VT = window.VO.times;
+const norm = s => s.toLowerCase().replace(/[^a-z0-9'-]/g, "");
+// the moment a phrase starts in the recording (first match at or after `after` seconds)
+const at = (phrase, after = 0) => {
+  const p = phrase.split(/\s+/).map(norm);
+  for (let i = 0; i < VW.length; i++) {
+    if (VT[i] < after) continue;
+    if (p.every((x, k) => norm(VW[i + k] || "") === x)) return VT[i];
+  }
+  throw new Error("phrase not found: " + phrase);
 };
-hooks.push(t => {
-  const dx = Math.sin(t * .37) * 6 + Math.sin(t * 1.13) * 2, dy = Math.cos(t * .29) * 5 + Math.sin(t * .91) * 2, r = Math.sin(t * .23) * .12;
-  $("#cam").style.transform = `translate(${cam.x + dx}px, ${cam.y + dy}px) scale(${cam.s * 1.012}) rotate(${r}deg)`;
-});
+const PARAS = [0, at("It starts"), at("Those same letters"), at("Once you've picked"), at("Size isn't"), at("Now give your words"),
+  at("The space between"), at("Finally, putting"), at("So: know"), at("Try it in")];
+const END_VOICE = 152.53, DURATION = 156.5;
 
-// ---------- cuts ----------
-function cuts() {
-  SCHED.forEach((s, i) => {
-    const el = $("#" + s.id);
-    tl.set(el, { visibility: "visible" }, s.a);
-    if (i + 1 < SCHED.length && SCHED[i + 1].id !== s.id) tl.set(el, { visibility: "hidden" }, s.b);
-    if (i > 0) {
-      // every cut lands with a short settle and a quick light flash, like a punchy edit
-      tl.fromTo(el, { scale: 1.045 }, { scale: 1, duration: .7, ease: "expo.out", immediateRender: false }, s.a);
-      tl.fromTo("#flash", { opacity: s.dark ? .06 : .35 }, { opacity: 0, duration: .22, ease: "power2.out", immediateRender: false }, s.a);
-    }
+// ---------- building blocks ----------
+const world = $("#world");
+const el = (parent, css = "", html = "", cls = "") => { const e = document.createElement("div"); if (cls) e.className = cls; e.style.cssText = (/position:/.test(css) ? "" : "position:absolute;") + css; e.innerHTML = html; parent.appendChild(e); return e; };
+const scene = i => el(world, `left:${i * GAP}px`, "", "sc");
+const CHECK = '<svg viewBox="0 0 24 24" width="30" height="30"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const RINGS = [];
+const ring = (e, a, b = 1e9) => RINGS.push([e, a, b]);
+hooks.push(t => RINGS.forEach(([e, a, b]) => e.classList.toggle("ring", t >= a && t < b)));
+const pop = (e, t, d = .7) => tl.from(e, { y: 40, scale: .95, opacity: 0, duration: d }, t);
+
+// ---------- the camera ----------
+const cam = { x: 0 };
+function camera() {
+  PARAS.forEach((t, i) => {
+    if (!i) return;
+    tl.to(cam, { x: i * GAP, duration: 1.1, ease: "power3.inOut" }, t - .6);
+    sfx("05-whoosh", t - .05, .22);
   });
-  // the chapter card shows the right part each time it comes up
-  hooks.push(t => {
-    const s = sceneAt(t), st = $("#stage");
-    st.classList.toggle("on-dark", s.dark);
-    $("#pn").textContent = s.part ? `Part ${s.part[0]}` : "";
-    $("#pt").textContent = s.part ? s.part[1] : "";
-    if (s.id === "chap") { $("#chap .n").textContent = String(s.chap + 1).padStart(2, "0"); $("#chap .k").textContent = `Part ${NUM[s.chap]}`; $("#chap .t").textContent = PARTS[s.chap][3]; }
-  });
-  PARTS.forEach(([ch]) => {
-    const a = T(ch);
-    tl.fromTo("#chap .n", { y: 120, opacity: 0, filter: "blur(16px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: .8, ease: "expo.out", immediateRender: false }, a);
-    tl.fromTo("#chap .k", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: "expo.out", immediateRender: false }, a + .12);
-    tl.fromTo("#chap .t", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: "expo.out", immediateRender: false }, a + .2);
-    sfx("ui/whoosh", a + .05, .55); sfx("ui/impact", a + .25, .35);
-  });
+  hooks.push(() => { world.style.transform = `translate3d(${-cam.x}px,0,0)`; });
 }
 
-// ---------- captions ----------
-const KEY = /^(baseline|x-height|sparingly|scale:|two|cramped|seventy-five|capitals|contrast:|fails\.|drafty\.)/i;
-function captions() {
-  const sents = []; let cur = [];
-  WORDS.forEach((w, i) => { cur.push(i); if (/[.?!]$/.test(w.w)) { sents.push(cur); cur = []; } });
-  if (cur.length) sents.push(cur);
-  const cap = $("#cap"); let shown = -1;
-  hooks.push(t => {
-    const s = sceneAt(t);
-    let k = -1;
-    for (let i = 0; i < sents.length; i++) if (WORDS[sents[i][0]].t <= t + .05) k = i;
-    const lastW = k >= 0 ? WORDS[sents[k][sents[k].length - 1]] : null;
-    if (s.id === "chap" || s.id === "s9" || k < 0 || (lastW && t > lastW.t + 2.2)) { cap.style.visibility = "hidden"; return; }
-    cap.style.visibility = "visible";
-    if (k !== shown) { shown = k; cap.innerHTML = sents[k].map(i => `<span class="${KEY.test(WORDS[i].w) ? "hi" : ""}">${WORDS[i].w}</span>`).join(" "); }
-    [...cap.children].forEach((sp, j) => sp.classList.toggle("on", WORDS[sents[k][j]].t <= t + .02));
+// ---------- 0 · words are everywhere ----------
+function s0() {
+  const s = scene(0);
+  const cards = [
+    `background:#15161a;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px`,
+    `padding:56px 48px;display:flex;flex-direction:column;gap:26px`,
+    `padding:44px 40px;display:flex;flex-direction:column`,
+    `display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px`,
+  ];
+  const inner = [
+    `<div style="font:800 128px/1 Inter;letter-spacing:-.05em">SALE</div><div style="font:400 26px/1 Inter;color:#a3a7b1">50% off this week</div>`,
+    `<div style="font:500 66px/1 'Playfair Display'">Menu</div>` + [["Coffee", "R28"], ["Croissant", "R35"], ["Toast", "R42"], ["Fresh juice", "R39"]].map(([a, b]) => `<div style="display:flex;justify-content:space-between;font:400 28px/1 Inter;color:#3a3d46"><span>${a}</span><span style="color:#7d818c">${b}</span></div>`).join(""),
+    `<div style="display:flex;align-items:center;gap:12px"><i style="width:30px;height:30px;border-radius:10px;background:#0071e3;corner-shape:squircle"></i><i style="flex:1"></i><i style="width:46px;height:8px;border-radius:4px;background:#d9dce2"></i><i style="width:46px;height:8px;border-radius:4px;background:#d9dce2"></i></div>
+     <div style="margin-top:64px;font:600 92px/1 Inter;letter-spacing:-.045em">Hello.</div><div style="margin-top:18px;font:400 26px/1.35 Inter;color:#7d818c">We make things people love.</div>
+     <div style="margin-top:auto;align-self:flex-start;padding:18px 30px;border-radius:30px;background:#0071e3;color:#fff;font:600 24px/1 Inter">Start</div>`,
+    `<i style="width:120px;height:120px;border-radius:50%;background:#0071e3;box-shadow:inset -26px -20px 0 0 #0a4fa3"></i><div style="font:700 74px/1 Inter;letter-spacing:-.04em">nova</div>`,
+  ];
+  const words = ["Posters,", "menus,", "websites,", "logos."];
+  const els = inner.map((h, i) => el(s, `left:${180 + i * 400}px;top:300px;width:360px;height:470px;${cards[i]}`, h, "card"));
+  els.forEach((e, i) => { const t = at(words[i]); pop(e, t - .1); sfx("01-tap", t, .3); });
+  // the four make way for the subject of the lesson
+  const go = at("Let's make yours");
+  tl.to(els, { y: -60, opacity: 0, duration: .5, stagger: .05, ease: "power2.in" }, go - .7);
+  const title = el(s, "left:0;right:0;top:330px;text-align:center;font:600 250px/1 Inter;letter-spacing:-.055em", "Typography");
+  tl.from(new SplitText(title, { type: "chars" }).chars, { y: 130, opacity: 0, filter: "blur(14px)", duration: 1, stagger: .035 }, go - .2);
+  const sub = el(s, "left:0;right:0;top:640px;text-align:center;font:400 40px/1 Inter;color:#7d818c;letter-spacing:-.02em", "Design Basics · Drafty Labs");
+  tl.from(sub, { y: 24, opacity: 0, duration: .8 }, go + .4);
+  sfx("08-shimmer", go + .2, .22);
+}
+
+// ---------- 1 · the lines every letter sits on ----------
+function s1() {
+  const s = scene(1), base = 720, left = 250, size = 450;
+  const word = el(s, `left:${left}px;top:0;font:400 ${size}px/1 Inter;letter-spacing:-.03em;white-space:nowrap`, "Hxgf");
+  // measure the real font so the lines sit exactly on the letters
+  const c = document.createElement("canvas").getContext("2d"); c.font = `400 ${size}px Inter`;
+  const fm = c.measureText("Hxgf"), m = ch => c.measureText(ch);
+  word.style.top = base - ((size - (fm.fontBoundingBoxAscent + fm.fontBoundingBoxDescent)) / 2 + fm.fontBoundingBoxAscent) + "px";
+  const lines = [
+    ["asc", "Ascender", base - m("f").actualBoundingBoxAscent], ["cap", "Cap height", base - m("H").actualBoundingBoxAscent],
+    ["x", "x-height", base - m("x").actualBoundingBoxAscent], ["base", "Baseline", base], ["desc", "Descender", base + m("g").actualBoundingBoxDescent],
+  ];
+  const x0 = 200, x1 = 200 + Math.ceil(fm.width) + 100, lx = x1 + 70;
+  // labels never closer than 46 px apart; a leader joins a label that had to move to its line
+  const ly = lines.map(l => l[2]);
+  for (let k = 1; k < ly.length; k++) if (ly[k] - ly[k - 1] < 46) ly[k] = ly[k - 1] + 46;
+  for (let k = ly.length - 2; k >= 0; k--) if (ly[k + 1] - ly[k] < 46) ly[k] = ly[k + 1] - 46;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("width", W); svg.setAttribute("height", H); svg.style.cssText = "position:absolute;left:0;top:0;overflow:visible";
+  s.appendChild(svg);
+  const parts = {};
+  lines.forEach(([k, name, y], i) => {
+    const blue = k === "base";
+    const ln = document.createElementNS(svg.namespaceURI, "line");
+    Object.entries({ x1: x0, x2: x1, y1: y, y2: y, stroke: blue ? "#0071e3" : "#c3c7cf", "stroke-width": blue ? 4 : 2.5, "stroke-linecap": "round" }).forEach(([a, v]) => ln.setAttribute(a, v));
+    svg.appendChild(ln);
+    const lead = document.createElementNS(svg.namespaceURI, "path");
+    lead.setAttribute("d", `M${x1 + 10} ${y} L${lx - 12} ${ly[i]}`); lead.setAttribute("fill", "none"); lead.setAttribute("stroke", "#c3c7cf"); lead.setAttribute("stroke-width", 2);
+    svg.appendChild(lead);
+    const lab = el(s, `left:${lx}px;top:${ly[i]}px;transform:translateY(-50%);font:500 34px/1 Inter;letter-spacing:-.015em;white-space:nowrap;color:${blue ? "#0071e3" : "#7d818c"}`, name);
+    parts[k] = [ln, lead, lab];
+    gsap.set(ln, { attr: { x2: x0 } }); gsap.set([lead, lab], { opacity: 0 });
   });
-}
-
-// ---------- 0 · opening ----------
-function opening() {
-  const chars = new SplitText("#s0 h1", { type: "chars" }).chars;
-  tl.from("#s0 .kick", { y: 30, opacity: 0, duration: .8 }, .25);
-  tl.from(chars, { y: 120, opacity: 0, filter: "blur(14px)", duration: 1, stagger: .035, ease: "expo.out" }, .4);
-  sfx("ui/swell", 1.0, .5);
-  tl.from("#s0 .spec", { x: 260, rotationY: -24, opacity: 0, transformPerspective: 1600, duration: 1.2, ease: "expo.out" }, .7);
-  $$("#s0 .g").forEach((g, i) => tl.from(g, { scaleX: 0, duration: .8, ease: "power3.inOut" }, 1.4 + i * .14));
-  tl.from("#s0 .lead", { y: 30, opacity: 0, duration: .8 }, T("words"));
-  const wt = { w: 100 };
-  tl.fromTo(wt, { w: 100 }, { w: 800, duration: 1.4, ease: "power2.inOut" }, T("skill"));
-  hooks.push(() => { $("#bigA2").style.fontWeight = Math.round(wt.w); });
-  sfx("ui/riser", T("skill") + 1.3, .35);
-  tl.to(cam, { s: 1.05, duration: T("ch1") - .2, ease: "none" }, 0);
-  tl.set(cam, { s: 1 }, T("ch1"));
-}
-
-// ---------- 1 · anatomy ----------
-function anatomy() {
-  const a = T("base") - .3;
-  tl.from(new SplitText("#s1 .word", { type: "chars" }).chars, { y: 80, opacity: 0, duration: .8, stagger: .05, ease: "expo.out" }, a);
-  const draw = (c, t) => {
-    tl.from(`#s1 .gl[data-c="${c}"]`, { scaleX: 0, duration: .7, ease: "power3.inOut" }, t);
-    tl.from(`#s1 .lab[data-c="${c}"]`, { x: -24, opacity: 0, duration: .5, ease: "power3.out" }, t + .25);
-    sfx("ui/tick", t + .3, .5);
+  window.__anat = { word, lines, ly, x0, x1, lx };
+  const a = PARAS[1];
+  tl.from(new SplitText(word, { type: "chars" }).chars, { y: 90, opacity: 0, duration: .9, stagger: .06 }, a - .1);
+  const draw = (k, t) => {
+    const [ln, lead, lab] = parts[k];
+    tl.to(ln, { attr: { x2: x1 }, duration: .7, ease: "power3.inOut" }, t);
+    tl.to([lead, lab], { opacity: 1, duration: .4 }, t + .35);
+    tl.from(lab, { x: -20, duration: .5, ease: "power3.out" }, t + .35);
+    sfx("02-line", t + .1, .2);
   };
-  draw("base", T("baseline")); punch(T("baseline"), 1.12, 0, -70, 1.1);
-  draw("xh", T("xheight"));
-  draw("cap", T("cap")); draw("asc", T("asc")); draw("desc", T("desc"));
-  tl.to("#s1 .gl", { opacity: .35, duration: .4, yoyo: true, repeat: 1 }, T("why"));
+  draw("base", at("called the baseline") + .4);
+  draw("x", at("is the x-height"));
+  draw("cap", at("reach the cap height"));
+  draw("asc", at("rise above it"));
+  draw("desc", at("drop below the baseline"));
+  // "line type up perfectly": every guide flashes blue for a beat
+  const t = at("line type up perfectly");
+  tl.to(Object.values(parts).map(p => p[0]), { attr: { stroke: "#0071e3" }, duration: .3, yoyo: true, repeat: 1, repeatDelay: .5 }, t);
 }
 
-// ---------- 2 · kinds of font ----------
-function kinds() {
-  const cards = $$("#s2 .k");
-  const at = ["serif", "sans", "script", "mono"].map(T);
-  cards.forEach((c, i) => {
-    tl.from(c, { rotationY: -80, x: -40, opacity: 0, transformOrigin: "0% 50%", duration: .8, ease: "expo.out" }, at[i] - .15);
-    sfx("ui/pop", at[i], .5, (i - 1.5) / 2);
-    // the card being described lifts with a blue ring; the one before settles back
-    tl.to(c, { y: -18, boxShadow: "0 0 0 4px #0071e3, 0 50px 80px -40px rgba(17,18,22,.45)", duration: .5, ease: "power3.out" }, at[i] + .1);
-    if (i < 3) tl.to(c, { y: 0, boxShadow: "0 0 0 0 rgba(0,113,227,0), 0 0 0 0 rgba(0,0,0,0)", duration: .5 }, at[i + 1] + .1);
+// ---------- 2 · styles ----------
+function s2() {
+  const s = scene(2);
+  const K = [["Serif", "Small feet. Classic and trusted.", "font-family:'Playfair Display';font-weight:500"], ["Sans serif", "No feet. Clean and modern.", "font-family:Inter;font-weight:500;letter-spacing:-.04em"],
+    ["Script", "Like handwriting. Use sparingly.", "font-family:Caveat;font-weight:600"], ["Monospace", "Every letter the same width.", "font-family:'JetBrains Mono';font-weight:500;font-size:190px"]];
+  const cards = K.map(([n, d, f], i) => el(s, `left:${160 + i * 420}px;top:250px;width:380px;height:520px;padding:48px 44px;display:flex;flex-direction:column;justify-content:space-between`,
+    `<div style="font-size:220px;line-height:1;${f}">Ag</div><div><div style="font:600 42px/1 Inter;letter-spacing:-.03em">${n}</div><div style="margin-top:14px;font:400 27px/1.35 Inter;color:#7d818c;text-wrap:balance">${d}</div></div>`, "card"));
+  const a = PARAS[2];
+  cards.forEach((c, i) => pop(c, a - .2 + i * .08));
+  const cues = [at("Serif fonts have"), at("Sans serif means"), at("Script fonts look"), at("in monospace")];
+  cues.forEach((t, i) => {
+    tl.to(cards[i], { y: -18, duration: .5, ease: "power3.out" }, t);
+    ring(cards[i], t, i < 3 ? cues[i + 1] : 1e9);
+    sfx("01-tap", t + .05, .25);
+    if (i < 3) tl.to(cards[i], { y: 0, duration: .5 }, cues[i + 1]);
   });
-  punch(T("sparingly"), 1.08, -160, 0, 1.0);
 }
 
-// ---------- 3 · type scale ----------
-function scale() {
-  const sizes = [12, 16, 20, 28, 40, 56], box = $("#s3 .steps");
-  box.innerHTML = sizes.map(s => `<div class="st"><div class="a" style="font-size:${s * 3}px">Aa</div><div class="px">${s}</div><i class="bar"></i></div>`).join("");
-  const st = $$("#s3 .st");
-  // "Don't guess": the samples first appear at random sizes, then snap to the scale
-  const rnd = [3.4, 1.6, 4.6, 2.1, 3.9, 2.7];
-  tl.fromTo(st.map(e => e.querySelector(".a")), { scale: i => rnd[i] / 3, opacity: 0, rotation: i => (i % 2 ? 5 : -5) },
-    { opacity: .45, duration: .5, stagger: .05, ease: "power2.out", immediateRender: false }, T("guess") - .2);
-  tl.set(st.map(e => e.querySelector(".px")), { opacity: 0 }, 0);
-  const words = ["twelve", "sixteen", "twenty", "twenty-eight", "forty", "fifty-six"];
-  words.forEach((w, i) => {
-    const t = wordAt("steps", new RegExp("^" + w + "[,.:]?$", "i"));
-    tl.to(st[i].querySelector(".a"), { scale: 1, rotation: 0, opacity: 1, duration: .55, ease: "pop" }, t);
-    tl.to(st[i].querySelector(".px"), { opacity: 1, duration: .3 }, t);
-    tl.to(st[i].querySelector(".bar"), { backgroundColor: "#0071e3", duration: .3 }, t);
-    sfx("ui/tap_hi", t + .05, .4, (i - 2.5) / 3);
+// ---------- 3 · a type scale ----------
+function s3() {
+  const s = scene(3), sizes = [12, 16, 20, 28, 40, 56], colW = 270, gap = 24, left = (W - (sizes.length * colW + (sizes.length - 1) * gap)) / 2;
+  const cols = sizes.map((z, i) => el(s, `left:${left + i * (colW + gap)}px;top:-20px;width:${colW}px;height:660px;display:flex;flex-direction:column;justify-content:flex-end`,
+    `<div class="aa" style="font:600 ${z * 3.55}px/.9 Inter;letter-spacing:-.04em;transform-origin:0 100%">Aa</div><div class="px" style="margin-top:26px;font:500 30px/1 'JetBrains Mono';color:#7d818c">${z}</div><i class="bar" style="display:block;margin-top:18px;height:10px;border-radius:5px;background:#d9dce2"></i>`));
+  const a = PARAS[3];
+  const mess = [2.1, .7, 1.6, .55, 1.25, .62];
+  tl.fromTo(cols.map(c => $(".aa", c)), { scale: i => mess[i], opacity: 0, rotation: i => (i % 2 ? 4 : -4) }, { opacity: .35, duration: .6, stagger: .05, immediateRender: true }, at("Don't guess"));
+  gsap.set(cols.map(c => $(".px", c)), { opacity: 0 });
+  ["twelve,", "sixteen,", "twenty,", "twenty-eight,", "forty,", "fifty-six."].forEach((w, i) => {
+    const t = at(w, a);
+    tl.to($(".aa", cols[i]), { scale: 1, rotation: 0, opacity: 1, duration: .55, ease: "back.out(1.7)" }, t);
+    tl.to($(".px", cols[i]), { opacity: 1, duration: .3 }, t);
+    tl.to($(".bar", cols[i]), { backgroundColor: "#0071e3", duration: .3 }, t);
+    sfx("03-tick", t + .05, .16);
   });
-  tl.from("#s3 .ratio", { y: 20, opacity: 0, duration: .6 }, T("ratio"));
-  tl.to(st.map(e => e.querySelector(".a")), { y: -18, duration: .35, ease: "power2.out", stagger: .07, yoyo: true, repeat: 1 }, T("rhythm"));
+  // ×1.5 between neighbours
+  const tr = at("one and a half times");
+  for (let i = 0; i < sizes.length - 1; i++) {
+    const chip = el(s, `left:${left + i * (colW + gap) + colW + gap / 2 - 50}px;top:688px;width:100px;height:50px;border-radius:18px;corner-shape:squircle;background:#e3edfc;color:#0071e3;display:grid;place-items:center;font:600 24px/1 Inter`, "×1.5");
+    tl.from(chip, { y: 16, opacity: 0, duration: .5, ease: "back.out(2)" }, tr + i * .07);
+  }
+  tl.to(cols.map(c => $(".aa", c)), { y: -16, duration: .35, ease: "power2.out", stagger: .07, yoyo: true, repeat: 1 }, at("every size feels related"));
 }
 
 // ---------- 4 · weight ----------
-function weight() {
-  const ws = [100, 200, 300, 400, 500, 600, 700, 800, 900], ramp = $("#s4 .ramp");
-  ramp.innerHTML = ws.map(w => `<div><div class="a" style="font-weight:${w}">a</div><div class="n">${w}</div></div>`).join("");
-  const cells = $$("#s4 .ramp > div"), p = { v: 0 }, pick = { a: -1, b: -1 };
-  tl.from(cells, { y: 60, opacity: 0, duration: .7, stagger: .04, ease: "expo.out" }, T("range") - .25);
-  tl.fromTo(p, { v: 0 }, { v: 0, duration: .01, immediateRender: false }, T("light"));
-  tl.to(p, { v: 1, duration: 2.0, ease: "power2.inOut" }, T("black"));
-  sfx("ui/slide", T("black") + .2, .45);
-  tl.set(pick, { a: 6, b: 3 }, T("two"));
-  sfx("ui/snap", T("two") + .05, .55);
+function s4() {
+  const s = scene(4), ws = [100, 200, 300, 400, 500, 600, 700, 800, 900], left = 160, colW = (W - 2 * left) / 9;
+  const cells = ws.map((w, i) => el(s, `left:${left + i * colW}px;top:230px;width:${colW}px;text-align:center`,
+    `<div class="a" style="font:${w} 220px/1 Inter;letter-spacing:-.04em;color:#c3c7cf">a</div><div class="n" style="margin-top:22px;font:500 30px/1 Inter;color:#9a9eaa">${w}</div>`));
+  const track = el(s, `left:${left + colW / 2}px;top:620px;width:${colW * 8}px;height:10px;border-radius:5px;background:#d9dce2`);
+  const fill = el(track, "position:absolute;left:0;top:0;bottom:0;width:0;border-radius:5px;background:#0071e3");
+  const knob = el(track, "position:absolute;left:0;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #0071e3,0 10px 20px -6px rgba(0,60,140,.5)");
+  const a = PARAS[4];
+  tl.from(cells, { y: 50, opacity: 0, duration: .7, stagger: .04 }, a - .2);
+  tl.from(track, { scaleX: 0, transformOrigin: "0 50%", duration: .8, ease: "power3.inOut" }, a + .1);
+  const p = { v: 0 }, pick = { on: 0 };
+  tl.to(p, { v: 1, duration: 1.6, ease: "power2.inOut" }, at("to a heavy black") - .3);
+  sfx("11-swipe", at("to a heavy black"), .2);
+  tl.set(pick, { on: 1 }, at("Use two weights"));
+  sfx("03-tick", at("Use two weights") + .1, .25);
   hooks.push(t => {
-    const s = sceneAt(t); if (s.id !== "s4") return;
-    $("#s4 .track i").style.width = p.v * 100 + "%"; $("#s4 .track b").style.left = p.v * 100 + "%";
-    const sel = Math.round(p.v * 8);
-    cells.forEach((c, i) => c.classList.toggle("pick", pick.a >= 0 ? (i === pick.a || i === pick.b) : (t >= T("light") && i === sel)));
+    fill.style.width = p.v * 100 + "%"; knob.style.left = p.v * 100 + "%";
+    const sel = Math.round(p.v * 8), started = t >= at("from a thin light");
+    cells.forEach((c, i) => { const on = pick.on ? (i === 3 || i === 6) : (started && i === sel);
+      $(".a", c).style.color = on ? "#15161a" : "#c3c7cf"; $(".n", c).style.color = on ? "#0071e3" : "#9a9eaa"; $(".n", c).style.fontWeight = on ? 600 : 500; });
   });
-  tl.to(cells[6], { y: -22, duration: .4, ease: "power2.out", yoyo: true, repeat: 1 }, T("pair"));
-  tl.to(cells[3], { y: -22, duration: .4, ease: "power2.out", yoyo: true, repeat: 1 }, T("regular"));
-  punch(T("two"), 1.06, 0, 30, 1.6);
+  const row = el(s, "left:360px;top:730px;width:1200px;height:190px;padding:0 64px;display:flex;align-items:center;justify-content:space-between",
+    `<div style="font:700 72px/1 Inter;letter-spacing:-.04em">Headline</div><div style="font:400 32px/1.4 Inter;color:#3a3d46;width:440px">Body text for reading, set in a regular weight.</div>`, "card");
+  pop(row, at("a bold for headlines") - .1);
 }
 
-// ---------- 5 · line height and length ----------
-function measure() {
-  const pEl = $("#s5 .doc p"), lh = { v: 1.05 }, doc = $("#s5 .doc"), meter = $("#s5 .meter");
-  tl.from([doc, meter], { y: 60, opacity: 0, duration: .8, stagger: .1, ease: "expo.out" }, T("cramped") - .25);
-  tl.to(lh, { v: 1.5, duration: 1.4, ease: "power3.inOut" }, T("air"));
-  sfx("ui/swell", T("air") + .8, .35);
-  tl.to(doc, { width: 1728, duration: 1.1, ease: "power3.inOut" }, T("long"));
-  tl.to(meter, { x: 760, opacity: 0, duration: .8, ease: "power3.inOut" }, T("long"));
-  tl.to(doc, { width: 1000, duration: 1.1, ease: "power3.inOut" }, T("chars"));
-  tl.to(meter, { x: 0, opacity: 1, duration: .9, ease: "power3.out" }, T("chars") + .2);
-  sfx("ui/whoosh_soft", T("long") + .4, .4); sfx("ui/whoosh_soft", T("chars") + .4, .4);
+// ---------- 5 · room to breathe ----------
+function s5() {
+  const s = scene(5);
+  const doc = el(s, "left:160px;top:230px;width:1000px;height:620px;padding:64px;overflow:hidden",
+    `<p style="font:400 39px/1.05 Inter;color:#3a3d46">Good typography is invisible. When the spacing is right, the reader never notices it; they simply keep reading. Lines that sit too close make the eye jump to the wrong row, and lines that run too long lose the reader on the way back to the start.</p>`, "card");
+  const meter = el(s, "left:1220px;top:230px;width:540px;height:620px;padding:60px;display:flex;flex-direction:column",
+    `<div style="font:200 190px/1 Inter;letter-spacing:-.06em" class="big">1.05</div><div class="lbl" style="margin-top:20px;font:500 34px/1.3 Inter;color:#7d818c">line height</div><div class="ok" style="margin-top:auto;align-self:flex-start;padding:16px 28px;border-radius:24px;corner-shape:squircle;font:600 30px/1 Inter;background:#e9ebef;color:#7d818c">Cramped</div>`, "card");
+  const a = PARAS[5], pEl = $("p", doc), lh = { v: 1.05 };
+  pop(doc, a - .2); pop(meter, a - .1);
+  tl.to(lh, { v: 1.5, duration: 1.3, ease: "power3.inOut" }, at("one and a half times its size"));
+  sfx("06-soft-whoosh", at("one and a half times its size") + .4, .2);
+  const ks = at("keep lines short"), sixty = at("Around sixty");
+  // the meter leaves before the paragraph grows into its space, and returns only once it has shrunk back
+  tl.to(meter, { x: 120, opacity: 0, duration: .4, ease: "power2.in" }, ks - .5);
+  tl.to(doc, { width: 1600, duration: 1.0, ease: "power3.inOut" }, ks - .1);
+  tl.to(doc, { width: 1000, duration: .9, ease: "power3.inOut" }, sixty - .4);
+  tl.fromTo(meter, { x: 120, opacity: 0 }, { x: 0, opacity: 1, duration: .7, ease: "power3.out", immediateRender: false }, sixty + .5);
   hooks.push(t => {
-    if (sceneAt(t).id !== "s5") return;
     pEl.style.lineHeight = lh.v.toFixed(3);
-    const chars = t >= T("chars"), good = chars || lh.v > 1.42;
-    $("#lh").textContent = chars ? "65" : lh.v.toFixed(2);
-    $("#lh").nextElementSibling.textContent = chars ? "characters" : "line height";
-    $("#lhlbl").textContent = chars ? "per line" : good ? "Room to breathe" : "Too tight";
-    const ok = $("#lhok"); ok.textContent = good ? "Easy to read" : "Cramped";
-    ok.style.background = good ? "#0071e3" : "#e6e8ed"; ok.style.color = good ? "#fff" : "#6b7080";
+    const chars = t >= sixty, good = chars || lh.v > 1.42;
+    $(".big", meter).textContent = chars ? "65" : lh.v.toFixed(2);
+    $(".lbl", meter).textContent = chars ? "characters per line" : "line height";
+    const ok = $(".ok", meter); ok.textContent = good ? "Easy to read" : "Cramped";
+    ok.style.background = good ? "#0071e3" : "#e9ebef"; ok.style.color = good ? "#fff" : "#7d818c";
   });
 }
 
 // ---------- 6 · letter spacing ----------
-function spacing() {
-  tl.from("#s6 .row", { x: -60, opacity: 0, duration: .8, stagger: .12, ease: "expo.out" }, T("small") - .25);
-  tl.fromTo("#ls1", { letterSpacing: "-0.01em" }, { letterSpacing: "0.035em", duration: 1.0, ease: "power2.inOut", immediateRender: false }, T("small") + .5);
-  tl.fromTo("#ls2", { letterSpacing: "0.02em" }, { letterSpacing: "-0.055em", duration: 1.0, ease: "power2.inOut", immediateRender: false }, T("big") + .3);
-  tl.fromTo("#ls3", { letterSpacing: "-0.01em" }, { letterSpacing: "0.14em", duration: 1.0, ease: "power2.inOut", immediateRender: false }, T("caps") + .4);
-  punch(T("big"), 1.1, -120, 30, 1.0);
-  sfx("ui/slide", T("small") + .6, .35); sfx("ui/slide", T("big") + .4, .35); sfx("ui/slide", T("caps") + .5, .35);
+function s6() {
+  const s = scene(6);
+  const row = (top, tag, sub, css, txt) => el(s, `left:160px;right:160px;top:${top}px;height:${top === 410 ? 220 : 150}px;display:flex;align-items:center;gap:60px`,
+    `<div style="flex:none;width:320px;font:500 30px/1.3 Inter;color:#7d818c"><div style="color:#0071e3">${tag}</div>${sub}</div><div class="t" style="flex:1;min-width:0;white-space:nowrap;${css}">${txt}</div>`);
+  const r1 = row(220, "Small text", "a little extra space", "font:400 32px/1.3 Inter;color:#3a3d46", "Captions and labels read more easily.");
+  const r2 = row(410, "Big headlines", "a little less", "font:700 160px/1 Inter;color:#15161a", "Headline");
+  const r3 = row(690, "All capitals", "always a little more", "font:600 58px/1 Inter;color:#15161a;text-transform:uppercase", "Free delivery");
+  const a = PARAS[6];
+  [r1, r2, r3].forEach((r, i) => tl.from(r, { x: -50, opacity: 0, duration: .8 }, a - .2 + i * .1));
+  tl.fromTo($(".t", r1), { letterSpacing: "-0.01em" }, { letterSpacing: "0.04em", duration: 1, ease: "power2.inOut", immediateRender: true }, at("Small text reads") + .4);
+  tl.fromTo($(".t", r2), { letterSpacing: "0.02em" }, { letterSpacing: "-0.05em", duration: 1, ease: "power2.inOut", immediateRender: true }, at("Big headlines look") + .3);
+  tl.fromTo($(".t", r3), { letterSpacing: "0em" }, { letterSpacing: "0.14em", duration: 1, ease: "power2.inOut", immediateRender: true }, at("all capitals") + .3);
+  [at("Small text reads"), at("Big headlines look"), at("all capitals")].forEach(t => sfx("02-line", t + .5, .16));
 }
 
 // ---------- 7 · pairing ----------
-function pairing() {
-  tl.from("#s7 .poster", { y: 60, opacity: 0, duration: .8, ease: "expo.out" }, T("contrast") - .25);
-  tl.from(new SplitText("#ph", { type: "words,chars" }).chars, { y: 70, opacity: 0, duration: .7, stagger: .03, ease: "expo.out" }, T("serifHead"));
-  tl.from("#pb", { y: 30, opacity: 0, duration: .7 }, T("sansBody"));
-  sfx("ui/pop", T("serifHead") + .1, .45); sfx("ui/pop_low", T("sansBody") + .1, .45);
-  $$("#s7 .rule").forEach((r, i) => { const t = T(i ? "one" : "max"); tl.from(r, { x: 80, opacity: 0, duration: .8, ease: "expo.out" }, t); sfx("ui/tap", t + .1, .4); });
-  tl.to("#s7 .rule[data-c=one]", { boxShadow: "0 0 0 4px #0071e3", duration: .4 }, T("safe"));
-  sfx("ui/success", T("safe") + .3, .4);
+function s7() {
+  const s = scene(7);
+  const poster = el(s, "left:160px;top:230px;width:900px;height:620px;padding:70px 64px", "", "card");
+  const h = el(poster, "position:static;font:700 124px/.95 'Playfair Display';letter-spacing:-.015em", "Slow<br>mornings.");
+  const b = el(poster, "position:static;margin-top:40px;width:640px;font:400 32px/1.5 Inter;color:#7d818c", "A small café on the corner, open from seven. Good coffee, fresh bread and a quiet seat by the window.");
+  const r1 = el(s, "left:1120px;top:230px;width:640px;height:298px;padding:0 56px;display:flex;flex-direction:column;justify-content:center",
+    `<div style="font:600 48px/1 Inter;letter-spacing:-.035em">Two fonts at most</div><div style="margin-top:16px;font:400 28px/1.35 Inter;color:#7d818c">More than two starts to look messy.</div>`, "card");
+  const r2 = el(s, "left:1120px;top:552px;width:640px;height:298px;padding:0 56px;display:flex;flex-direction:column;justify-content:center",
+    `<div style="display:flex;gap:28px;align-items:baseline;font-size:84px;letter-spacing:-.04em"><span style="font-weight:700">Aa</span><span style="font-weight:400">Aa</span></div><div style="margin-top:16px;font:400 28px/1.35 Inter;color:#7d818c">One family, two weights.</div>`, "card");
+  const a = PARAS[7];
+  pop(poster, a - .2);
+  gsap.set([h, b], { opacity: 0 });
+  tl.to(h, { opacity: 1, duration: .01 }, at("a serif headline"));
+  tl.from(new SplitText(h, { type: "words,chars" }).chars, { y: 60, opacity: 0, duration: .7, stagger: .03 }, at("a serif headline"));
+  tl.to(b, { opacity: 1, duration: .6 }, at("sans serif body"));
+  tl.from(b, { y: 24, duration: .6 }, at("sans serif body"));
+  pop(r1, at("Stick to two fonts")); pop(r2, at("use one family"));
+  sfx("01-tap", at("Stick to two fonts") + .05, .25); sfx("01-tap", at("use one family") + .05, .25);
+  ring(r2, at("That never fails"));
+  sfx("12-success", at("That never fails") + .2, .2);
 }
 
-// ---------- recap ----------
-function recap() {
-  const items = ["Know the lines", "Pick the right kind", "Use a scale", "Two weights", "Room to breathe", "Two fonts, max"];
-  const CHECK = '<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  $("#s8 .chips").innerHTML = items.map(t => `<div class="card chip"><i>${CHECK}</i>${t}</div>`).join("");
-  tl.from(new SplitText("#s8 h2", { type: "chars" }).chars, { y: 80, opacity: 0, duration: .7, stagger: .03, ease: "expo.out" }, T("recap") - .2);
-  $$("#s8 .chip").forEach((c, i) => {
-    const t = T(i ? "recap" + (i + 1) : "recap");
-    tl.from(c, { y: 50, scale: .92, opacity: 0, duration: .6, ease: "pop" }, t);
-    sfx("ui/tick", t + .1, .45, (i % 3 - 1) / 2);
+// ---------- 8 · recap ----------
+function s8() {
+  const s = scene(8);
+  const items = ["Know the lines", "Pick the right style", "Use a scale", "Two weights", "Room to breathe", "Two fonts, max"];
+  const cues = [at("know the lines,"), at("pick the right style,"), at("use a scale,"), at("two weights,", at("So: know")), at("room to breathe,", at("So: know")), at("no more than two fonts.")];
+  items.forEach((t, i) => {
+    const c = el(s, `left:${180 + (i % 2) * 800}px;top:${270 + Math.floor(i / 2) * 190}px;width:760px;height:160px;padding:0 44px;display:flex;align-items:center;gap:30px;font:600 44px/1.1 Inter;letter-spacing:-.03em;white-space:nowrap`,
+      `<i style="flex:none;width:70px;height:70px;border-radius:24px;corner-shape:squircle;background:#0071e3;display:grid;place-items:center">${CHECK}</i><span>${t}</span>`, "card");
+    pop(c, cues[i] - .05, .6);
+    sfx("03-tick", cues[i] + .05, .2);
   });
 }
 
-// ---------- sign-off ----------
-function signoff() {
-  $("#mk9").innerHTML = window.MARK; $("#mkb").innerHTML = window.MARK;
-  const a = T("end") - .25;
-  tl.from("#mk9", { scale: .3, rotation: -120, opacity: 0, duration: 1, ease: "pop", transformOrigin: "50% 50%" }, a + .1);
-  tl.from("#s9 .sub2", { y: 30, opacity: 0, duration: .7 }, a + .4);
-  tl.from("#s9 .sig", { scale: 1.6, opacity: 0, filter: "blur(20px)", duration: .55, ease: "power4.out" }, T("stay"));
-  $$("#s9 .sigx").forEach((e, i) => tl.fromTo(e, { y: 0, opacity: 0 }, { y: +e.dataset.y, opacity: 1, duration: .8, ease: "power3.out", immediateRender: false }, T("stay") + .15 + i * .07));
-  tl.fromTo("#flash", { opacity: .18 }, { opacity: 0, duration: .3, immediateRender: false }, T("stay"));
-  punch(T("stay"), 1.04, 0, 0, 2.5);
-  sfx("ui/impact", T("stay") + .02, .8); sfx("ui/shimmer", T("stay") + .4, .4);
+// ---------- 9 · try it, stay drafty ----------
+function s9() {
+  const s = scene(9), fw = 1400, fh = Math.round((fw - 28) * 1080 / 1920) + 28;
+  const frame = el(s, `left:${(W - fw) / 2}px;top:92px;width:${fw}px;height:${fh}px;padding:14px;background:#fff;border-radius:48px;corner-shape:squircle;box-shadow:0 2px 4px rgba(20,24,40,.08),0 60px 110px -50px rgba(20,24,40,.5)`,
+    `<img src="assets/canvas-light.png" style="display:block;width:100%;height:100%;border-radius:34px;corner-shape:squircle">`);
+  const cap = el(s, `left:0;right:0;top:${92 + fh + 48}px;text-align:center;font:600 46px/1 Inter;letter-spacing:-.03em`, `Drafty Labs Canvas <span style="font-weight:400;color:#7d818c">· free in your browser</span>`);
+  const a = PARAS[9];
+  tl.from(frame, { y: 80, scale: .94, opacity: 0, duration: 1.1 }, a - .2);
+  tl.from(cap, { y: 24, opacity: 0, duration: .8 }, a + .3);
+  const st = at("Stay drafty.");
+  tl.to([frame, cap], { y: -60, opacity: 0, duration: .55, ease: "power2.in" }, st - .45);
+  const mk = el(s, "left:50%;top:300px;width:170px;height:170px;margin-left:-85px", `<svg viewBox="55 55 890 890" width="170" height="170" fill="#15161a">${window.MARK}</svg>`);
+  const sig = el(s, "left:0;right:0;top:530px;text-align:center;font:600 190px/1 Inter;letter-spacing:-.055em", "Stay drafty.");
+  tl.from(mk, { scale: .3, rotation: -120, opacity: 0, duration: 1, ease: "back.out(1.6)", transformOrigin: "50% 50%" }, st - .05);
+  tl.from(sig, { scale: 1.25, opacity: 0, filter: "blur(16px)", duration: .7, ease: "power4.out" }, st + .05);
+  sfx("14-signature-sting", st, .55);
 }
 
 (async () => {
-  await Promise.all(['600 100px "Inter"', '200 100px "Inter"', '400 100px "Inter"', '600 100px "Playfair Display"', '600 100px "Caveat"', '500 100px "JetBrains Mono"'].map(f => document.fonts.load(f).catch(() => {})));
+  await Promise.all(['400 100px Inter', '600 100px Inter', '200 100px Inter', '700 100px "Playfair Display"', '500 100px "Playfair Display"', '600 100px Caveat', '500 100px "JetBrains Mono"'].map(f => document.fonts.load(f).catch(() => {})));
   await document.fonts.ready;
-  cuts(); captions(); opening(); anatomy(); kinds(); scale(); weight(); measure(); spacing(); pairing(); recap(); signoff();
+  world.style.width = 10 * GAP + "px";
+  camera(); s0(); s1(); s2(); s3(); s4(); s5(); s6(); s7(); s8(); s9();
+  await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
   tl.set({}, {}, DURATION);
   window.seek = t => { tl.seek(t, true); hooks.forEach(h => h(t)); };
-  Object.assign(window, { SFX, DURATION, FPS, INTRO: 0, SIZE: [W, H], CUES: CUE, WORDS });
+  Object.assign(window, { SFX, DURATION, FPS, SIZE: [W, H], PARAS, END_VOICE });
   window.seek(0); window.ready = true;
   if (/render/.test(location.search)) return;
   const st = $("#stage"), fit = () => { const k = Math.min(innerWidth / W, innerHeight / H); st.style.transform = `scale(${k})`; st.style.left = (innerWidth - W * k) / 2 + "px"; st.style.top = (innerHeight - H * k) / 2 + "px"; };
   fit(); addEventListener("resize", fit);
   let t = +(new URLSearchParams(location.search).get("t") || 0), playing = true, last = performance.now();
+  const audio = new Audio("typography-narration.mp3"); audio.currentTime = t; audio.play().catch(() => {});
   const loop = now => { if (playing) { t = Math.min(DURATION, t + (now - last) / 1000); window.seek(t); } last = now; requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
   addEventListener("keydown", e => {
-    if (e.code === "Space") playing = !playing;
+    if (e.code === "Space") { playing = !playing; playing ? audio.play() : audio.pause(); }
     if (e.key === "ArrowRight") t += 5; if (e.key === "ArrowLeft") t = Math.max(0, t - 5);
-    if (/^[1-7]$/.test(e.key)) t = T("ch" + e.key) - .3;
-    window.seek(t);
+    audio.currentTime = t; window.seek(t);
   });
 })();
