@@ -183,8 +183,8 @@ body.pv-body { display: flex; flex-direction: column; height: 100vh; height: 100
 /* Clean card with a scatter of soft tiles behind the work (filled and outlined), fading toward the copy */
 .wsv { position: relative; overflow: hidden; isolation: isolate; --tile-fill: #e9e9eb; --tile-line: #dcdcdf;
   background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); }
-:root[data-theme="dark"] .wsv { --tile-fill: #232325; --tile-line: #2c2c2f; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .wsv { --tile-fill: #232325; --tile-line: #2c2c2f; } }
+:root[data-theme="dark"] .wsv { --tile-fill: color-mix(in srgb, var(--fg) 4%, transparent); --tile-line: color-mix(in srgb, var(--fg) 9%, transparent); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .wsv { --tile-fill: color-mix(in srgb, var(--fg) 4%, transparent); --tile-line: color-mix(in srgb, var(--fg) 9%, transparent); } }
 .wsv-tiles { position: absolute; z-index: -1; top: 0; right: 0; bottom: 0; width: 64%; height: 100%; pointer-events: none;
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 38%), linear-gradient(0deg, #000 60%, transparent 100%);
   -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 0, #000 38%), linear-gradient(0deg, #000 60%, transparent 100%); mask-composite: intersect; }
