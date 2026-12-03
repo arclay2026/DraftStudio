@@ -4972,3 +4972,6 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 /* ---------- Home banner headline: Instrument Serif (a tall editorial serif), the rest stays Inter ---------- */
 .pb-copy h2 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; letter-spacing: -.01em; font-size: clamp(28px, 3.05vw, 46px); line-height: 1.04; }
 @media (max-width: 640px) { .pb-copy h2 { font-size: 29px; } }
+
+/* Collapsed side menu: the labels fade out but the coloured tool tiles (also spans) must stay */
+:root[data-rail] .side:not(.is-peek) .side-link .side-tile { opacity: 1; }
