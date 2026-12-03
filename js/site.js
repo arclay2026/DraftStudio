@@ -2350,11 +2350,24 @@
         setTimeout(() => { el.innerHTML = fill(list[k]); el.classList.remove("is-swap"); }, 280);
       }, 15000);
     };
-    // only when it fits: the menu links never get pushed into a scroll for it
+    // The full card when there's room, a compact one when there's less; on short windows the compact card
+    // goes at the very end of the menu, so it never pushes the menu links into a scroll
     const nav = $(".side-nav");
-    const fit = () => { const el = $(".sp"); if (!el || !nav) return; el.hidden = false; el.hidden = nav.scrollHeight > nav.clientHeight + 1; };
+    const fit = () => {
+      const el = $(".sp"); if (!el || !nav || !foot) return;
+      const over = () => nav.scrollHeight > nav.clientHeight + 1;
+      el.hidden = false; el.classList.remove("is-compact", "is-inside");
+      if (el.parentNode !== foot.parentNode) foot.before(el);
+      if (!over()) return;
+      el.classList.add("is-compact");
+      if (!over()) return;
+      el.classList.add("is-inside"); nav.append(el);
+    };
     addEventListener("resize", fit, { passive: true });
     sideCard();
+    // re-check once fonts and icons have settled, since they change the menu's height
+    addEventListener("load", fit);
+    if (document.fonts) document.fonts.ready.then(fit);
   }
 
   /* ---------- Home banner: what I sell and who I've worked for, a few slides that take turns ----------
