@@ -1,0 +1,171 @@
+1
+00:00:00,000 --> 00:00:02,380
+Most of what you design is words.
+
+2
+00:00:02,430 --> 00:00:06,010
+Posters, menus, websites, logos.
+
+3
+00:00:06,060 --> 00:00:11,400
+So the way you set type does more for your work than any other single skill.
+
+4
+00:00:11,450 --> 00:00:14,020
+Let's make yours look professional.
+
+5
+00:00:14,070 --> 00:00:17,160
+It starts with the lines every letter sits on.
+
+6
+00:00:17,210 --> 00:00:21,000
+The main one is invisible, and it's called the baseline.
+
+7
+00:00:21,050 --> 00:00:24,260
+The height of a lowercase x is the x-height.
+
+8
+00:00:24,310 --> 00:00:29,070
+Capitals reach the cap height, tall letters like f rise above it,
+
+9
+00:00:29,120 --> 00:00:32,520
+and letters like g drop below the baseline.
+
+10
+00:00:32,570 --> 00:00:36,760
+Know these lines, and you can line type up perfectly.
+
+11
+00:00:36,810 --> 00:00:40,190
+Those same letters can wear very different styles.
+
+12
+00:00:40,240 --> 00:00:42,410
+Serif fonts have small feet.
+
+13
+00:00:42,460 --> 00:00:45,040
+They feel classic and trusted.
+
+14
+00:00:45,090 --> 00:00:50,120
+Sans serif means without the feet, so they feel clean and modern.
+
+15
+00:00:50,170 --> 00:00:54,720
+Script fonts look like handwriting, so use them sparingly.
+
+16
+00:00:54,770 --> 00:00:58,740
+And in monospace, every letter is the same width.
+
+17
+00:00:58,790 --> 00:01:02,920
+Once you've picked a font, the next question is how big.
+
+18
+00:01:02,970 --> 00:01:04,890
+Don't guess your sizes.
+
+19
+00:01:04,940 --> 00:01:08,350
+Pick a type scale: twelve, sixteen, twenty,
+
+20
+00:01:08,400 --> 00:01:11,450
+twenty-eight, forty, fifty-six.
+
+21
+00:01:11,500 --> 00:01:14,430
+Each step is about one and a half times the last,
+
+22
+00:01:14,480 --> 00:01:17,190
+so every size feels related.
+
+23
+00:01:17,240 --> 00:01:19,860
+Size isn't the only way to stand out.
+
+24
+00:01:19,910 --> 00:01:21,680
+Weight does it too.
+
+25
+00:01:21,730 --> 00:01:25,710
+Most fonts run from a thin light to a heavy black.
+
+26
+00:01:25,760 --> 00:01:31,760
+Use two weights, not five: a bold for headlines and a regular for reading.
+
+27
+00:01:31,810 --> 00:01:35,110
+Now give your words room to breathe.
+
+28
+00:01:35,160 --> 00:01:40,160
+Lines too close together feel cramped, so give body text about one and a
+
+29
+00:01:40,210 --> 00:01:43,080
+half times its size between lines.
+
+30
+00:01:43,130 --> 00:01:45,190
+And keep lines short.
+
+31
+00:01:45,240 --> 00:01:49,710
+Around sixty to seventy-five characters is the easiest to read.
+
+32
+00:01:49,760 --> 00:01:52,360
+The space between letters matters too.
+
+33
+00:01:52,410 --> 00:01:55,840
+Small text reads better with a little extra.
+
+34
+00:01:55,890 --> 00:01:58,730
+Big headlines look tighter with less.
+
+35
+00:01:58,780 --> 00:02:02,940
+And all capitals always need a little more.
+
+36
+00:02:02,990 --> 00:02:05,920
+Finally, putting two fonts together.
+
+37
+00:02:05,970 --> 00:02:11,760
+The easiest pairing is contrast: a serif headline with a sans serif body.
+
+38
+00:02:11,810 --> 00:02:16,550
+Stick to two fonts at most, or use one family in two weights.
+
+39
+00:02:16,600 --> 00:02:18,690
+That never fails.
+
+40
+00:02:18,740 --> 00:02:23,450
+So: know the lines, pick the right style, use a scale,
+
+41
+00:02:23,500 --> 00:02:28,140
+two weights, room to breathe, and no more than two fonts.
+
+42
+00:02:28,190 --> 00:02:31,270
+Try it in the free Canvas on Drafty Labs.
+
+43
+00:02:31,320 --> 00:02:32,500
+Stay drafty.
