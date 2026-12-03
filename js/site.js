@@ -692,38 +692,157 @@
     }, 2800);
   }
 
+  /* Ctrl+K "jump to" palette: pages, tools, actions and recent visits. Files are found by the big
+     search on the home page; typing a file name here hands it over with "Search files for …". */
+  const RECENT = "ds-recent-pages";
+  function rememberVisit() {
+    const page = (location.pathname.split("/").pop() || "index.html");
+    if (/^(index\.html)?$/.test(page) || /checkout|account/.test(page)) return;
+    let t = document.title.split(" · ")[0], img = "";
+    if (page === "item.html") {
+      const id = new URLSearchParams(location.search).get("id"), it = items.find(x => x.id === id);
+      if (!it) return; t = it.title; img = it.preview;
+    }
+    const h = page + (page === "item.html" ? location.search : "");
+    try {
+      const list = JSON.parse(localStorage.getItem(RECENT) || "[]").filter(r => r.h !== h);
+      list.unshift({ h, t, img });
+      localStorage.setItem(RECENT, JSON.stringify(list.slice(0, 8)));
+    } catch (e) {}
+  }
+
   function searchModal() {
+    const root = document.documentElement;
+    const mac = /Mac|iPhone|iPad/.test(navigator.platform);
     const wrap = document.createElement("div");
-    wrap.className = "search-modal";
+    wrap.className = "search-modal is-jump";
     wrap.innerHTML = `
-      <div class="search-box" role="dialog" aria-modal="true" aria-label="Search">
-        <label class="search-field">${icon("search")}<span class="sr-only">Search</span>
-          <input type="search" placeholder="Search mockups, logos, templates…" autocomplete="off">
+      <div class="search-box" role="dialog" aria-modal="true" aria-label="Jump to">
+        <label class="search-field">${icon("search")}<span class="sr-only">Jump to</span>
+          <input type="search" placeholder="Jump to a page, tool or action…" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="jump-list">
           <span class="kbd">Esc</span>
         </label>
-        <div class="search-results"></div>
+        <div class="search-results" id="jump-list" role="listbox"></div>
+        <div class="jump-foot" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
       </div>`;
     document.body.appendChild(wrap);
     const input = $("input", wrap), results = $(".search-results", wrap);
-    let active = -1;
+    const here = location.pathname.split("/").pop() || "index.html";
+    const dark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    const tile = id => TOOL_TILE[id] ? sideTile(id) : sideIcon(id);
 
-    const render = () => {
-      results.innerHTML = searchHtml(input.value);
-      active = -1;
+    // [kind, title, subtitle, icon html, href or action, keywords]
+    const tools = [
+      ["palettes.html", "Palettes", "Colour palettes", tile("palettes"), "colour color palette generator scheme"],
+      ["qr.html", "QR Code Studio", "Designed QR codes", tile("qr"), "qr code wifi whatsapp link"],
+      ["barcode.html", "Barcode Studio", "EAN, UPC and Code 128", tile("barcode"), "barcode ean upc code 128"],
+      ["convert.html", "Image Converter", "Convert and compress images", tile("convert"), "image converter compress resize jpg png webp avif heic photo"],
+      ["canvas.html", "Canvas", "Design editor in your browser", CANVAS_MARK, "design editor draw fonts canvas"]
+    ].map(([h, t, s, ic, k]) => ({ group: "Tools", t, s, ic, h, k }));
+    const pages = [
+      ["index.html", "Home", "Start page", "home", "home start"],
+      ["browse.html", "Browse all", "Every file in one place", "browse-all", "browse all files"],
+      ["browse.html?cat=mockups", "Mockups", "PSD mockups", "mockups", "mockup psd"],
+      ["browse.html?cat=logos", "Logos", "Vector and exclusive logos", "logos", "logo vector exclusive"],
+      ["browse.html?cat=templates", "Templates", "Editable templates", "templates", "template"],
+      ["websites.html", "Websites", "Websites built for business", "websites", "website web design"],
+      ["portfolio.html", "Portfolio", "Brands I've built", "portfolio", "portfolio work clients"],
+      ["pricing.html", "Pricing", "Website packages", "pricing", "price pricing packages cost store"],
+      ["learn.html", "Learn", "Design Basics course", "learn", "learn course lessons tutorial"],
+      ["license.html", "License", "What you can do with the files", "license", "license licence commercial use faq"]
+    ].map(([h, t, s, ic, k]) => ({ group: "Pages", t, s, ic: sideIcon(ic), h, k }));
+    const lessons = [["colour", "Colour"], ["type", "Typography"], ["layout", "Layout"], ["hierarchy", "Hierarchy"], ["logos", "Logos"], ["mockups", "Mockups"]]
+      .map(([k, t]) => ({ group: "Learn", t: t + " lesson", s: "Design Basics", ic: sideIcon("learn"), h: `learn.html#lesson-${k}`, k: "lesson learn " + t }));
+    const actions = () => [
+      { t: dark() ? "Switch to light mode" : "Switch to dark mode", s: "Appearance", ic: icon(dark() ? "sun" : "moon"), act: "theme", k: "theme dark light mode appearance night" },
+      $("[data-side-fold]") && matchMedia("(min-width: 900px)").matches
+        ? { t: root.hasAttribute("data-rail") ? "Expand the side menu" : "Collapse the side menu", s: "Layout", ic: sideIcon("fold"), act: "fold", k: "sidebar side menu collapse expand fold" } : null,
+      { t: "Chat on WhatsApp", s: "Ask me anything", ic: `<img class="jw" src="assets/brand/whatsapp.svg?v=wa1" alt="" width="18" height="18">`, h: waLink("Hi Drafty Labs, "), ext: 1, k: "whatsapp chat contact message" },
+      { t: "Book a website", s: "Chat on WhatsApp", ic: sideIcon("websites"), h: waLink("Hi Drafty Labs, I'd like to book a website."), ext: 1, k: "book website hire quote" },
+      { t: "Get a custom logo", s: "Chat on WhatsApp", ic: sideIcon("logos"), h: waLink("Hi Drafty Labs, I'd like a custom logo designed."), ext: 1, k: "custom logo design hire" },
+      { t: "Copy link to this page", s: "Share", ic: icon("link"), act: "copy", k: "copy link share url" },
+      { t: "Open settings", s: "Language, text size, downloads", ic: icon("settings"), act: "settings", k: "settings preferences language text size" }
+    ].filter(Boolean).map(a => Object.assign(a, { group: "Actions" }));
+    const recent = () => {
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(RECENT) || "[]"); } catch (e) {}
+      return list.filter(r => r.h !== here + (here === "item.html" ? location.search : "")).slice(0, 4).map(r => {
+        const known = [...tools, ...pages].find(x => x.h === r.h);
+        if (known) return Object.assign({}, known, { group: "Recent" });
+        return { group: "Recent", t: r.t, s: r.h.startsWith("item.html") ? "File" : "Page", h: r.h,
+          ic: r.img ? `<img ${imgSrc(r.img, "sm")} alt="" loading="lazy">` : icon("clock"), k: "" };
+      });
     };
-    const open = () => { const mm = $("#mobile-menu.is-open"); if (mm) $(".menu-btn").click(); wrap.classList.add("is-open"); document.body.style.overflow = "hidden"; input.value = ""; render(); input.focus(); };
+
+    let rows = [], active = 0;
+    const score = (r, q) => {
+      const t = r.t.toLowerCase(), k = (r.k || "") + " " + r.s.toLowerCase();
+      if (t.startsWith(q)) return 3;
+      if (t.split(/\s+/).some(w => w.startsWith(q))) return 2;
+      return t.includes(q) || k.includes(q) ? 1 : 0;
+    };
+    const render = () => {
+      const raw = input.value.trim(), q = raw.toLowerCase();
+      if (!q) rows = [...recent(), ...tools, ...pages, ...actions()];
+      else {
+        rows = [...tools, ...pages, ...actions(), ...lessons].map(r => [r, score(r, q)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]);
+        // group the matches again so the headings stay together, best group first
+        const order = [...new Set(rows.map(r => r.group))];
+        rows = order.flatMap(g => rows.filter(r => r.group === g));
+        rows.push({ group: "Files", t: `Search files for “${raw}”`, s: "Mockups, logos and templates", ic: icon("search"), h: `browse.html?q=${encodeURIComponent(raw)}`, k: "" });
+      }
+      active = 0;
+      let g = "", html = "";
+      rows.forEach((r, i) => {
+        if (r.group !== g) { g = r.group; html += `<div class="group" role="presentation">${g}</div>`; }
+        html += `<a href="${esc(r.h || "#")}" data-i="${i}" role="option" id="jump-${i}"${r.ext ? ' target="_blank" rel="noopener"' : ""}${r.act ? ` data-act="${r.act}"` : ""}>
+          <span class="thumb">${r.ic}</span><span class="jt"><span class="t">${esc(r.t)}</span><span class="s">${esc(r.s)}</span></span>${r.ext ? `<span class="jk">${icon("arrow-up-right")}</span>` : ""}</a>`;
+      });
+      results.innerHTML = html;
+      mark();
+    };
+    const mark = () => {
+      $$("a", results).forEach((a, i) => { a.classList.toggle("is-active", i === active); a.setAttribute("aria-selected", i === active); });
+      const a = $(`a[data-i="${active}"]`, results);
+      if (a) { a.scrollIntoView({ block: "nearest" }); input.setAttribute("aria-activedescendant", a.id); }
+    };
+    const run = a => {
+      const act = a.dataset.act;
+      if (!act) { close(); if (a.target === "_blank") open_(a.href); else location.href = a.href; return; }
+      close();
+      if (act === "theme") {
+        const t = dark() ? "light" : "dark";
+        try { localStorage.setItem("ds-theme", t); } catch (e) {}
+        if (!root.hasAttribute("data-theme-lock")) root.dataset.theme = t;
+        const meta = $('meta[name="theme-color"]'); if (meta) meta.setAttribute("content", getComputedStyle(document.body).backgroundColor);
+      } else if (act === "fold") { const f = $("[data-side-fold]"); if (f) f.click(); }
+      else if (act === "copy") copy(location.href, "Link copied");
+      else if (act === "settings") { const b = $("[data-open-settings]"); if (b) b.click(); }
+    };
+    const open_ = h => window.open(h, "_blank", "noopener");
+    const open = () => { const mm = $("#mobile-menu.is-open"); if (mm) $(".menu-btn").click(); wrap.classList.add("is-open"); document.body.style.overflow = "hidden"; input.value = ""; render(); results.scrollTop = 0; input.focus(); };
     const close = () => { wrap.classList.remove("is-open"); document.body.style.overflow = ""; };
     input.addEventListener("input", render);
-    input.addEventListener("keydown", e => { active = searchKeys(e, input, results, active); });
+    input.addEventListener("keydown", e => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault(); if (!rows.length) return;
+        active = (active + (e.key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length; mark();
+      } else if (e.key === "Enter") {
+        e.preventDefault(); const a = $(`a[data-i="${active}"]`, results); if (a) run(a);
+      }
+    });
+    results.addEventListener("click", e => { const a = e.target.closest("a"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); run(a); });
+    results.addEventListener("pointermove", e => { const a = e.target.closest("a"); if (a && +a.dataset.i !== active) { active = +a.dataset.i; $$("a", results).forEach((x, i) => { x.classList.toggle("is-active", i === active); x.setAttribute("aria-selected", i === active); }); } });
     wrap.addEventListener("click", e => { if (e.target === wrap) close(); });
     document.addEventListener("keydown", e => {
       if (e.key === "Escape" && wrap.classList.contains("is-open")) close();
-      // Ctrl+K / Cmd+K: search the whole site from any page (Canvas keeps its own command palette)
+      // Ctrl+K / Cmd+K from any page (Canvas keeps its own command palette)
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && !/canvas\.html/.test(location.pathname)) {
         e.preventDefault();
         if (wrap.classList.contains("is-open")) close(); else open();
         return;
       }
+      // "/" goes to the file search on the home page; elsewhere it opens this palette
       if (e.key === "/" && !/input|textarea|select/i.test(document.activeElement.tagName)) {
         e.preventDefault();
         const hs = $("[data-hsearch] input");
@@ -731,6 +850,7 @@
       }
     });
     $$("[data-open-search]").forEach(b => b.addEventListener("click", open));
+    rememberVisit();
   }
 
   /* ---------- Top bar (desktop): menu toggle and page name, search in the middle, quick links on the right ----------
@@ -750,7 +870,7 @@
         <span class="tnav-page">${esc(name || "Drafty Labs")}</span>
       </div>
       <button class="tnav-search" type="button" data-tnav-search>
-        ${icon("search")}<span>Search everything…</span>
+        ${icon("search")}<span>Jump to…</span>
         <span class="tnav-keys" aria-hidden="true"><kbd>${mac ? "⌘" : "Ctrl"}</kbd><kbd>K</kbd></span>
       </button>
       <nav class="tnav-r" aria-label="Quick links">
