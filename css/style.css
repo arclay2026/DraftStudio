@@ -4909,3 +4909,36 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 @media (max-width: 640px) {
   .wrap > .pl-cta > .pl-cta-tiles { mask-image: linear-gradient(90deg, transparent 0, transparent 80%, #000 100%); -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 80%, #000 100%); }
 }
+
+/* ---------- Home hero tools: small layered scenes instead of icons ---------- */
+.ht-plate { width: 58px; height: 52px; }
+.ht-art { display: block; width: 58px; height: 46px; overflow: visible; animation: ht-float 5.5s ease-in-out infinite; animation-delay: calc(var(--i) * -1.1s); }
+.ht-art * { transition: transform .5s cubic-bezier(.34, 1.56, .64, 1); }
+.ht:hover .ht-art { animation-play-state: paused; }
+.hero-panel.is-off .ht-art, .hero-panel.is-off .ht-art * { animation-play-state: paused; }
+@media (min-width: 1181px) { .ht { gap: 9px; padding-inline-end: 11px; } }
+/* Palettes: the swatch fan opens wider */
+.ht-pal .pa { transform-origin: 33px 41px; transform: rotate(var(--r)); }
+.ht:hover .ht-pal .pa { transform: rotate(calc(var(--r) * 1.35)); }
+/* QR: the phone's scan line sweeps; the phone slides in on hover */
+.ht-qr .qr-scan { animation: ht-scan 2.4s ease-in-out infinite; }
+@keyframes ht-scan { 0%, 100% { transform: translateY(-7px); } 50% { transform: translateY(7px); } }
+.ht:hover .ht-qr .qr-ph { transform: translate(-3px, -2px) rotate(-4deg); transform-origin: 48px 30px; }
+/* Barcode: the laser blinks; the tag tips and the price sticker pops */
+.ht-bar .br-laser { animation: ht-blink 1.8s ease-in-out infinite; }
+@keyframes ht-blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.ht-bar .br-tag, .ht-bar .br-str { transform-origin: 15px 26px; }
+.ht:hover .ht-bar .br-tag, .ht:hover .ht-bar .br-str { transform: rotate(-6deg); }
+.ht-bar .br-tick { transform-origin: 52px 38px; }
+.ht:hover .ht-bar .br-tick { transform: scale(1.14); }
+/* Converter: the two versions pull apart */
+.ht-conv .cv-a { transform-origin: 19px 24px; transform: rotate(-8deg); }
+.ht-conv .cv-b { transform-origin: 44px 27px; transform: rotate(6deg); }
+.ht:hover .ht-conv .cv-a { transform: translateX(-3px) rotate(-13deg); }
+.ht:hover .ht-conv .cv-b { transform: translateX(3px) rotate(10deg); }
+.ht-conv .cv-go { transform-origin: 31px 40px; }
+.ht:hover .ht-conv .cv-go { transform: scale(1.12); }
+/* Canvas: the cursor drags the selected square */
+.ht:hover .ht-cnv .cn-sq, .ht:hover .ht-cnv .cn-sel { transform: translate(5px, -2px); }
+.ht:hover .ht-cnv .cn-cur { transform: translate(5px, -2px); }
+@media (prefers-reduced-motion: reduce) { .ht-art, .ht-art * { animation: none !important; transition: none !important; } }
