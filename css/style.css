@@ -4871,3 +4871,6 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 .side-dock { grid-template-columns: repeat(4, 1fr); gap: 6px; max-height: 80px; }
 .side-dock-ic svg.t3 { width: 30px; height: 30px; }
 .wrap > .pl-cta .btn-light { font-weight: 600; }
+/* softer corners on the menu rows (the active one most of all) */
+.side-link { border-radius: 14px; }
+@supports (corner-shape: squircle) { .side-link { corner-shape: superellipse(1.3); border-radius: 17px; } }
