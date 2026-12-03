@@ -29,7 +29,7 @@ window.DSAcademy = function (kit) {
 
   /* ---------- The course path (needs GSAP and the live figures; otherwise the card grid above) ----------
      A big panel plays the live diagram of the chosen lesson; beside it, the six lessons sit on a path
-     that fills with blue up to the one you're on. Hover or tap a lesson to preview it; "Start lesson"
+     that fills with blue up to the one you're on. Click a lesson to preview it; "Start lesson"
      (or the panel) opens the reader. It cycles through the lessons on its own until you touch it. */
   const LIVE = window.LearnFigs, GS = window.gsap;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -77,7 +77,6 @@ window.DSAcademy = function (kit) {
     const stopAuto = () => { auto = false; clearInterval(timer); };
     rows.forEach((r, i) => {
       $(".lp-head", r).addEventListener("click", () => { stopAuto(); show(i); });
-      r.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { stopAuto(); show(i); } });
     });
     panelEl.addEventListener("pointerenter", stopAuto);
     show(0);
