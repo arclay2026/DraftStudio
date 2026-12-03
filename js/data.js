@@ -142,7 +142,9 @@ window.DS = {
       requires: "Adobe Photoshop",
       tags: ["iphone", "phone", "mobile", "app", "screen", "device", "ui", "titanium", "smart object"],
       preview: "previews/iphone-15-pro-max-mockup.jpg",
-      files: [],
+      files: [
+        { format: "PSD", path: "https://drive.google.com/file/d/12oU1-jlmtitHkHbL9_bogaPrH7j-hTnc/view?usp=sharing", name: "iphone-15-pro-max-mockup.psd" }
+      ],
       colors: ["grey", "white", "black"],
       date: "2026-11-29",
       featured: true
