@@ -4889,3 +4889,7 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 .side-link[aria-current="page"], .side-link[aria-current="page"]:hover { background: color-mix(in srgb, var(--fg) 13%, transparent); border-color: transparent; color: var(--fg); font-weight: 500; }
 .side-link[aria-current="page"] svg, .side-link[aria-current="page"]:hover svg { color: var(--fg); }
 .side-link[aria-current="page"] .side-tile svg { color: #fff; }
+/* tool cards: the plain white line icon on the colour banner (the 3D icons are retired here too) */
+.tc-ic .side-mark path { fill: #fff; }
+.tp-card .tc-ic svg { width: 36px; height: 36px; }
+.sp-card .tc-ic svg { width: 32px; height: 32px; }

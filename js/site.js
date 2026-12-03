@@ -2172,7 +2172,7 @@
         <rect x="8" y="44" width="40" height="46" rx="14" transform="rotate(14 28 67)"/>
         <rect x="62" y="46" width="44" height="42" rx="14" transform="rotate(-12 84 67)"/>
       </g>
-      <circle cx="48" cy="40" r="26" fill="url(#tc-l${n})"/></svg><span class="tc-ic${T3[p.ic] ? " is-3d" : ""}">${sideIcon(p.ic)}</span></span>`;
+      <circle cx="48" cy="40" r="26" fill="url(#tc-l${n})"/></svg><span class="tc-ic">${p.ic === "canvas" ? CANVAS_MARK : `<svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="${SIDE_ICONS[p.ic]}"/></svg>`}</span></span>`;
   };
 
   function toolSpots() {
