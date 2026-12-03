@@ -2237,9 +2237,9 @@
     sideCard();
   }
 
-  /* ---------- Home banner: news about a tool, a few slides that take turns ----------
+  /* ---------- Home banner: what I sell and who I've worked for, a few slides that take turns ----------
      Each slide is a wide rounded card with soft streaks of light (drawn as an SVG, so it stays sharp),
-     a two-line headline, "Try it" and "Learn more" (which scrolls to that tool's section below). */
+     a two-line headline, a primary button and a secondary link. */
   let bannerN = 0;
   // Three compositions, so no two slides share the same shape:
   // 0 light folds in from the left, streaks fly off to the right; 1 the same idea mirrored;
@@ -2299,28 +2299,25 @@
   function banner() {
     const hero = $("section.hero");
     if (!hero) return;
-    // the home sections each slide's "Learn more" scrolls to
-    const tag = (el, id) => { if (el && !el.id) el.id = id; };
-    const secOf = sel => { const el = $(sel); return el && el.closest("section"); };
-    tag($(".cvh-sec"), "home-canvas");
-    tag(secOf("[data-qt]"), "home-qr");
-    tag(secOf("[data-pt]"), "home-palettes");
+    // What I sell and who I've worked for (the tools are promoted everywhere else on the site).
+    // Each slide: headline, a primary button (b1 → go) and a secondary link (b2 → more; ext opens a new tab)
     const SLIDES = [
-      { name: "Canvas", t: "Drafty Canvas is now live, <br>free in your browser", go: "canvas.html", more: "#home-canvas", c: ["#ffb347", "#ff6a00", "#b33a00", "#080402"] },
-      { name: "QR Code Studio", t: "QR Code Studio is here: <br>codes that look designed", go: "qr.html", more: "#home-qr", c: ["#ff8ad8", "#d42ac0", "#5b1fd1", "#07030a"] },
-      { name: "Palettes", t: "36 colour palettes, ready <br>to copy in one click", go: "palettes.html", more: "#home-palettes", c: ["#8fd3ff", "#2f7bff", "#3b2fd0", "#02040a"] }]
-      // "Learn more" scrolls to the tool's home section when there is one, otherwise opens the tool's page
-      .map(s => ({ ...s, more: $(s.more) ? s.more : s.go }));
+      { name: "Exclusive logos", t: "Exclusive logos, <br>each one sold only once", b1: "Shop logos", go: "browse.html?cat=logos",
+        b2: "Get a custom logo", more: waLink("Hi Drafty Labs, I'd like a custom logo designed."), ext: true, c: ["#ffb347", "#ff6a00", "#b33a00", "#080402"] },
+      { name: "Websites", t: "Now booking websites <br>for the new year", b1: "See packages", go: "pricing.html",
+        b2: "Chat on WhatsApp", more: waLink("Hi Drafty Labs, I'd like to book a website."), ext: true, c: ["#8fd3ff", "#2f7bff", "#3b2fd0", "#02040a"] },
+      { name: "My work", t: "Brands I've built, <br>from logo to website", b1: "See my work", go: "portfolio.html",
+        b2: "Live websites", more: "websites.html", c: ["#ff8ad8", "#d42ac0", "#5b1fd1", "#07030a"] }];
     if (!SLIDES.length) return;
     // it lives inside the hero panel, under the headline and buttons (or after the hero if there's no panel)
     const panel = $(".hero-panel", hero);
     const sec = document.createElement(panel ? "div" : "section");
     sec.className = panel ? "pb-sec pb-hero" : "section pb-sec";
-    const inner = `<div class="pb" role="region" aria-roledescription="carousel" aria-label="What's new">
+    const inner = `<div class="pb" role="region" aria-roledescription="carousel" aria-label="Featured">
         ${SLIDES.map((s, i) => `<div class="pb-slide${i ? "" : " is-on"}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${SLIDES.length}"${i ? ' aria-hidden="true"' : ""}>
           ${bannerArt(s.c, i)}
           <div class="pb-copy"><h2>${s.t}</h2>
-            <div class="pb-btns"><a class="pb-try" href="${s.go}"${i ? ' tabindex="-1"' : ""}>Try it</a><a class="pb-more" href="${s.more}"${i ? ' tabindex="-1"' : ""}>Learn more</a></div></div>
+            <div class="pb-btns"><a class="pb-try" href="${esc(s.go)}"${i ? ' tabindex="-1"' : ""}>${esc(s.b1)}</a><a class="pb-more" href="${esc(s.more)}"${s.ext ? ' target="_blank" rel="noopener"' : ""}${i ? ' tabindex="-1"' : ""}>${esc(s.b2)}</a></div></div>
         </div>`).join("")}
       </div>
       ${SLIDES.length > 1 ? `<div class="pb-tabs"><div class="pb-nav">
