@@ -4836,19 +4836,21 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 .pl-cta .pl-ghost { background: rgba(255, 255, 255, .07); }
 .pl-cta .pl-ghost:hover { background: rgba(255, 255, 255, .14); }
 
-.hero-panel .btn-lg {
-  background: rgba(255, 255, 255, .42); color: #16171b; border-color: transparent; font-weight: 600; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .8), inset 0 1px 0 #fff, 0 6px 16px -6px rgba(90, 40, 40, .22);
+/* the home hero: "Browse free files" stays the solid blue main button; "See the logos" is the frosted glass one */
+.hero-panel .btn-lg:not(.btn-dark) {
+  background: rgba(255, 255, 255, .32); color: #16171b; border-color: transparent; font-weight: 600; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .8), inset 0 1px 0 #fff, 0 6px 16px -6px rgba(90, 40, 40, .22);
   -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); }
-.hero-panel .btn-lg:hover { background: rgba(255, 255, 255, .6); border-color: transparent; box-shadow: inset 0 0 0 1px #fff, inset 0 1px 0 #fff, 0 8px 18px -6px rgba(90, 40, 40, .28); }
-.hero-panel .btn-lg:not(.btn-dark) { background: rgba(255, 255, 255, .24); }
-.hero-panel .btn-lg:not(.btn-dark):hover { background: rgba(255, 255, 255, .42); }
-.hero-panel .btn-dark .arr { background: var(--dl); color: #fff; }
-:root[data-theme="dark"] .hero-panel .btn-lg { background: rgba(255, 255, 255, .12); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .16), 0 4px 12px -4px rgba(0, 0, 0, .5); }
-:root[data-theme="dark"] .hero-panel .btn-lg:hover { background: rgba(255, 255, 255, .2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .36), inset 0 1px 0 rgba(255, 255, 255, .2), 0 6px 14px -4px rgba(0, 0, 0, .55); }
+.hero-panel .btn-lg:not(.btn-dark):hover { background: rgba(255, 255, 255, .5); border-color: transparent; box-shadow: inset 0 0 0 1px #fff, inset 0 1px 0 #fff, 0 8px 18px -6px rgba(90, 40, 40, .28); }
+:root[data-theme="dark"] .hero-panel .btn-lg:not(.btn-dark) { background: rgba(255, 255, 255, .12); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .16), 0 4px 12px -4px rgba(0, 0, 0, .5); }
+:root[data-theme="dark"] .hero-panel .btn-lg:not(.btn-dark):hover { background: rgba(255, 255, 255, .2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .36), inset 0 1px 0 rgba(255, 255, 255, .2), 0 6px 14px -4px rgba(0, 0, 0, .55); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .hero-panel .btn-lg { background: rgba(255, 255, 255, .12); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .16), 0 4px 12px -4px rgba(0, 0, 0, .5); }
-  :root:not([data-theme="light"]) .hero-panel .btn-lg:hover { background: rgba(255, 255, 255, .2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .36), inset 0 1px 0 rgba(255, 255, 255, .2), 0 6px 14px -4px rgba(0, 0, 0, .55); }
+  :root:not([data-theme="light"]) .hero-panel .btn-lg:not(.btn-dark) { background: rgba(255, 255, 255, .12); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .16), 0 4px 12px -4px rgba(0, 0, 0, .5); }
+  :root:not([data-theme="light"]) .hero-panel .btn-lg:not(.btn-dark):hover { background: rgba(255, 255, 255, .2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .36), inset 0 1px 0 rgba(255, 255, 255, .2), 0 6px 14px -4px rgba(0, 0, 0, .55); }
 }
+/* the pricing "not sure" panel: "Ask on WhatsApp" is solid white, "See my work" stays glass */
+.wrap > .pl-cta .btn-light, .wrap > .pl-cta .btn-light:hover { background: #fff; color: #0b4fae; text-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: 0 6px 16px -6px rgba(0, 20, 60, .45); }
+.wrap > .pl-cta .btn-light:hover { box-shadow: 0 10px 22px -8px rgba(0, 20, 60, .5); }
 
 /* ---------- Pricing: the popular package and the "not sure" panel in one flat colour, the site's blue ---------- */
 .pl-sky .pl.is-pop, .wrap > .pl-cta { background: #0071e3; }
@@ -4862,5 +4864,10 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 .hero-copy:has(.hsearch.is-open), .hero-copy:focus-within { z-index: 10; }
 
 /* the Tools fold sits between two thin rules so it reads as a dropdown */
-.side-drop-btn.side-label { margin: 14px 0 8px; padding-block: 10px; border-block: 1px solid var(--border); border-radius: 0; }
-:root[data-rail] .side:not(.is-peek) .side-drop-btn.side-label { border-color: transparent; }
+.side-nav { margin: 0 -10px; padding: 2px 10px 8px; }   /* the menu runs edge to edge, so the rules below can reach the sidebar's sides */
+.side-drop { margin: 14px -10px 0; padding: 0 10px 10px; border-block: 1px solid var(--border); }
+.side-drop-btn.side-label { margin: 0 0 6px; padding-block: 12px 2px; border-radius: 0; }
+/* four tools now that Canvas has its own section: the tiles share the full row */
+.side-dock { grid-template-columns: repeat(4, 1fr); gap: 6px; max-height: 80px; }
+.side-dock-ic svg.t3 { width: 30px; height: 30px; }
+.wrap > .pl-cta .btn-light { font-weight: 600; }
