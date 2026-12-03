@@ -5039,3 +5039,6 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 .pl-sky > .section:last-of-type { padding-bottom: 56px; }
 main:has(> .pl-sky) + .footer { margin-top: 0; }
 .pl-sky::after { height: 120px; }
+
+/* Pricing cards: the thin line above the feature list runs edge to edge */
+.pl ul { margin-inline: -22px !important; padding-inline: 22px !important; }
