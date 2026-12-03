@@ -4872,7 +4872,7 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 .side-dock-ic svg.t3 { width: 30px; height: 30px; }
 .wrap > .pl-cta .btn-light { font-weight: 600; }
 /* softer corners on the menu rows (the active one most of all) */
-.side-link { border-radius: 14px; }
-@supports (corner-shape: squircle) { .side-link { corner-shape: superellipse(1.3); border-radius: 17px; } }
+.side-link { border-radius: 11px; }
+@supports (corner-shape: squircle) { .side-link { corner-shape: squircle; border-radius: 15px; } }
 /* the packages' Get started buttons read a size up */
 .pl .pl-btn { font-size: calc(15px * var(--ts)); min-height: 42px; }
