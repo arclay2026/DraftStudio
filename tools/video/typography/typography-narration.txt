@@ -1,19 +1,19 @@
-Most of what you design is words. Posters, menus, websites, logos. Even that "Lost cat" flyer on the lamppost is a typography project, and honestly, the cat deserves better. So let's make your type look professional.
+Most of what you design is words. Posters, menus, websites, logos. So the way you set type does more for your work than any other single skill. Let's make yours look professional.
 
-It starts with the lines every letter sits on. The main one is invisible, and it's called the baseline. Think of it as the floor. The height of a lowercase x is the x-height. Capitals reach the cap height, tall letters like f stick their heads above it, and letters like g dangle their legs below the floor. Know these lines, and your type stops looking like it's standing on a trampoline.
+It starts with the lines every letter sits on. The main one is invisible, and it's called the baseline. The height of a lowercase x is the x-height. Capitals reach the cap height, tall letters like f rise above it, and letters like g drop below the baseline. Know these lines, and you can line type up perfectly.
 
-Those same letters can wear very different outfits. Serif fonts have small feet. They feel classic and trusted, like your bank, or your grandmother's recipe book. Sans serif means without the feet, so they feel clean and modern, like an app that wants your email address. Script fonts look like handwriting. Lovely on a wedding invitation, terrible on a fire exit sign, so use them sparingly. And in monospace, every letter gets exactly the same width, like siblings who demand the same size slice of cake.
+Those same letters can wear very different styles. Serif fonts have small feet. They feel classic and trusted. Sans serif means without the feet, so they feel clean and modern. Script fonts look like handwriting, so use them sparingly. And in monospace, every letter is the same width.
 
-Once you've picked a font, the next question is how big. Don't guess your sizes. Guessing is how you end up with seventeen slightly different sizes and no idea why. Pick a type scale: twelve, sixteen, twenty, twenty-eight, forty, fifty-six. Each step is about one and a half times the last, so every size feels like part of the same family.
+Once you've picked a font, the next question is how big. Don't guess your sizes. Pick a type scale: twelve, sixteen, twenty, twenty-eight, forty, fifty-six. Each step is about one and a half times the last, so every size feels related.
 
-Size isn't the only way to stand out. Weight does it too. Most fonts run from a thin light to a heavy black. Use two weights, not five: a bold for headlines and a regular for reading. Five weights on one page isn't hierarchy. It's a gym.
+Size isn't the only way to stand out. Weight does it too. Most fonts run from a thin light to a heavy black. Use two weights, not five: a bold for headlines and a regular for reading.
 
-Now give your words room to breathe. Lines packed too close together feel like a taxi with eight people in it, so give body text about one and a half times its size between lines. And keep lines short. If your reader has to turn their head to finish a sentence, it's too long. Around sixty to seventy-five characters is the sweet spot.
+Now give your words room to breathe. Lines too close together feel cramped, so give body text about one and a half times its size between lines. And keep lines short. Around sixty to seventy-five characters is the easiest to read.
 
-The space between letters matters too. Small text reads better with a little extra. Big headlines look tighter with less, like a group photo where everyone squeezes in. And all capitals always need a little more, or they look like they're shouting in a lift.
+The space between letters matters too. Small text reads better with a little extra. Big headlines look tighter with less. And all capitals always need a little more.
 
-Finally, putting two fonts together. The easiest pairing is contrast: a serif headline with a sans serif body, like a suit with sneakers. Stick to two fonts at most. Three fonts is a debate. Four is a riot. Or use one family in two weights. That never fails.
+Finally, putting two fonts together. The easiest pairing is contrast: a serif headline with a sans serif body. Stick to two fonts at most, or use one family in two weights. That never fails.
 
-So: know the lines, pick the right outfit, use a scale, two weights, room to breathe, and no more than two fonts.
+So: know the lines, pick the right style, use a scale, two weights, room to breathe, and no more than two fonts.
 
-Try it in the free Canvas on Drafty Labs. The lost cat is counting on you. Stay drafty.
+Try it in the free Canvas on Drafty Labs. Stay drafty.
