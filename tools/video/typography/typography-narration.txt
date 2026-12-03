@@ -1,35 +1,19 @@
-Most of what you design is words. Posters, menus, websites, logos. So the way you set type does more for your work than any other single skill.
+Most of what you design is words. Posters, menus, websites, logos. So the way you set type does more for your work than any other single skill. Let's make yours look professional.
 
-In the next few minutes, you'll learn the seven things that make type look professional.
+It starts with the lines every letter sits on. The main one is invisible, and it's called the baseline. The height of a lowercase x is the x-height. Capitals reach the cap height, tall letters like f rise above it, and letters like g drop below the baseline. Know these lines, and you can line type up perfectly.
 
-Part one: the anatomy of a letter.
+Those same letters can wear very different styles. Serif fonts have small feet. They feel classic and trusted. Sans serif means without the feet, so they feel clean and modern. Script fonts look like handwriting, so use them sparingly. And in monospace, every letter is the same width.
 
-Every letter sits on an invisible line, called the baseline. The height of a lowercase x is the x-height. Capitals reach the cap height, tall letters like f rise above it, and letters like g drop below the baseline. Knowing these lines lets you line type up perfectly.
+Once you've picked a font, the next question is how big. Don't guess your sizes. Pick a type scale: twelve, sixteen, twenty, twenty-eight, forty, fifty-six. Each step is about one and a half times the last, so every size feels related.
 
-Part two: the main kinds of font.
+Size isn't the only way to stand out. Weight does it too. Most fonts run from a thin light to a heavy black. Use two weights, not five: a bold for headlines and a regular for reading.
 
-Serif fonts have small feet on their letters. They feel classic and trusted. Sans serif means without the feet. They feel clean and modern. Script fonts look like handwriting, so use them sparingly. And in monospace, every letter is the same width.
+Now give your words room to breathe. Lines too close together feel cramped, so give body text about one and a half times its size between lines. And keep lines short. Around sixty to seventy-five characters is the easiest to read.
 
-Part three: size and a type scale.
+The space between letters matters too. Small text reads better with a little extra. Big headlines look tighter with less. And all capitals always need a little more.
 
-Don't guess your sizes. Pick a type scale: twelve, sixteen, twenty, twenty-eight, forty, fifty-six. Each step is about one and a half times the last, so every size feels related.
+Finally, putting two fonts together. The easiest pairing is contrast: a serif headline with a sans serif body. Stick to two fonts at most, or use one family in two weights. That never fails.
 
-Part four: weight.
-
-Most fonts come in weights, from a thin light to a heavy black. Use two weights, not five. A bold for headlines and a regular for reading.
-
-Part five: line height and line length.
-
-Lines too close together feel cramped. Give body text about one and a half times its size between lines. Lines too long are tiring to read. Aim for about sixty to seventy-five characters per line.
-
-Part six: letter spacing.
-
-Small text reads better with a little extra space. Big headlines look tighter with less. And text in all capitals always needs a little more.
-
-Part seven: pairing two fonts.
-
-The easiest pairing is contrast: a serif headline with a sans serif body. Stick to two fonts at most. Or use one family in two weights. That never fails.
-
-So: know the lines, pick the right kind, use a scale, two weights, room to breathe, and no more than two fonts.
+So: know the lines, pick the right style, use a scale, two weights, room to breathe, and no more than two fonts.
 
 Try it in the free Canvas on Drafty Labs. Stay drafty.
