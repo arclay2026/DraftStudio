@@ -4885,3 +4885,7 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 .side-dock-ic .side-tile { width: 32px; height: 32px; border-radius: 10px; }
 @supports (corner-shape: squircle) { .side-dock-ic .side-tile { border-radius: 15px; } }
 .side-dock-ic .side-tile svg { width: 19px; height: 19px; }
+/* the current page in the menu: light grey with black text (dark grey with white text in dark mode) */
+.side-link[aria-current="page"], .side-link[aria-current="page"]:hover { background: color-mix(in srgb, var(--fg) 13%, transparent); border-color: transparent; color: var(--fg); font-weight: 500; }
+.side-link[aria-current="page"] svg, .side-link[aria-current="page"]:hover svg { color: var(--fg); }
+.side-link[aria-current="page"] .side-tile svg { color: #fff; }
