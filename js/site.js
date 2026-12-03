@@ -3077,12 +3077,10 @@
             <span><b>${l}</b><small>${NOTES[name][v]}</small></span><i class="set-check" aria-hidden="true">${icon("check")}</i>
           </button>`).join("")}
       </div>`;
+    // theme: one toggle with a sliding thumb under the chosen option
+    const THEME_ICO = { light: "sun", dark: "moon", device: "monitor" };
     const tile = t => `
-      <button class="set-theme" type="button" role="radio" aria-checked="false" data-pick="theme" data-v="${t}">
-        <span class="set-prev is-${t}" aria-hidden="true"><span><i></i><i></i><i></i></span><span><i></i><i></i><i></i></span></span>
-        <b>${PREFS.theme.opts[t]}</b>
-        <span class="set-tick" aria-hidden="true">${icon("check")}</span>
-      </button>`;
+      <button class="set-seg-btn" type="button" role="radio" aria-checked="false" data-pick="theme" data-v="${t}">${icon(THEME_ICO[t])}<b>${PREFS.theme.opts[t]}</b></button>`;
 
     const el = document.createElement("div");
     el.className = "set";
@@ -3105,7 +3103,7 @@
       <div class="set-view" data-view="appearance">
         ${head("Appearance", true)}
         <p class="set-label">Theme</p>
-        <div class="set-group set-themes" role="radiogroup" aria-label="Theme">${Object.keys(PREFS.theme.opts).map(tile).join("")}</div>
+        <div class="set-seg" role="radiogroup" aria-label="Theme"><span class="set-seg-thumb" aria-hidden="true"></span>${Object.keys(PREFS.theme.opts).map(tile).join("")}</div>
         <p class="set-note">Device follows your system and switches on its own.</p>
       </div>
       <div class="set-view" data-view="text">
