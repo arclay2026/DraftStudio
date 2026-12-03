@@ -131,12 +131,18 @@
     return { el: s, tl };
   }
 
-  // 6 · Mockups: a blank card turns in 3D, the design drops onto it and wraps, a light sweeps across
+  // 6 · Mockups: a blank card turns in 3D, one of the site's mockups drops onto it, a light sweeps across (a different one each loop)
   function mockups() {
     const wrap = document.createElement("div"); wrap.className = "lf lf-mock";
     wrap.innerHTML = `<div class="mk-stage"><div class="mk-card"><div class="mk-art"></div><div class="mk-sheen"></div></div><div class="mk-shadow"></div></div>`;
     const card = wrap.querySelector(".mk-card"), art = wrap.querySelector(".mk-art"), sheen = wrap.querySelector(".mk-sheen"), sh = wrap.querySelector(".mk-shadow");
+    // three of the site's own mockups take turns, one per loop; the card takes each picture's shape so none is cropped
+    const SHOTS = [["hoodie-mockup", 1600 / 2132], ["magazine-cover-mockup", 1600 / 2285], ["business-card-mockup", 1600 / 2339]];
+    SHOTS.forEach(([n]) => { const im = new Image(); im.src = `previews/md/${n}.webp`; });
+    let shot = -1;
+    const next = () => { shot = (shot + 1) % SHOTS.length; const [n, r] = SHOTS[shot]; art.style.backgroundImage = `url("previews/md/${n}.webp")`; card.style.aspectRatio = r; };
     const tl = gsap.timeline({ repeat: -1, repeatDelay: .4 });
+    tl.call(next, null, 0);
     tl.fromTo(card, { rotationY: -38, rotationX: 14, y: 10 }, { rotationY: -14, rotationX: 8, y: 0, duration: 1.2, ease: "power3.out" }, 0);
     tl.fromTo(art, { opacity: 0, scale: 1.25, y: -30 }, { opacity: 1, scale: 1, y: 0, duration: .6, ease: "power3.out" }, .7);
     tl.fromTo(sheen, { xPercent: -140 }, { xPercent: 140, duration: .9, ease: "power2.inOut" }, 1.3);
