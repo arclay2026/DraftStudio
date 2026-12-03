@@ -160,8 +160,8 @@ body.pv-body { display: flex; flex-direction: column; height: 100vh; height: 100
 
 /* ---------- Portfolio (portfolio.html) ----------
    Client logos on plain white squircle cards; hovering one outlines it and
-   shows the client's name. The page is always light (data-theme-lock), so
-   every logo keeps its real colours. */
+   shows the client's name. The page follows the site theme; the cards stay
+   white in dark mode too, so every logo keeps its real colours. */
 .lw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: clamp(10px, 1.2vw, 14px); }
 .lw { position: relative; margin: 0; border-radius: 22px; background: #fff; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .08); corner-shape: superellipse(1.5); outline: none; transition: box-shadow .3s var(--ease); }
 .lw:hover, .lw:focus-visible { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .2), 0 18px 40px -28px rgba(0, 0, 0, .25); }
