@@ -102,7 +102,7 @@
 
   const isPaid = it => !!it.price;
   // the badge on every picture of a paid item (logos and anything else with a price)
-  const PRO = `<span class="pro-tag" aria-label="Premium"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 8.4 7.6 12 12 5.2l4.4 6.8 4.4-3.6-1.8 9.8H5z" fill="currentColor"/></svg>Pro</span>`;
+  const PRO = `<span class="pro-tag" role="img" aria-label="Premium"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 8.4 7.6 12 12 5.2l4.4 6.8 4.4-3.6-1.8 9.8H5z" fill="currentColor"/></svg></span>`;
   const proTag = it => isPaid(it) ? PRO : "";
   // "R450", or "From R450" when the price is a starting price
   const priceText = it => (it.priceFrom ? "From " : "") + it.price;
@@ -1127,7 +1127,7 @@
     if (panels) {
       const pics = cat => {
         const list = [];
-        items.filter(it => it.category === cat && !it.sold).forEach(it => { [it.preview, ...(it.gallery || [])].forEach(g => list.push({ src: g, pro: isPaid(it) })); });
+        items.filter(it => it.category === cat && !it.sold).forEach(it => { list.push(it.preview); (it.gallery || []).forEach(g => list.push(g)); });
         return list;
       };
       const TPL = [
@@ -1145,7 +1145,7 @@
         const col = k => { const start = Math.round(k * list.length / 3); let c = list.slice(start).concat(list.slice(0, start)); while (c.length < 8) c = c.concat(c); return c; };
         w.innerHTML = `<div class="xp-cols">${[0, 1, 2].map(k => `<div class="xp-col">${col(k).map(tile).join("")}</div>`).join("")}</div>`;
       };
-      const img = p => p.pro ? `<span class="xp-pro"><img ${imgSrc(p.src, "sm")} alt="" loading="lazy" decoding="async">${PRO}</span>` : `<img ${imgSrc(p.src, "sm")} alt="" loading="lazy" decoding="async">`;
+      const img = src => `<img ${imgSrc(src, "sm")} alt="" loading="lazy" decoding="async">`;
       wall("mockups", pics("Mockups"), img);
       wall("logos", pics("Logos"), img);
       wall("templates", TPL, tplCard);
