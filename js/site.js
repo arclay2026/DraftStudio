@@ -3320,9 +3320,14 @@
     };
 
     let lastBtn = null;
+    // a soft backdrop behind the centred panel; a click on it closes the panel (the pointerdown handler below)
+    const scrim = document.createElement("div");
+    scrim.className = "set-scrim";
+    el.before(scrim);
     const open = (on, from) => {
       if (on === !el.hidden) return;
       clearTimeout(el._t);
+      scrim.classList.toggle("is-open", on);
       if (on) {
         lastBtn = from || $(".set-btn");
         el.hidden = false;
