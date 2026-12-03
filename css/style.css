@@ -4900,3 +4900,8 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
   :root:not([data-theme="light"]):not([data-theme="dark"]) .side-link[aria-current="page"], :root:not([data-theme="light"]):not([data-theme="dark"]) .side-link[aria-current="page"]:hover { background: color-mix(in srgb, var(--fg) 13%, transparent); }
   :root:not([data-theme="light"]):not([data-theme="dark"]) .side-link:not([aria-current="page"]):hover { background: color-mix(in srgb, var(--fg) 5%, transparent); }
 }
+/* the signature squircle squares in the "not sure" panel, fading in from the left behind the buttons */
+.wrap > .pl-cta > .pl-cta-tiles { position: absolute; z-index: 0; top: 50%; right: 0; translate: 0 -50%; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 25%, #000 80%); mask-image: linear-gradient(90deg, transparent 0, transparent 25%, #000 80%); }
+.pl-cta-tiles .f { fill: rgba(255, 255, 255, .1); }
+.pl-cta-tiles .o { fill: none; stroke: rgba(255, 255, 255, .2); stroke-width: 1.5; }
