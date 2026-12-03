@@ -622,7 +622,7 @@
     const cats = CATS.filter(c => !q || hit(c.name + " " + c.formats.join(" ")));
     // the site's pages and tools too, so a search finds "QR", "canvas", "pricing"…
     const PAGES = [["qr.html", "QR Code Studio", "qr", "Designed QR codes · qr code wifi whatsapp link"], ["barcode.html", "Barcode Studio", "barcode", "Barcodes · ean upc code 128 barcode"], ["convert.html", "Image Converter", "convert", "Convert and compress images · image converter compress resize jpg png webp avif heic photo"],
-      ["canvas.html", "Canvas", "canvas", "Design editor · design editor draw fonts"], ["palettes.html", "Palettes", "palettes", "Colour palettes · colour color palette generator"],
+      ["canvas.html", "Canvas", "canvas-mark", "Design editor · design editor draw fonts"], ["palettes.html", "Palettes", "palettes", "Colour palettes · colour color palette generator"],
       ["learn.html", "Learn", "learn", "Design Basics course · lessons course tutorial learn"], ["websites.html", "Websites", "websites", "Websites built for business · website web design"],
       ["pricing.html", "Pricing", "pricing", "Website packages · price pricing packages store"], ["license.html", "License", "license", "Free means free · license licence commercial"]];
     const pages = q ? PAGES.filter(([, n, , k]) => hit(n + " " + k)).slice(0, 4) : [];
