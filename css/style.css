@@ -1976,7 +1976,9 @@ body { padding-inline-start: var(--side-w); background: var(--side-bg); transiti
   :root[data-rail] .side.is-peek { width: 272px; box-shadow: 18px 0 44px -22px rgba(0, 0, 0, .28), 1px 0 0 var(--border); }
   :root[data-rail] .side-top { padding-left: 6px; }
   :root[data-rail] .side-nav { overflow-x: hidden; } /* keeps the base 4px inner padding so the active ring isn't clipped */
-  :root[data-rail] .side-link { padding: 0 11px; height: 36px; }
+  :root[data-rail] .side-link { padding: 0 9px; height: 36px; }
+  :root[data-rail] .side-link > svg { width: 20px; height: 20px; max-width: none; } /* icons keep their full size in the narrow rail */
+  :root[data-rail] .side-link > svg.t3 { width: 22px; height: 22px; }
   :root[data-rail] .side-link span, :root[data-rail] .side .logo-full, :root[data-rail] .side-fold, :root[data-rail] .side-new { transition: opacity .22s var(--ease) .06s; }
   :root[data-rail] .side:not(.is-peek) .side-link span,
   :root[data-rail] .side:not(.is-peek) .logo-full,
@@ -1987,7 +1989,7 @@ body { padding-inline-start: var(--side-w); background: var(--side-bg); transiti
   :root[data-rail] .side-label { transition: color .2s, background-size .3s var(--ease); background: linear-gradient(var(--border), var(--border)) 10px 50% / 0 1px no-repeat; }
   :root[data-rail] .side:not(.is-peek) .side-label { color: transparent; background-size: 20px 1px; }
   /* a new page shows an orange dot while folded */
-  :root[data-rail] .side-link.has-new::after { content: ""; position: absolute; top: 7px; left: 25px; width: 7px; height: 7px; border-radius: 50%; background: #7c4dff; box-shadow: 0 0 0 2px var(--side-bg), 0 0 8px rgba(124, 77, 255, .7); transition: opacity .2s; }
+  :root[data-rail] .side-link.has-new::after { content: ""; position: absolute; top: 6px; left: 27px; width: 7px; height: 7px; border-radius: 50%; background: #7c4dff; box-shadow: 0 0 0 2px var(--side-bg), 0 0 8px rgba(124, 77, 255, .7); transition: opacity .2s; }
   :root[data-rail] .side.is-peek .side-link.has-new::after { opacity: 0; }
 }
 
