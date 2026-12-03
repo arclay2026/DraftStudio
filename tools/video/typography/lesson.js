@@ -1,7 +1,9 @@
-// Typography · one continuous shot. Ten scenes sit side by side in a long world; the camera glides from one to the
-// next as the voice moves on, and every move inside a scene lands on the word that names it (words.js).
+// Typography · one continuous shot. Ten scenes sit on a zigzag path in a long world, joined by drawn connectors; a blue
+// dot carries the story along them and the camera follows it. Some objects transform into the next scene, the recap
+// fills step by step, and burned-in subtitles ride in a "liquid pill". Every move lands on its word (words.js).
 gsap.registerPlugin(SplitText);
-const W = 1920, H = 1080, FPS = 30, GAP = 2600;
+const W = 1920, H = 1080, FPS = 30;
+const POS = [[0, 0], [2300, 820], [4600, 0], [6900, 820], [9200, 0], [11500, 820], [13800, 0], [16100, 820], [18400, 0], [20700, 820]];
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out", duration: .8 } });
 const SFX = [], hooks = [];
@@ -26,47 +28,92 @@ const END_VOICE = 152.53, DURATION = 156.5;
 // ---------- building blocks ----------
 const world = $("#world");
 const el = (parent, css = "", html = "", cls = "") => { const e = document.createElement("div"); if (cls) e.className = cls; e.style.cssText = (/position:/.test(css) ? "" : "position:absolute;") + css; e.innerHTML = html; parent.appendChild(e); return e; };
-const scene = i => el(world, `left:${i * GAP}px`, "", "sc");
+const scene = i => el(world, `left:${POS[i][0]}px;top:${POS[i][1]}px`, "", "sc");
 const CHECK = '<svg viewBox="0 0 24 24" width="30" height="30"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const RINGS = [];
 const ring = (e, a, b = 1e9) => RINGS.push([e, a, b]);
 hooks.push(t => RINGS.forEach(([e, a, b]) => e.classList.toggle("ring", t >= a && t < b)));
 const pop = (e, t, d = .7) => tl.from(e, { y: 40, scale: .95, opacity: 0, duration: d }, t);
 
-// ---------- the camera ----------
-const cam = { x: 0 };
+// ---------- the camera, the connectors and the dot ----------
+const cam = { x: 0, y: 0 }, MOVES = [];
+const NS = "http://www.w3.org/2000/svg";
+let wires;
 function camera() {
+  wires = document.createElementNS(NS, "svg");
+  wires.setAttribute("width", 23000); wires.setAttribute("height", 2000); wires.style.cssText = "position:absolute;left:0;top:0;overflow:visible";
+  world.appendChild(wires);
+  const dot = el(world, "left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#0071e3;box-shadow:0 0 0 9px rgba(0,113,227,.16),0 0 26px 6px rgba(0,113,227,.4)");
   PARAS.forEach((t, i) => {
     if (!i) return;
-    tl.to(cam, { x: i * GAP, duration: 1.1, ease: "power3.inOut" }, t - .6);
-    sfx("05-whoosh", t - .05, .22);
+    // from a quiet spot on the right of one scene to the left of the next (into the baseline itself for the letter scene)
+    const [ax, ay] = [POS[i - 1][0] + 1850, POS[i - 1][1] + 540];
+    const [bx, by] = i === 1 ? [POS[1][0] + 200, POS[1][1] + 720] : i === 8 ? [POS[8][0] + 70, POS[8][1] + 296] : [POS[i][0] + 70, POS[i][1] + 540];
+    const mx = (ax + bx) / 2, path = document.createElementNS(NS, "path");
+    path.setAttribute("d", `M${ax} ${ay} C${mx} ${ay}, ${mx} ${by}, ${bx} ${by}`);
+    Object.entries({ fill: "none", stroke: i === 1 ? "#0071e3" : "#c9cdd5", "stroke-width": i === 1 ? 4 : 3.5, "stroke-linecap": "round" }).forEach(([k, v]) => path.setAttribute(k, v));
+    wires.appendChild(path);
+    const len = path.getTotalLength(); path.style.strokeDasharray = len;
+    const m = { i, t0: t - .8, dur: 1.3, u: { v: 0 }, path, len };
+    tl.fromTo(path, { strokeDashoffset: len }, { strokeDashoffset: 0, duration: 1.0, ease: "power2.inOut", immediateRender: true }, m.t0 - .15);
+    tl.to(m.u, { v: 1, duration: m.dur, ease: "power2.inOut" }, m.t0);
+    MOVES.push(m);
+    sfx("05-whoosh", t - .2, .22);
   });
-  hooks.push(() => { world.style.transform = `translate3d(${-cam.x}px,0,0)`; });
+  hooks.push(t => {
+    let mv = null, idx = 0;
+    for (const m of MOVES) { if (t >= m.t0) { mv = m; idx = m.i; } }
+    if (!mv) { cam.x = 0; cam.y = 0; } else {
+      const u = mv.u.v, A = POS[idx - 1], B = POS[idx];
+      cam.x = A[0] + (B[0] - A[0]) * u; cam.y = A[1] + (B[1] - A[1]) * u;
+    }
+    world.style.transform = `translate3d(${-cam.x}px,${-cam.y}px,0)`;
+    // the dot rides the connector while the camera moves, popping out at one end and slipping into the other
+    const on = mv && t < mv.t0 + mv.dur + .05;
+    if (on) {
+      const u = mv.u.v, pt = mv.path.getPointAtLength(u * mv.len), sc = Math.min(1, u * 8, (1 - u) * 8);
+      dot.style.transform = `translate(${pt.x}px,${pt.y}px) scale(${Math.max(0, sc)})`;
+    } else dot.style.transform = "scale(0)";
+  });
+}
+
+// ---------- shared-element morph: an element of one scene becomes the card of the next ----------
+// `to` keeps its own final geometry; it starts from `from`'s rectangle (in to's scene coordinates) and grows into place
+// while its contents fade in; `from` disappears the moment the morph starts
+function morph(from, fi, to, ti, t, dur, rad0, rad1, inner) {
+  const f = { l: parseFloat(from.style.left), tp: parseFloat(from.style.top), w: parseFloat(from.style.width), h: parseFloat(from.style.height) };
+  const T = { l: parseFloat(to.style.left), tp: parseFloat(to.style.top), w: parseFloat(to.style.width), h: parseFloat(to.style.height) };
+  const g = { l: f.l, tp: f.tp, w: f.w, h: f.h, r: rad0, c: 0 };   // screen coordinates (camera at fi at the start, at ti at the end)
+  const show = { v: 0 };
+  tl.set(show, { v: 1 }, t);
+  tl.to(g, { l: T.l, tp: T.tp, w: T.w, h: T.h, r: rad1, duration: dur, ease: "expo.inOut" }, t);
+  tl.to(g, { c: 1, duration: .45, ease: "power2.out" }, t + dur - .35);
+  hooks.push(tt => {
+    const before = tt < t;
+    from.style.visibility = before ? "" : "hidden";
+    to.style.visibility = before ? "hidden" : "";
+    // while travelling it follows the camera; once it lands it belongs to its scene again
+    const done = tt >= t + dur;
+    to.style.left = (done ? T.l : g.l + cam.x - POS[ti][0]) + "px"; to.style.top = (done ? T.tp : g.tp + cam.y - POS[ti][1]) + "px"; to.style.width = g.w + "px"; to.style.height = g.h + "px"; to.style.borderRadius = g.r + "px";
+    inner.forEach(e => (e.style.opacity = g.c));
+  });
 }
 
 // ---------- 0 · words are everywhere ----------
 function s0() {
   const s = scene(0);
-  const cards = [
-    `background:#15161a;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px`,
-    `padding:56px 48px;display:flex;flex-direction:column;gap:26px`,
-    `padding:44px 40px;display:flex;flex-direction:column`,
-    `display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px`,
-  ];
-  const inner = [
-    `<div style="font:800 128px/1 Inter;letter-spacing:-.05em">SALE</div><div style="font:400 26px/1 Inter;color:#a3a7b1">50% off this week</div>`,
-    `<div style="font:500 66px/1 'Playfair Display'">Menu</div>` + [["Coffee", "R28"], ["Croissant", "R35"], ["Toast", "R42"], ["Fresh juice", "R39"]].map(([a, b]) => `<div style="display:flex;justify-content:space-between;font:400 28px/1 Inter;color:#3a3d46"><span>${a}</span><span style="color:#7d818c">${b}</span></div>`).join(""),
-    `<div style="display:flex;align-items:center;gap:12px"><i style="width:30px;height:30px;border-radius:10px;background:#0071e3;corner-shape:squircle"></i><i style="flex:1"></i><i style="width:46px;height:8px;border-radius:4px;background:#d9dce2"></i><i style="width:46px;height:8px;border-radius:4px;background:#d9dce2"></i></div>
-     <div style="margin-top:64px;font:600 92px/1 Inter;letter-spacing:-.045em">Hello.</div><div style="margin-top:18px;font:400 26px/1.35 Inter;color:#7d818c">We make things people love.</div>
-     <div style="margin-top:auto;align-self:flex-start;padding:18px 30px;border-radius:30px;background:#0071e3;color:#fff;font:600 24px/1 Inter">Start</div>`,
-    `<i style="width:120px;height:120px;border-radius:50%;background:#0071e3;box-shadow:inset -26px -20px 0 0 #0a4fa3"></i><div style="font:700 74px/1 Inter;letter-spacing:-.04em">nova</div>`,
-  ];
+  // real work: the magazine cover, the business card, the logo sign and a website built for a client
+  const R = [["../../../previews/magazine-cover-mockup.jpg", 1600 / 2285], ["../../../previews/business-card-mockup.jpg", 1600 / 2339],
+    ["assets/webgraphs-top.png", 1200 / 1560], ["../../../previews/logo-sign-mockup.jpg", 1600 / 2215]];
+  const hgt = 480, gap = 40, wds = R.map(r => Math.round(hgt * r[1])), total = wds.reduce((a, b) => a + b, 0) + gap * 3;
+  let xx = (W - total) / 2;
   const words = ["Posters,", "menus,", "websites,", "logos."];
-  const els = inner.map((h, i) => el(s, `left:${180 + i * 400}px;top:300px;width:360px;height:470px;${cards[i]}`, h, "card"));
+  const els = R.map(([src], i) => { const e = el(s, `left:${xx}px;top:290px;width:${wds[i]}px;height:${hgt}px;overflow:hidden;border-radius:40px`, `<img src="${src}" style="display:block;width:100%;height:100%">`, "card"); xx += wds[i] + gap; return e; });
   els.forEach((e, i) => { const t = at(words[i]); pop(e, t - .1); sfx("01-tap", t, .3); });
   // the four make way for the subject of the lesson
   const go = at("Let's make yours");
-  tl.to(els, { y: -60, opacity: 0, duration: .5, stagger: .05, ease: "power2.in" }, go - .7);
+  // they gather into the middle and the title grows out of the same spot
+  els.forEach((e, i) => { const cx = parseFloat(e.style.left) + parseFloat(e.style.width) / 2; tl.to(e, { x: W / 2 - cx, y: -20, scale: .2, opacity: 0, duration: .6, ease: "power3.in" }, go - .75 + i * .04); });
   const title = el(s, "left:0;right:0;top:330px;text-align:center;font:600 250px/1 Inter;letter-spacing:-.055em", "Typography");
   tl.from(new SplitText(title, { type: "chars" }).chars, { y: 130, opacity: 0, filter: "blur(14px)", duration: 1, stagger: .035 }, go - .2);
   const sub = el(s, "left:0;right:0;top:640px;text-align:center;font:400 40px/1 Inter;color:#7d818c;letter-spacing:-.02em", "Design Basics · Drafty Labs");
@@ -173,9 +220,9 @@ function s3() {
 // ---------- 4 · weight ----------
 function s4() {
   const s = scene(4), ws = [100, 200, 300, 400, 500, 600, 700, 800, 900], left = 160, colW = (W - 2 * left) / 9;
-  const cells = ws.map((w, i) => el(s, `left:${left + i * colW}px;top:230px;width:${colW}px;text-align:center`,
+  const cells = ws.map((w, i) => el(s, `left:${left + i * colW}px;top:190px;width:${colW}px;text-align:center`,
     `<div class="a" style="font:${w} 220px/1 Inter;letter-spacing:-.04em;color:#c3c7cf">a</div><div class="n" style="margin-top:22px;font:500 30px/1 Inter;color:#9a9eaa">${w}</div>`));
-  const track = el(s, `left:${left + colW / 2}px;top:620px;width:${colW * 8}px;height:10px;border-radius:5px;background:#d9dce2`);
+  const track = el(s, `left:${left + colW / 2}px;top:575px;width:${colW * 8}px;height:10px;border-radius:5px;background:#d9dce2`);
   const fill = el(track, "position:absolute;left:0;top:0;bottom:0;width:0;border-radius:5px;background:#0071e3");
   const knob = el(track, "position:absolute;left:0;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #0071e3,0 10px 20px -6px rgba(0,60,140,.5)");
   const a = PARAS[4];
@@ -192,9 +239,10 @@ function s4() {
     cells.forEach((c, i) => { const on = pick.on ? (i === 3 || i === 6) : (started && i === sel);
       $(".a", c).style.color = on ? "#15161a" : "#c3c7cf"; $(".n", c).style.color = on ? "#0071e3" : "#9a9eaa"; $(".n", c).style.fontWeight = on ? 600 : 500; });
   });
-  const row = el(s, "left:360px;top:730px;width:1200px;height:190px;padding:0 64px;display:flex;align-items:center;justify-content:space-between",
+  const row = el(s, "left:360px;top:665px;width:1200px;height:170px;padding:0 64px;display:flex;align-items:center;justify-content:space-between",
     `<div style="font:700 72px/1 Inter;letter-spacing:-.04em">Headline</div><div style="font:400 32px/1.4 Inter;color:#3a3d46;width:440px">Body text for reading, set in a regular weight.</div>`, "card");
   pop(row, at("a bold for headlines") - .1);
+  window.__row = row;
 }
 
 // ---------- 5 · room to breathe ----------
@@ -205,7 +253,8 @@ function s5() {
   const meter = el(s, "left:1220px;top:230px;width:540px;height:620px;padding:60px;display:flex;flex-direction:column",
     `<div style="font:200 190px/1 Inter;letter-spacing:-.06em" class="big">1.05</div><div class="lbl" style="margin-top:20px;font:500 34px/1.3 Inter;color:#7d818c">line height</div><div class="ok" style="margin-top:auto;align-self:flex-start;padding:16px 28px;border-radius:24px;corner-shape:squircle;font:600 30px/1 Inter;background:#e9ebef;color:#7d818c">Cramped</div>`, "card");
   const a = PARAS[5], pEl = $("p", doc), lh = { v: 1.05 };
-  pop(doc, a - .2); pop(meter, a - .1);
+  morph(window.__row, 4, doc, 5, a - .8, 1.3, 52, 52, [pEl]);
+  pop(meter, a + .35);
   tl.to(lh, { v: 1.5, duration: 1.3, ease: "power3.inOut" }, at("one and a half times its size"));
   sfx("06-soft-whoosh", at("one and a half times its size") + .4, .2);
   const ks = at("keep lines short"), sixty = at("Around sixty");
@@ -263,30 +312,64 @@ function s7() {
   sfx("12-success", at("That never fails") + .2, .2);
 }
 
-// ---------- 8 · recap ----------
+// ---------- 8 · recap: six steps on a snake path; each fills and ticks as it is named, a dot runs between them ----------
 function s8() {
   const s = scene(8);
   const items = ["Know the lines", "Pick the right style", "Use a scale", "Two weights", "Room to breathe", "Two fonts, max"];
-  const cues = [at("know the lines,"), at("pick the right style,"), at("use a scale,"), at("two weights,", at("So: know")), at("room to breathe,", at("So: know")), at("no more than two fonts.")];
-  items.forEach((t, i) => {
-    const c = el(s, `left:${180 + (i % 2) * 800}px;top:${270 + Math.floor(i / 2) * 190}px;width:760px;height:160px;padding:0 44px;display:flex;align-items:center;gap:30px;font:600 44px/1.1 Inter;letter-spacing:-.03em;white-space:nowrap`,
-      `<i style="flex:none;width:70px;height:70px;border-radius:24px;corner-shape:squircle;background:#0071e3;display:grid;place-items:center">${CHECK}</i><span>${t}</span>`, "card");
-    pop(c, cues[i] - .05, .6);
-    sfx("03-tick", cues[i] + .05, .2);
+  const after = at("So: know");
+  const cues = [at("know the lines,"), at("pick the right style,"), at("use a scale,"), at("two weights,", after), at("room to breathe,", after), at("no more than two fonts.")];
+  const P = [[120, 230], [690, 230], [1260, 230], [120, 530], [690, 530], [1260, 530]], cw = 540, ch = 132;
+  const svg = document.createElementNS(NS, "svg"); svg.setAttribute("width", W); svg.setAttribute("height", H); svg.style.cssText = "position:absolute;left:0;top:0;overflow:visible";
+  s.appendChild(svg);
+  const segs = [];
+  for (let i = 0; i < 5; i++) {
+    const [x0, y0] = P[i], [x1, y1] = P[i + 1];
+    let d;
+    if (y0 === y1) d = `M${x0 + cw + 22} ${y0 + ch / 2} L${x1 - 22} ${y1 + ch / 2}`;
+    else {
+      // end of the first row back to the start of the second, through the gap between rows, like a carriage return
+      const sx = x0 + cw + 22, a = y0 + ch / 2, mid = (y0 + ch + y1) / 2, b2 = y1 + ch / 2, ex = x1 - 22, r = 60;
+      d = `M${sx} ${a} C${sx + r} ${a}, ${sx + r} ${mid}, ${sx} ${mid} L${ex} ${mid} C${ex - r} ${mid}, ${ex - r} ${b2}, ${ex} ${b2}`;
+    }
+    const p = document.createElementNS(NS, "path"); p.setAttribute("d", d);
+    Object.entries({ fill: "none", stroke: "#c9cdd5", "stroke-width": 3.5, "stroke-linecap": "round" }).forEach(([k, v]) => p.setAttribute(k, v));
+    svg.appendChild(p); const L = p.getTotalLength(); p.style.strokeDasharray = L; segs.push([p, L]);
+    tl.fromTo(p, { strokeDashoffset: L }, { strokeDashoffset: 0, duration: .5, ease: "power2.inOut", immediateRender: true }, PARAS[8] + .1 + i * .08);
+  }
+  const chips = items.map((txt, i) => el(s, `left:${P[i][0]}px;top:${P[i][1]}px;width:${cw}px;height:${ch}px;padding:0 34px;display:flex;align-items:center;gap:24px;overflow:hidden;font:600 36px/1 Inter;letter-spacing:-.025em;white-space:nowrap;border-radius:36px`,
+    `<i class="fill" style="position:absolute;inset:0;background:#2b2d34;transform:scaleX(0);transform-origin:0 50%"></i><i class="tile" style="position:relative;flex:none;width:66px;height:66px;border-radius:22px;corner-shape:squircle;background:#eef0f4"><b class="ok" style="position:absolute;inset:0;display:grid;place-items:center;transform:scale(0)">${CHECK}</b></i><span class="lb" style="position:relative">${txt}</span>`, "card"));
+  chips.forEach((c, i) => pop(c, PARAS[8] - .3 + i * .07, .6));
+  const dot = el(s, "left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#0071e3;box-shadow:0 0 0 7px rgba(0,113,227,.16),0 0 20px 4px rgba(0,113,227,.4)");
+  s.insertBefore(dot, s.firstChild);
+  const runs = [];
+  chips.forEach((c, i) => {
+    const t = cues[i];
+    tl.to($(".fill", c), { scaleX: 1, duration: .38, ease: "power3.out" }, t);
+    tl.to($(".lb", c), { color: "#ffffff", duration: .2 }, t + .08);
+    tl.to($(".tile", c), { backgroundColor: "#0071e3", duration: .25 }, t + .05);
+    tl.to($(".ok", c), { scale: 1, duration: .4, ease: "back.out(2.6)" }, t + .16);
+    sfx("03-tick", t + .1, .22);
+    if (i < 5) { const r = { v: 0 }; tl.to(r, { v: 1, duration: Math.min(.6, cues[i + 1] - t - .1), ease: "power2.inOut" }, t + .05); runs.push([r, t + .05, cues[i + 1]]); }
   });
+  hooks.push(tt => {
+    let k = -1; runs.forEach((r, i) => { if (tt >= r[1] && tt < r[2] + .02) k = i; });
+    if (k < 0) { dot.style.transform = "scale(0)"; return; }
+    const [p, L] = segs[k], u = runs[k][0].v, pt = p.getPointAtLength(u * L), sc = Math.min(1, u * 6, (1 - u) * 6);
+    dot.style.transform = `translate(${pt.x}px,${pt.y}px) scale(${Math.max(0, sc)})`;
+  });
+  window.__last = chips[5];
 }
 
 // ---------- 9 · try it, stay drafty ----------
 function s9() {
-  const s = scene(9), fw = 1400, fh = Math.round((fw - 28) * 1080 / 1920) + 28;
-  const frame = el(s, `left:${(W - fw) / 2}px;top:92px;width:${fw}px;height:${fh}px;padding:14px;background:#fff;border-radius:48px;corner-shape:squircle;box-shadow:0 2px 4px rgba(20,24,40,.08),0 60px 110px -50px rgba(20,24,40,.5)`,
-    `<img src="assets/canvas-light.png" style="display:block;width:100%;height:100%;border-radius:34px;corner-shape:squircle">`);
-  const cap = el(s, `left:0;right:0;top:${92 + fh + 48}px;text-align:center;font:600 46px/1 Inter;letter-spacing:-.03em`, `Drafty Labs Canvas <span style="font-weight:400;color:#7d818c">· free in your browser</span>`);
+  const s = scene(9), fw = 1300, fh = Math.round((fw - 28) * 1080 / 1920) + 28;
+  const frame = el(s, `left:${(W - fw) / 2}px;top:70px;width:${fw}px;height:${fh}px;padding:14px;background:#fff;border-radius:48px;overflow:hidden;box-shadow:0 2px 4px rgba(20,24,40,.08),0 60px 110px -50px rgba(20,24,40,.5)`,
+    `<img src="assets/canvas-light.png" style="display:block;width:100%;height:100%;border-radius:34px;corner-shape:squircle">`, "card");
   const a = PARAS[9];
-  tl.from(frame, { y: 80, scale: .94, opacity: 0, duration: 1.1 }, a - .2);
-  tl.from(cap, { y: 24, opacity: 0, duration: .8 }, a + .3);
+  morph(window.__last, 8, frame, 9, a - .8, 1.35, 36, 48, [$("img", frame)]);
+  const cap = { remove() {} };
   const st = at("Stay drafty.");
-  tl.to([frame, cap], { y: -60, opacity: 0, duration: .55, ease: "power2.in" }, st - .45);
+  tl.to(frame, { y: -60, opacity: 0, duration: .55, ease: "power2.in" }, st - .45);
   const mk = el(s, "left:50%;top:300px;width:170px;height:170px;margin-left:-85px", `<svg viewBox="55 55 890 890" width="170" height="170" fill="#15161a">${window.MARK}</svg>`);
   const sig = el(s, "left:0;right:0;top:530px;text-align:center;font:600 190px/1 Inter;letter-spacing:-.055em", "Stay drafty.");
   tl.from(mk, { scale: .3, rotation: -120, opacity: 0, duration: 1, ease: "back.out(1.6)", transformOrigin: "50% 50%" }, st - .05);
@@ -294,11 +377,52 @@ function s9() {
   sfx("14-signature-sting", st, .55);
 }
 
+// ---------- subtitles: a white squircle pill that reshapes to each phrase; words rise in as they are spoken ----------
+const KEY = /^(baseline|x-height|serif|sans|script|monospace|scale|weight|two|cramped|short|capitals|contrast|canvas|drafty)/i;
+function subtitles() {
+  const stage = $("#stage");
+  const pill = el(stage, "left:50%;top:920px;height:88px;border-radius:44px;background:#fff;box-shadow:0 2px 4px rgba(20,24,40,.06),0 22px 44px -26px rgba(20,24,40,.4);overflow:hidden;z-index:10;transform:translateX(-50%)", "", "pill");
+  pill.style.cornerShape = "squircle";
+  const row = el(pill, "left:0;top:0;height:88px;display:flex;align-items:center;white-space:nowrap;font:600 38px/1 Inter;letter-spacing:-.02em;color:#15161a");
+  // phrases: sentences, broken at a comma or colon once they pass ~38 characters, never longer than ~50
+  const PH = []; let cur = [];
+  VW.forEach((w, i) => { cur.push(i); const len = cur.map(j => VW[j]).join(" ").length;
+    if (/[.?!]$/.test(w) || (/[,:;]$/.test(w) && len > 38) || len > 50) { PH.push(cur); cur = []; } });
+  if (cur.length) PH.push(cur);
+  const meas = el(stage, "left:-9999px;top:0;white-space:nowrap;font:600 38px/1 Inter;letter-spacing:-.02em");
+  const data = PH.map(ix => { meas.innerHTML = ix.map(j => `<span>${VW[j]}</span>`).join(" "); const spans = [...meas.children];
+    const x0 = meas.getBoundingClientRect().left; return { ix, start: VT[ix[0]], end: VT[ix[ix.length - 1]] + .45, w: Math.ceil(meas.getBoundingClientRect().width) + 76, xs: spans.map(sp => sp.getBoundingClientRect().left - x0) }; });
+  meas.remove();
+  const SIGN = at("Stay drafty.") - .3;
+  let shown = -1;
+  hooks.push(t => {
+    let k = -1; data.forEach((d, i) => { if (d.start <= t + .04) k = i; });
+    const d = data[k], silent = !d || t > d.end + 1.0 || t >= SIGN;
+    const fade = d ? Math.min(1, Math.max(0, (t - d.start + .04) / .2)) : 0;
+    const gone = !d ? 1 : t >= SIGN ? Math.min(1, (t - SIGN) / .25) : t > d.end + 1.0 ? Math.min(1, (t - d.end - 1.0) / .3) : 0;
+    const prevGap = k > 0 && d.start - data[k - 1].end < 1.0;
+    // the pill steps aside while the camera travels between scenes, and is back the moment it lands
+    let away = 1;
+    for (const m of MOVES) { const a0 = m.t0 + .02, a1 = m.t0 + m.dur - .02;
+      if (t > a0 - .15 && t < a1 + .15) away = Math.min(away, Math.max(0, Math.max((a0 - t) / .15, (t - a1) / .15))); }
+    pill.style.opacity = d ? (prevGap ? 1 : fade) * (1 - gone) * away : 0;
+    if (!d) return;
+    if (k !== shown) { shown = k; row.innerHTML = d.ix.map((j, n) => `<span style="position:absolute;left:${38 + d.xs[n]}px;top:25px;display:inline-block;color:${KEY.test(VW[j]) ? "#0071e3" : "#15161a"}">${VW[j]}</span>`).join(""); }
+    // the pill reshapes from the last phrase's width to this one's
+    const q = Math.min(1, Math.max(0, (t - d.start + .04) / .42)), e = 1 - Math.pow(1 - q, 3);
+    const w0 = prevGap ? data[k - 1].w : d.w;
+    pill.style.width = (w0 + (d.w - w0) * e) + "px";
+    row.style.left = ((w0 + (d.w - w0) * e) - d.w) / 2 + "px";
+    [...row.children].forEach((sp, n) => { const p = Math.min(1, Math.max(0, (t - VT[d.ix[n]] + .06) / .26));
+      sp.style.opacity = p; sp.style.transform = `translateY(${(1 - p) * 26}px)`; sp.style.filter = p < 1 ? `blur(${(1 - p) * 5}px)` : "none"; });
+  });
+}
+
 (async () => {
   await Promise.all(['400 100px Inter', '600 100px Inter', '200 100px Inter', '700 100px "Playfair Display"', '500 100px "Playfair Display"', '600 100px Caveat', '500 100px "JetBrains Mono"'].map(f => document.fonts.load(f).catch(() => {})));
   await document.fonts.ready;
-  world.style.width = 10 * GAP + "px";
-  camera(); s0(); s1(); s2(); s3(); s4(); s5(); s6(); s7(); s8(); s9();
+  world.style.width = "23000px";
+  camera(); s0(); s1(); s2(); s3(); s4(); s5(); s6(); s7(); s8(); s9(); subtitles();
   await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
   tl.set({}, {}, DURATION);
   window.seek = t => { tl.seek(t, true); hooks.forEach(h => h(t)); };
