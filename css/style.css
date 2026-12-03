@@ -4980,3 +4980,9 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 
 /* Pricing squares: they fade into the page at the bottom of the pricing area instead of being sliced off by its edge */
 .pl-sky::after { content: ""; position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; height: 220px; pointer-events: none; background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 0%, transparent), var(--bg) 85%); }
+
+/* Open in Drive: the white logo circle sits centred in the button's round end, with room around the logo, then a thin full-height line before the text */
+.dlx-go.is-drive { padding: 0 16px 0 0; gap: 0; }
+.dlx-go.is-drive .gd-chip { width: 32px; height: 32px; margin: 0 0 0 calc(25px - 16px - var(--bw, 1px)); }
+.dlx-go.is-drive .gd-chip .gd { width: 17px; height: 17px; }
+.dlx-go.is-drive .gd-chip + span { align-self: stretch; display: flex; align-items: center; margin-left: calc(25px - 16px); padding-left: 17px; box-shadow: inset 1px 0 0 rgba(255, 255, 255, .32); }

@@ -2099,8 +2099,8 @@
       opts.forEach(x => x.setAttribute("aria-selected", x === o));
       $("[data-dlx-cur]", box).innerHTML = o.innerHTML.replace(/<svg class="dlx-tick[\s\S]*?<\/svg>/, "");
       go.href = o.dataset.href;
-      if (o.dataset.ext) { go.target = "_blank"; go.rel = "noopener"; go.removeAttribute("download"); go.innerHTML = `<span class="gd-chip">${DRIVE}</span><span>Open in Drive</span>`; }
-      else { go.removeAttribute("target"); go.download = o.dataset.name; go.innerHTML = `${icon("download")}<span>Download</span>`; }
+      if (o.dataset.ext) { go.target = "_blank"; go.rel = "noopener"; go.removeAttribute("download"); go.classList.add("is-drive"); go.innerHTML = `<span class="gd-chip">${DRIVE}</span><span>Open in Drive</span>`; }
+      else { go.removeAttribute("target"); go.classList.remove("is-drive"); go.download = o.dataset.name; go.innerHTML = `${icon("download")}<span>Download</span>`; }
     };
     const setOpen = on => { box.classList.toggle("is-open", on); btn.setAttribute("aria-expanded", on); };
     pick(opts.find(o => o.getAttribute("aria-selected") === "true") || opts[0]);
