@@ -498,6 +498,9 @@
   const T3 = { qr: "qr", barcode: "bar", convert: "conv", canvas: "canvas", palettes: "pal" };
   // Canvas keeps its own mark in the menu: the four-petal logo from the Canvas editor, one petal in blue
   const CANVAS_MARK = `<svg class="side-mark" viewBox="107 107 786 786" aria-hidden="true"><path d="M490.39,820.79c-8.01,0,-15.98,-0.3,-23.85,-0.9,-152.81,-11.59,-274.85,-133.61,-286.43,-286.43,-0.6,-7.88,-0.9,-15.85,-0.9,-23.85,106.74,0,176.84,0,222.92,12.53,21.1,5.77,37.16,14.12,49.39,26.35,12.23,12.23,20.58,28.29,26.35,49.39v0.04c12.53,46.08,12.53,116.17,12.53,222.87Z" fill="currentColor"/><path d="M490.39,179.21c0,106.7,0,176.8,-12.53,222.87v0.04c-5.77,21.1,-14.12,37.16,-26.35,49.39,-12.23,12.23,-28.29,20.58,-49.39,26.35,-46.08,12.53,-116.17,12.53,-222.92,12.53,0,-8.01,0.3,-15.98,0.9,-23.85C191.7,313.73,313.73,191.7,466.54,180.11c7.88,-0.6,15.85,-0.9,23.85,-0.9Z" fill="currentColor"/><path d="M820.79,509.61c0,8.01,-0.3,15.98,-0.9,23.85,-11.59,152.81,-133.61,274.85,-286.43,286.43,-7.88,0.6,-15.85,0.9,-23.85,0.9,0,-106.7,0,-176.8,12.53,-222.87,5.73,-21.1,14.12,-37.2,26.35,-49.43,12.23,-12.23,28.29,-20.58,49.39,-26.35,46.08,-12.53,116.17,-12.53,222.92,-12.53Z" fill="currentColor"/><path d="M820.79,490.39c-106.74,0,-176.84,0,-222.92,-12.53,-21.1,-5.77,-37.16,-14.12,-49.39,-26.35,-12.23,-12.23,-20.63,-28.33,-26.35,-49.43v-0.04c-12.53,-46.08,-12.53,-116.17,-12.53,-222.83,8.01,0,15.98,0.3,23.85,0.9,152.81,11.59,274.85,133.61,286.43,286.43,0.6,7.88,0.9,15.85,0.9,23.85Z" fill="#1f7aff"/></svg>`;
+  // The Tools in the menu: their original line icons, white on a small tile in each tool's own colours
+  const TOOL_TILE = { palettes: ["#c59bff", "#6b5cff"], qr: ["#ffb36b", "#ff5f6d"], barcode: ["#2fe0b0", "#0e9fb8"], convert: ["#b8f05a", "#1fa65a"] };
+  const sideTile = id => `<span class="side-tile" style="--t1:${TOOL_TILE[id][0]};--t2:${TOOL_TILE[id][1]}" aria-hidden="true"><svg viewBox="0 -960 960 960" fill="currentColor"><path d="${SIDE_ICONS[id]}"/></svg></span>`;
   const sideIcon = id => id === "canvas-mark" ? CANVAS_MARK : T3[id] && document.getElementById("t3-defs") ? `<svg class="t3" viewBox="0 0 120 120" aria-hidden="true"><use href="#t3-i-${T3[id]}"/></svg>`
     : `<svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="${SIDE_ICONS[id]}"/></svg>`;
 
@@ -517,7 +520,7 @@
     ];
     // A fifth `true` marks a page as new: it gets a NEW badge (a dot when the menu is folded)
     const link = ([href, label, key, ic, fresh]) =>
-      `<a class="side-link${fresh ? " has-new" : ""}" href="${href}" data-label="${label}"${active === key ? ' aria-current="page"' : ""}>${sideIcon(ic)}<span>${label}</span>${fresh ? '<em class="side-new" data-no-i18n>New</em>' : ""}</a>`;
+      `<a class="side-link${fresh ? " has-new" : ""}" href="${href}" data-label="${label}"${active === key ? ' aria-current="page"' : ""}>${TOOL_TILE[ic] ? sideTile(ic) : sideIcon(ic)}<span>${label}</span>${fresh ? '<em class="side-new" data-no-i18n>New</em>' : ""}</a>`;
     const el = $("[data-header]");
     if (!el) return;
     document.addEventListener("click", e => {
@@ -548,7 +551,7 @@
             // a group that folds: open when you're on one of its pages, otherwise as you left it last time
             const here = g.items.some(it => it[2] === active);
             let open = here; try { const v = localStorage.getItem("ds-side-tools"); if (!here && v !== null) open = v === "1"; } catch (e) {}
-            return `<div class="side-group side-drop${open ? " is-open" : ""}" data-side-drop><button class="side-label side-drop-btn" type="button" aria-expanded="${open}">${g.title}${icon("chevron-down")}</button><div class="side-dock" aria-hidden="${open}">${g.items.map(([href, label, , ic]) => `<a class="side-dock-ic" href="${href}" data-tip="${label}" aria-label="${label}"${open ? ' tabindex="-1"' : ""}>${sideIcon(ic)}</a>`).join("")}</div><div class="side-drop-body"><div>${g.items.map(link).join("")}</div></div></div>`;
+            return `<div class="side-group side-drop${open ? " is-open" : ""}" data-side-drop><button class="side-label side-drop-btn" type="button" aria-expanded="${open}">${g.title}${icon("chevron-down")}</button><div class="side-dock" aria-hidden="${open}">${g.items.map(([href, label, , ic]) => `<a class="side-dock-ic" href="${href}" data-tip="${label}" aria-label="${label}"${open ? ' tabindex="-1"' : ""}>${TOOL_TILE[ic] ? sideTile(ic) : sideIcon(ic)}</a>`).join("")}</div><div class="side-drop-body"><div>${g.items.map(link).join("")}</div></div></div>`;
           })() : `<div class="side-group">${g.title ? `<p class="side-label">${g.title}</p>` : ""}${g.items.map(link).join("")}</div>`).join("")}
         </nav>
         <div class="side-foot">

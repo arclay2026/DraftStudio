@@ -4876,3 +4876,12 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 @supports (corner-shape: squircle) { .side-link { corner-shape: squircle; border-radius: 15px; } }
 /* the packages' Get started buttons read a size up */
 .pl .pl-btn { font-size: calc(15px * var(--ts)); min-height: 42px; }
+/* the Tools' colour tiles (white line icon on the tool's own gradient) */
+.side-tile { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; color: #fff;
+  background: linear-gradient(145deg, var(--t1), var(--t2)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }
+@supports (corner-shape: squircle) { .side-tile { corner-shape: squircle; border-radius: 12px; } }
+.side-link .side-tile svg { width: 15px; height: 15px; color: #fff; }
+.side-link[aria-current="page"] .side-tile svg, .side-link:hover .side-tile svg { color: #fff; }
+.side-dock-ic .side-tile { width: 32px; height: 32px; border-radius: 10px; }
+@supports (corner-shape: squircle) { .side-dock-ic .side-tile { border-radius: 15px; } }
+.side-dock-ic .side-tile svg { width: 19px; height: 19px; }
