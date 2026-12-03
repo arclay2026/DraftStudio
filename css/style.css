@@ -4822,3 +4822,30 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
   -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .38), inset 0 1px 0 rgba(255, 255, 255, .3), 0 4px 12px -4px rgba(10, 20, 60, .35); }
 .wstrip-btn:hover { background: rgba(255, 255, 255, .3); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5), inset 0 1px 0 rgba(255, 255, 255, .35), 0 6px 14px -4px rgba(10, 20, 60, .4); }
+
+/* ---------- Glass buttons on every gradient (as on the website strip) ----------
+   Dark gradients (pricing's popular card and "not sure" panel, the Canvas banner): see-through white, white text.
+   The light home hero: frosted white with dark text so it stays readable; white text again in dark mode. */
+.pl-sky .pl.is-pop .pl-btn, .pl-cta .btn, .pb-btns .pb-try {
+  background: rgba(255, 255, 255, .16); color: #fff; border-color: transparent; text-shadow: 0 1px 3px rgba(0, 20, 60, .3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .32), inset 0 1px 0 rgba(255, 255, 255, .24), 0 4px 12px -4px rgba(0, 0, 0, .4); }
+.pl-sky .pl.is-pop .pl-btn:hover, .pl-cta .btn:hover, .pb-btns .pb-try:hover {
+  background: rgba(255, 255, 255, .25); color: #fff; border-color: transparent;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .48), inset 0 1px 0 rgba(255, 255, 255, .3), 0 6px 14px -4px rgba(0, 0, 0, .45); }
+.pl-cta .pl-ghost { background: rgba(255, 255, 255, .07); }
+.pl-cta .pl-ghost:hover { background: rgba(255, 255, 255, .14); }
+
+.hero-panel .btn-lg {
+  background: rgba(255, 255, 255, .42); color: #16171b; border-color: transparent; font-weight: 600; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .8), inset 0 1px 0 #fff, 0 6px 16px -6px rgba(90, 40, 40, .22);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6); }
+.hero-panel .btn-lg:hover { background: rgba(255, 255, 255, .6); border-color: transparent; box-shadow: inset 0 0 0 1px #fff, inset 0 1px 0 #fff, 0 8px 18px -6px rgba(90, 40, 40, .28); }
+.hero-panel .btn-lg:not(.btn-dark) { background: rgba(255, 255, 255, .24); }
+.hero-panel .btn-lg:not(.btn-dark):hover { background: rgba(255, 255, 255, .42); }
+.hero-panel .btn-dark .arr { background: var(--dl); color: #fff; }
+:root[data-theme="dark"] .hero-panel .btn-lg { background: rgba(255, 255, 255, .12); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .16), 0 4px 12px -4px rgba(0, 0, 0, .5); }
+:root[data-theme="dark"] .hero-panel .btn-lg:hover { background: rgba(255, 255, 255, .2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .36), inset 0 1px 0 rgba(255, 255, 255, .2), 0 6px 14px -4px rgba(0, 0, 0, .55); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hero-panel .btn-lg { background: rgba(255, 255, 255, .12); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .16), 0 4px 12px -4px rgba(0, 0, 0, .5); }
+  :root:not([data-theme="light"]) .hero-panel .btn-lg:hover { background: rgba(255, 255, 255, .2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .36), inset 0 1px 0 rgba(255, 255, 255, .2), 0 6px 14px -4px rgba(0, 0, 0, .55); }
+}
