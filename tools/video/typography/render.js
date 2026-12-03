@@ -4,7 +4,7 @@
 const { chromium } = require("playwright"); const { spawn, spawnSync } = require("child_process");
 const fs = require("fs"), path = require("path"), os = require("os");
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i < 0 ? d : args[i + 1]; };
-const OUT = path.resolve(args[0] || "typography.mp4"), WORKERS = +opt("--workers", 4), S = +opt("--samples", 6), FPS = 30, SHUTTER = .5;
+const OUT = path.resolve(args[0] || "typography.mp4"), WORKERS = +opt("--workers", 4), S = +opt("--samples", 6), FPS = 30; let SHUTTER = .5;
 const PAGE = "file://" + path.join(__dirname, "index.html") + "?render", TMP = fs.mkdtempSync(path.join(os.tmpdir(), "typo-"));
 async function open() {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
@@ -27,7 +27,8 @@ async function part(f0, f1, file) {
 }
 (async () => {
   const { b, p } = await open();
-  const { DURATION, SFX } = await p.evaluate(() => ({ DURATION: window.DURATION, SFX: window.SFX })); await b.close();
+  const { DURATION, SFX, SH } = await p.evaluate(() => ({ DURATION: window.DURATION, SFX: window.SFX, SH: window.SHUTTER })); await b.close();
+  if (SH) SHUTTER = SH;   // the page sets its shutter (1 = 360°)
   const from = +opt("--from", 0), to = +opt("--to", DURATION), F0 = Math.round(from * FPS), F1 = Math.round(to * FPS);
   const per = Math.ceil((F1 - F0) / WORKERS), parts = [];
   for (let w = 0; w < WORKERS; w++) { const a = F0 + w * per, z = Math.min(F1, a + per); if (a < z) parts.push([a, z, path.join(TMP, `p${w}.mp4`)]); }

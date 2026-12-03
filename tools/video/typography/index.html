@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>Typography · Drafty Labs</title>
-<!-- Design Basics: Typography. 1920x1080, 30 fps, one continuous shot timed to typography-narration.mp3 (words.js).
+<!-- Design Basics: Typography. 1920x1080, 30 fps, timed to typography-narration.mp3 (words.js).
      Preview: open in a browser (space plays, arrows skip 5 s). Render with motion blur and sound: node render.js out.mp4 -->
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Playfair+Display:wght@500;700&family=Lora:wght@400&family=Caveat:wght@600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Anton&family=Instrument+Serif:ital@0;1&family=Caveat:wght@600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
-  :root { --bg: #f2f3f6; --ink: #15161a; --mute: #7d818c; --soft: #a3a7b1; --line: #d9dce2; --blue: #0071e3; --graph: #2b2d34; }
+  :root { --bg: #eff0f3; --ink: #15161a; --mute: #7d818c; --soft: #a3a7b1; --line: #d9dce2; --blue: #0071e3; --graph: #2b2d34; }
   * { box-sizing: border-box; margin: 0; }
   html, body { background: #000; overflow: hidden; }
   #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--ink);
     font-family: Inter, sans-serif; -webkit-font-smoothing: antialiased; transform-origin: 0 0; }
-  #world { position: absolute; left: 0; top: 0; height: 1080px; will-change: transform; }
+  #world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 960px 540px; }
   .sc { position: absolute; top: 0; width: 1920px; height: 1080px; }
   .abs { position: absolute; }
   .card { position: absolute; background: #fff; border-radius: 52px; corner-shape: squircle;
