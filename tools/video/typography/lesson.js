@@ -199,7 +199,8 @@ function s3() {
     `<div class="aa" style="font:600 ${z * 3.55}px/.9 Inter;letter-spacing:-.04em;transform-origin:0 100%">Aa</div><div class="px" style="margin-top:26px;font:500 30px/1 'JetBrains Mono';color:#7d818c">${z}</div><i class="bar" style="display:block;margin-top:18px;height:10px;border-radius:5px;background:#d9dce2"></i>`));
   const a = PARAS[3];
   const mess = [2.1, .7, 1.6, .55, 1.25, .62];
-  tl.fromTo(cols.map(c => $(".aa", c)), { scale: i => mess[i], opacity: 0, rotation: i => (i % 2 ? 4 : -4) }, { opacity: .35, duration: .6, stagger: .05, immediateRender: true }, at("Don't guess"));
+  tl.from(cols.map(c => $(".bar", c)), { scaleX: 0, transformOrigin: "0 50%", duration: .6, ease: "power3.out", stagger: .07 }, a + .35);
+  tl.fromTo(cols.map(c => $(".aa", c)), { scale: i => mess[i], opacity: 0, y: 40, rotation: i => (i % 2 ? 4 : -4) }, { opacity: .35, y: 0, duration: .6, ease: "back.out(1.6)", stagger: .07, immediateRender: true }, at("the next question", a) - .1);
   gsap.set(cols.map(c => $(".px", c)), { opacity: 0 });
   ["twelve,", "sixteen,", "twenty,", "twenty-eight,", "forty,", "fifty-six."].forEach((w, i) => {
     const t = at(w, a);
@@ -301,6 +302,21 @@ function s7() {
     `<div style="display:flex;gap:28px;align-items:baseline;font-size:84px;letter-spacing:-.04em"><span style="font-weight:700">Aa</span><span style="font-weight:400">Aa</span></div><div style="margin-top:16px;font:400 28px/1.35 Inter;color:#7d818c">One family, two weights.</div>`, "card");
   const a = PARAS[7];
   pop(poster, a - .2);
+  // before the poster is set: a serif Aa on "two", a sans Aa on "fonts", a divider on "contrast", then both lift away for the headline
+  // glyphs share one baseline row, labels share one row below, the divider sits on the centre line
+  const duo = el(poster, "left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center");
+  const gr = el(duo, "position:relative;display:flex;align-items:baseline;gap:84px");
+  const lr = el(duo, "position:relative;display:flex;gap:84px;margin-top:22px;font:500 30px/1 Inter;color:#7d818c");
+  const a1 = el(gr, "position:relative;width:340px;text-align:center;font:700 230px/1 'Playfair Display'", "Aa");
+  const a2 = el(gr, "position:relative;width:340px;text-align:center;font:500 230px/1 Inter;letter-spacing:-.04em", "Aa");
+  const l1 = el(lr, "position:relative;width:340px;text-align:center", "Serif"), l2 = el(lr, "position:relative;width:340px;text-align:center", "Sans serif");
+  const dv = el(duo, "left:50%;top:50%;width:4px;height:300px;margin:-150px 0 0 -2px;border-radius:2px;background:#0071e3");
+  const g1 = [a1, l1], g2 = [a2, l2];
+  tl.from(g1, { y: 50, opacity: 0, duration: .55, ease: "back.out(1.7)" }, at("two", a) - .1);
+  tl.from(g2, { y: 50, opacity: 0, duration: .55, ease: "back.out(1.7)" }, at("fonts", a) - .1);
+  sfx("01-tap", at("two", a), .2); sfx("01-tap", at("fonts", a), .2);
+  tl.from(dv, { scaleY: 0, duration: .5, ease: "power3.out" }, at("contrast:", a) - .1);
+  tl.to(duo, { y: -40, opacity: 0, duration: .4, ease: "power2.in" }, at("a serif headline") - .45);
   gsap.set([h, b], { opacity: 0 });
   tl.to(h, { opacity: 1, duration: .01 }, at("a serif headline"));
   tl.from(new SplitText(h, { type: "words,chars" }).chars, { y: 60, opacity: 0, duration: .7, stagger: .03 }, at("a serif headline"));
