@@ -4986,3 +4986,6 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 .dlx-go.is-drive .gd-chip { width: 32px; height: 32px; margin: 0 0 0 calc(25px - 16px - var(--bw, 1px)); }
 .dlx-go.is-drive .gd-chip .gd { width: 17px; height: 17px; }
 .dlx-go.is-drive .gd-chip + span { align-self: stretch; display: flex; align-items: center; margin-left: calc(25px - 16px); padding-left: 17px; box-shadow: inset 1px 0 0 rgba(255, 255, 255, .32); }
+
+/* Settings: the thin lines between rows run the full width of their group */
+.set-row + .set-row::before, .set-opt + .set-opt::before { left: 0; right: 0; }
