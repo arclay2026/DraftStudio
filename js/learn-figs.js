@@ -9,6 +9,14 @@
     const [x0, y0] = p(r1, a0), [x1, y1] = p(r1, a1), [x2, y2] = p(r0, a1), [x3, y3] = p(r0, a0);
     return `M${x0} ${y0} A${r1} ${r1} 0 0 1 ${x1} ${y1} L${x2} ${y2} A${r0} ${r0} 0 0 0 ${x3} ${y3}Z`;
   };
+  // A photo clipped to a rounded rect, wrapped in a group so it can move as one block
+  let clipN = 0;
+  const photo = (parent, href, x, y, w, h, r) => {
+    const id = "lfclip" + (++clipN), g = mk("g", {}, parent);
+    const cp = mk("clipPath", { id }, g); mk("rect", { x, y, width: w, height: h, rx: r }, cp);
+    mk("image", { href, x, y, width: w, height: h, preserveAspectRatio: "xMidYMid slice", "clip-path": `url(#${id})` }, g);
+    return g;
+  };
 
   // 1 · Colour: a wheel; a triad triangle turns inside it and the three swatches follow its corners
   function colour() {
@@ -49,19 +57,26 @@
     return { el: s, tl };
   }
 
-  // 3 · Layout: twelve columns rise, then the blocks snap into the grid
+  // 3 · Layout: twelve columns rise, then a real product section snaps into the grid
   function layout() {
     const s = svgBox(), cols = [];
-    for (let i = 0; i < 12; i++) cols.push(mk("rect", { x: 28 + i * 29.5, y: 24, width: 22, height: 252, rx: 3, fill: "rgba(229,72,77,.10)" }, s));
+    const colX = i => 28 + i * 29.5, colEnd = i => colX(i) + 22;
+    for (let i = 0; i < 12; i++) cols.push(mk("rect", { x: colX(i), y: 24, width: 22, height: 252, rx: 3, fill: "rgba(229,72,77,.10)" }, s));
+    const L = colX(7), T = 62, W = colEnd(5) - 28, H = W * 3 / 4, B = T + H;
+    const pic = photo(s, "assets/learn/headset.webp", 28, T, W, H, 10);
+    const txt = (str, x, y, size, weight, fill, extra = {}) => { const t = mk("text", { x, y, "font-family": "Inter", "font-size": size, "font-weight": weight, fill, ...extra }, s); t.textContent = str; return t; };
+    const btn = mk("g", {}, s);
+    mk("rect", { x: L, y: B - 28, width: 82, height: 28, rx: 14, fill: BLUE }, btn);
+    btn.appendChild(txt("Pre-order", L + 41, B - 10, 11, 600, "#fff", { "text-anchor": "middle" }));
     const blocks = [
-      mk("rect", { x: 28, y: 44, width: 197, height: 150, rx: 10, fill: "#dfe6f5" }, s),
-      mk("rect", { x: 245, y: 50, width: 124, height: 18, rx: 4, fill: INK }, s),
-      mk("rect", { x: 245, y: 80, width: 124, height: 9, rx: 3, fill: "#c9ced8" }, s),
-      mk("rect", { x: 245, y: 96, width: 100, height: 9, rx: 3, fill: "#c9ced8" }, s),
-      mk("rect", { x: 245, y: 112, width: 112, height: 9, rx: 3, fill: "#c9ced8" }, s),
-      mk("rect", { x: 245, y: 150, width: 80, height: 28, rx: 14, fill: BLUE }, s),
-      mk("rect", { x: 28, y: 214, width: 344, height: 9, rx: 3, fill: "#c9ced8" }, s),
-      mk("rect", { x: 28, y: 232, width: 280, height: 9, rx: 3, fill: "#c9ced8" }, s),
+      pic,
+      txt("Halo VR", L, T + 16, 22, 700, INK, { "letter-spacing": "-.5" }),
+      txt("Light enough to forget.", L, T + 38, 10.5, 500, "#5b616c"),
+      txt("4K for each eye.", L, T + 53, 10.5, 500, "#5b616c"),
+      txt("Ships in 5 days.", L, T + 68, 10.5, 500, "#5b616c"),
+      btn,
+      txt("Two 4K displays and a strap that spreads the weight, so an hour", 28, B + 29, 10, 500, MUTE),
+      txt("in feels like ten minutes. Works with the apps you already use.", 28, B + 44, 10, 500, MUTE),
     ];
     const tl = gsap.timeline({ repeat: -1, repeatDelay: .6 });
     tl.fromTo(cols, { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: .6, stagger: .04, ease: "power3.out" }, 0);
@@ -71,25 +86,27 @@
     return { el: s, tl };
   }
 
-  // 4 · Hierarchy: everything starts equal, then one thing leads, one supports, the rest go quiet; numbers show the reading order
+  // 4 · Hierarchy: everything starts equal, then the headline leads, the photo supports, the rest go quiet; numbers show the reading order
   function hierarchy() {
-    const s = svgBox();
-    mk("rect", { x: 70, y: 22, width: 260, height: 256, rx: 16, fill: "#f5f6f8", stroke: LINE }, s);
-    const head = mk("rect", { x: 92, y: 46, width: 150, height: 16, rx: 4, fill: "#c9ced8" }, s);
-    const img = mk("rect", { x: 92, y: 76, width: 216, height: 96, rx: 10, fill: "#dfe2e7" }, s);
-    const t1 = mk("rect", { x: 92, y: 188, width: 200, height: 9, rx: 3, fill: "#c9ced8" }, s);
-    const t2 = mk("rect", { x: 92, y: 204, width: 170, height: 9, rx: 3, fill: "#c9ced8" }, s);
-    const btn = mk("rect", { x: 92, y: 228, width: 96, height: 30, rx: 15, fill: "#c9ced8" }, s);
+    const s = svgBox(), QUIET = "#6b717c";
+    mk("rect", { x: 70, y: 21, width: 260, height: 261, rx: 16, fill: "#f5f6f8", stroke: LINE }, s);
+    const head = mk("text", { x: 92, y: 61, "font-family": "Inter", "font-size": 14, "font-weight": 600, fill: QUIET, "letter-spacing": "-.4" }, s); head.textContent = "Floors, handled.";
+    const pic = photo(s, "assets/learn/vacuum.webp", 92, 76, 216, 96, 10);
+    const veil = mk("rect", { x: 92, y: 76, width: 216, height: 96, rx: 10, fill: "#e6e8ec", opacity: .72 }, s);
+    const body = ["Maps every room, then finds", "its own way back to the dock."].map((str, i) => { const t = mk("text", { x: 92, y: 196 + i * 15, "font-family": "Inter", "font-size": 10.5, "font-weight": 500, fill: QUIET }, s); t.textContent = str; return t; });
+    const btnR = mk("rect", { x: 92, y: 228, width: 96, height: 30, rx: 15, fill: "#dfe2e7" }, s);
+    const btnT = mk("text", { x: 140, y: 247, "text-anchor": "middle", "font-family": "Inter", "font-size": 11, "font-weight": 600, fill: QUIET }, s); btnT.textContent = "Shop now";
     const badge = (x, y, n) => { const g = mk("g", { opacity: 0 }, s); mk("circle", { cx: x, cy: y, r: 13, fill: INK }, g); const t = mk("text", { x, y: y + 4.5, "text-anchor": "middle", "font-family": "Inter", "font-weight": 700, "font-size": 13, fill: "#fff" }, g); t.textContent = n; return g; };
-    const b1 = badge(350, 56, 1), b2 = badge(350, 124, 2), b3 = badge(208, 243, 3);
+    const b1 = badge(350, 53, 1), b2 = badge(350, 124, 2), b3 = badge(208, 243, 3);
     const tl = gsap.timeline({ repeat: -1, repeatDelay: .5 });
-    tl.to(head, { attr: { width: 216, height: 24, y: 42 }, fill: INK, duration: .6, ease: "power3.inOut" }, .5);
-    tl.to(img, { fill: "#cfdcf5", duration: .5 }, .8);
-    tl.to([t1, t2], { fill: "#e3e6ec", duration: .5 }, 1.0);
-    tl.to(btn, { fill: BLUE, duration: .4 }, 1.2);
+    tl.to(head, { attr: { "font-size": 22 }, fill: INK, duration: .6, ease: "power3.inOut" }, .5);
+    tl.to(head, { attr: { "font-weight": 750 }, duration: .6, ease: "power3.inOut" }, .5);
+    tl.to(veil, { opacity: 0, duration: .5 }, .8);
+    tl.to(body, { fill: "#9aa0aa", duration: .5 }, 1.0);
+    tl.to(btnR, { fill: BLUE, duration: .4 }, 1.2).to(btnT, { fill: "#fff", duration: .4 }, 1.2);
     [b1, b2, b3].forEach((b, i) => tl.fromTo(b, { opacity: 0, scale: .4, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: .4, ease: "back.out(2.2)" }, 1.7 + i * .35));
     tl.to([b1, b2, b3], { opacity: 0, duration: .3 }, 4.0);
-    tl.to(head, { attr: { width: 150, height: 16, y: 46 }, fill: "#c9ced8", duration: .5 }, 4.1).to(img, { fill: "#dfe2e7", duration: .5 }, 4.1).to([t1, t2, btn], { fill: "#c9ced8", duration: .5 }, 4.1);
+    tl.to(head, { attr: { "font-size": 14, "font-weight": 600 }, fill: QUIET, duration: .5 }, 4.1).to(veil, { opacity: .72, duration: .5 }, 4.1).to(body, { fill: QUIET, duration: .5 }, 4.1).to(btnR, { fill: "#dfe2e7", duration: .5 }, 4.1).to(btnT, { fill: QUIET, duration: .5 }, 4.1);
     return { el: s, tl };
   }
 
@@ -117,7 +134,7 @@
   // 6 · Mockups: a blank card turns in 3D, the design drops onto it and wraps, a light sweeps across
   function mockups() {
     const wrap = document.createElement("div"); wrap.className = "lf lf-mock";
-    wrap.innerHTML = `<div class="mk-stage"><div class="mk-card"><div class="mk-art"><i></i><b>nova</b><span></span></div><div class="mk-sheen"></div></div><div class="mk-shadow"></div></div>`;
+    wrap.innerHTML = `<div class="mk-stage"><div class="mk-card"><div class="mk-art"></div><div class="mk-sheen"></div></div><div class="mk-shadow"></div></div>`;
     const card = wrap.querySelector(".mk-card"), art = wrap.querySelector(".mk-art"), sheen = wrap.querySelector(".mk-sheen"), sh = wrap.querySelector(".mk-shadow");
     const tl = gsap.timeline({ repeat: -1, repeatDelay: .4 });
     tl.fromTo(card, { rotationY: -38, rotationX: 14, y: 10 }, { rotationY: -14, rotationX: 8, y: 0, duration: 1.2, ease: "power3.out" }, 0);
