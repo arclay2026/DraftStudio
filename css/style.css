@@ -4935,8 +4935,8 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 /* Converter: the before/after divider slides across the photo */
 .hc-conv .cw { transform-origin: 0 0; animation-name: hc-wash; }
 .hc-conv .cd { animation-name: hc-div; }
-@keyframes hc-wash { 0%, 100% { transform: scaleX(.633); } 50% { transform: scaleX(.758); } }
-@keyframes hc-div { 0%, 100% { transform: translateX(152px); } 50% { transform: translateX(182px); } }
+@keyframes hc-wash { 0%, 100% { transform: scaleX(.6); } 50% { transform: scaleX(.825); } }
+@keyframes hc-div { 0%, 100% { transform: translateX(144px); } 50% { transform: translateX(198px); } }
 /* Canvas: the cursor drags the selected square around the artboard */
 .hc-cnv .cs, .hc-cnv .cc { animation-name: hc-drag; }
 .hc-cnv .cc { animation-delay: -.12s; }
