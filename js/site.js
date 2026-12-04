@@ -2283,19 +2283,49 @@
     { id: "palettes", href: "palettes.html", ic: "palettes", t: "Palettes", d: "36 ready-made colour palettes, or a fresh one in one tap.", c: ["#c59bff", "#6b5cff"] },
     { id: "learn", href: "learn.html", ic: "learn", t: "Learn design", d: "Six short lessons with diagrams, read aloud word by word.", c: ["#ff9cc2", "#ff6a5b"] }];
   let tileN = 0;
+  /* Each tile's background is a texture of what that tool makes, fading out behind the icon:
+     barcode stripes, pixels getting sharper, a canvas dot grid, QR dots, colour swatches, lines of text.
+     Drawn once per tool (a seeded random keeps the pattern the same on every page and every visit). */
+  const TILE_PATTERN = {};
+  const tilePattern = id => {
+    if (TILE_PATTERN[id] != null) return TILE_PATTERN[id];
+    let seed = { convert: 5, qr: 3, learn: 9 }[id] || 7;
+    const rnd = () => (seed = seed * 16807 % 2147483647, (seed - 1) / 2147483646);
+    const sq = (x, y, s, r, o) => `<rect x="${+x.toFixed(2)}" y="${+y.toFixed(2)}" width="${s}" height="${s}" rx="${r}" fill="#fff" fill-opacity="${+o.toFixed(2)}"/>`;
+    const frost = 'fill="#fff" fill-opacity=".22" stroke="#fff" stroke-opacity=".45" stroke-width=".7"';
+    const finder = (x, y, s) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s * .26}" fill="#fff" fill-opacity=".3" stroke="#fff" stroke-opacity=".45" stroke-width=".7"/>` + sq(x + s * .28, y + s * .28, s * .44, s * .12, .55);
+    let s = "";
+    if (id === "barcode") {
+      const ws = [1.4, .7, .7, 2.2, .7, 1.4, .7, 2.2, .7, .7, 1.4, 2.2];
+      for (let x = 0, i = 0; x < 96; i++) { const w = ws[i % ws.length]; s += `<rect x="${+x.toFixed(1)}" y="0" width="${w}" height="80" fill="#fff" fill-opacity=".3"/>`; x += w + 1.3; }
+    } else if (id === "convert") {
+      for (let x = 0; x < 48; x += 8) for (let y = 0; y < 80; y += 8) s += sq(x + .5, y + .5, 7, 1.5, .06 + rnd() * .3);
+      for (let x = 48; x < 96; x += 4) for (let y = 0; y < 80; y += 4) s += sq(x + .4, y + .4, 3.2, .8, .06 + rnd() * .28);
+    } else if (id === "canvas") {
+      for (let x = 3; x < 96; x += 6) for (let y = 3; y < 80; y += 6) s += `<circle cx="${x}" cy="${y}" r=".75" fill="#fff" fill-opacity=".5"/>`;
+      s += `<circle cx="12" cy="34" r="8" ${frost}/><rect x="18" y="40" width="13" height="13" rx="3" ${frost}/><path d="M78 30 L90 50 H66 Z" ${frost} stroke-linejoin="round"/>`;
+    } else if (id === "qr") {
+      for (let x = 0; x < 24; x++) for (let y = 0; y < 20; y++) if (rnd() < .45) s += sq(x * 4 + .4, y * 4 + .4, 3.2, .7, .3);
+      s += finder(4, 24, 16) + finder(76, 40, 16);
+    } else if (id === "palettes") {
+      const o = [.55, .42, .3, .2, .12, .2, .3, .42, .55];
+      for (let c = 0; c < 9; c++) for (let r = 0; r < 7; r++) s += sq(c * 11 + .5, r * 11 + 1.5, 9.5, 2.6, o[c] * (.55 + .45 * Math.abs(3 - r) / 3));
+    } else if (id === "learn") {
+      s = `<rect x="4" y="8" width="40" height="5" rx="2.5" fill="#fff" fill-opacity=".4"/><rect x="52" y="8" width="34" height="5" rx="2.5" fill="#fff" fill-opacity=".4"/>`;
+      for (let y = 20; y < 80; y += 6) for (const x of [4, 52]) { const w = 40 * (y % 30 === 2 ? .55 : .7 + rnd() * .3); s += `<rect x="${x}" y="${y}" width="${+w.toFixed(1)}" height="2.6" rx="1.3" fill="#fff" fill-opacity=".28"/>`; }
+    }
+    return (TILE_PATTERN[id] = s);
+  };
   const toolTile = p => {
     const n = ++tileN;
     return `<span class="tc-tile"><svg class="tc-art" viewBox="0 0 96 80" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
         <linearGradient id="tc-g${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.c[0]}"/><stop offset="1" stop-color="${p.c[1]}"/></linearGradient>
-        <radialGradient id="tc-l${n}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+        <radialGradient id="tc-l${n}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="tc-f${n}" cx=".5" cy=".5" r=".5"><stop offset=".22" stop-color="#000"/><stop offset=".75" stop-color="#fff"/></radialGradient>
+        <mask id="tc-m${n}" maskContentUnits="userSpaceOnUse"><rect x="-40" y="-20" width="176" height="120" fill="url(#tc-f${n})"/></mask></defs>
       <rect width="96" height="80" fill="url(#tc-g${n})"/>
-      <g class="tc-shapes" fill="#fff" fill-opacity=".16" stroke="#fff" stroke-opacity=".45" stroke-width=".7">
-        <rect x="-8" y="-10" width="46" height="44" rx="14" transform="rotate(-8 15 12)"/>
-        <rect x="58" y="-14" width="52" height="40" rx="15" transform="rotate(10 84 6)"/>
-        <rect x="8" y="44" width="40" height="46" rx="14" transform="rotate(14 28 67)"/>
-        <rect x="62" y="46" width="44" height="42" rx="14" transform="rotate(-12 84 67)"/>
-      </g>
-      <circle cx="48" cy="40" r="26" fill="url(#tc-l${n})"/></svg><span class="tc-ic">${p.ic === "canvas" ? CANVAS_MARK : `<svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="${SIDE_ICONS[p.ic]}"/></svg>`}</span></span>`;
+      <g class="tc-pat" mask="url(#tc-m${n})">${tilePattern(p.ic)}</g>
+      <circle cx="48" cy="40" r="22" fill="url(#tc-l${n})"/></svg><span class="tc-ic">${p.ic === "canvas" ? CANVAS_MARK : `<svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="${SIDE_ICONS[p.ic]}"/></svg>`}</span></span>`;
   };
 
   function toolSpots() {
