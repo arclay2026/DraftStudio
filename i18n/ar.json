@@ -1989,7 +1989,14 @@
   "Playground needs JavaScript turned on.": "يحتاج Playground إلى تفعيل JavaScript.",
   "Practise in Playground": "تدرّب في Playground",
   "About Playground": "حول Playground",
-  "Playground is Drafty Labs's free design studio. It runs entirely in your browser: nothing is uploaded, and your work autosaves on this device.": "Playground هو استوديو التصميم المجاني من Drafty Labs. يعمل بالكامل في متصفحك: لا يُرفع أي شيء، ويُحفظ عملك تلقائيًا على هذا الجهاز."
+  "Playground is Drafty Labs's free design studio. It runs entirely in your browser: nothing is uploaded, and your work autosaves on this device.": "Playground هو استوديو التصميم المجاني من Drafty Labs. يعمل بالكامل في متصفحك: لا يُرفع أي شيء، ويُحفظ عملك تلقائيًا على هذا الجهاز.",
+  "Issue 07": "العدد 07",
+  "The street": "إصدار",
+  "edit.": "الشارع.",
+  "Tokyo, 7am": "طوكيو، 7 صباحًا",
+  "p. 24": "ص. 24",
+  "Texture": "الملمس",
+  "over trend": "قبل الموضة"
  },
  "patterns": {
   "^(\\d+) files$": "$1 ملفات",

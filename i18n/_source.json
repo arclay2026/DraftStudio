@@ -1932,7 +1932,14 @@
   "Playground needs JavaScript turned on.",
   "Practise in Playground",
   "About Playground",
-  "Playground is Drafty Labs's free design studio. It runs entirely in your browser: nothing is uploaded, and your work autosaves on this device."
+  "Playground is Drafty Labs's free design studio. It runs entirely in your browser: nothing is uploaded, and your work autosaves on this device.",
+  "Issue 07",
+  "The street",
+  "edit.",
+  "Tokyo, 7am",
+  "p. 24",
+  "Texture",
+  "over trend"
  ],
  "patterns": {
   "^(\\d+) files$": "$1 files",

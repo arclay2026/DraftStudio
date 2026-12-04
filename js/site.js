@@ -2868,17 +2868,26 @@
     // Roles: lightest = background, darkest = text, most saturated = primary, then accent, the rest surfaces
     const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
     const grade = r => r >= 7 ? "AAA" : r >= 4.5 ? "AA" : r >= 3 ? "AA Large" : "Low";
+    /* A magazine cover: the palette paints the masthead, type, tag and ground around real photos, so a new
+       palette recolours the whole cover while the photos stay the same. Photos are never cropped: the cut-out
+       stands on the cover's bottom edge (or on the rule on phones), and each framed photo keeps its own shape. */
+    const BARS_ = [3, 1, 1, 2, 1, 3, 1, 1, 2, 2, 1, 3, 1, 2, 1, 1, 3, 1, 2, 1, 1, 2, 3, 1];
     const PREVIEW_HTML_ = `
-      <div class="pv-nav"><span class="pv-logo"><i></i>Studio</span><span class="pv-links"><i></i><i></i><i></i></span><span class="pv-btn pv-sm">Sign up</span></div>
-      <div class="pv-hero">
-        <span class="pv-tag">New season</span>
-        <h3>Colour that<br>does the work.</h3>
-        <p>See your palette on a real layout before you commit to it.</p>
-        <div class="pv-row"><span class="pv-btn">Get started</span><span class="pv-ghost">Learn more</span></div>
+      <div class="pc-stage">
+        <span class="pc-mast">Chroma</span>
+        <img class="pc-model" src="assets/palette-preview/model.webp" width="716" height="900" alt="" decoding="async">
+        <div class="pc-col">
+          <div class="pc-meta"><span class="pc-tag">New season</span></div>
+          <h3 class="pc-cl"><span>The street</span> <em>edit.</em></h3>
+          <figure class="pc-inset">
+            <img src="assets/palette-preview/street.webp" width="720" height="540" alt="" decoding="async">
+            <figcaption><span>Tokyo, 7am</span><span>p. 24</span></figcaption>
+          </figure>
+        </div>
       </div>
-      <div class="pv-cards">
-        <div class="pv-card"><small>Growth</small><b>84%</b><div class="pv-bars"><i style="height:38%"></i><i style="height:62%"></i><i style="height:48%"></i><i style="height:80%"></i><i style="height:66%"></i><i style="height:94%"></i></div></div>
-        <div class="pv-card pv-alt"><div class="pv-avatars"><i></i><i></i><i></i></div><small>Members</small><b>12 people</b><span class="pv-line"></span><span class="pv-line s"></span></div>
+      <div class="pc-foot">
+        <div class="pc-row"><img src="assets/palette-preview/fabric.webp" width="480" height="462" alt="" decoding="async"><p><span>Texture</span> <span>over trend</span></p></div>
+        <div class="pc-end"><span class="pc-bars">${BARS_.map((w, i) => `<i style="width:${w}px${i % 2 ? ";opacity:0" : ""}"></i>`).join("")}</span><span class="pc-price"><span>Issue 07</span><span>DEC 2026</span></span></div>
       </div>`;
     const rolesOf = colors => {
       const idx = colors.map((c, i) => i);
@@ -2903,8 +2912,9 @@
       v.setProperty("--bg", bg); v.setProperty("--ink", ink); v.setProperty("--pri", pri); v.setProperty("--on-pri", inkOn(pri));
       v.setProperty("--acc", acc); v.setProperty("--on-acc", inkOn(acc)); v.setProperty("--surf", surf);
       v.setProperty("--on-surf", ratio(surf, bg) > ratio(surf, ink) ? bg : ink);
-      $$(".pv-bars i", preview).forEach((b, i) => { b.style.background = c[i % c.length]; });
-      $$(".pv-avatars i", preview).forEach((b, i) => { b.style.background = [pri, acc, dark][i]; });
+      // The masthead and "edit." need to read on the ground: primary when it has the contrast, else accent, else ink
+      v.setProperty("--head", [pri, acc].find(x => ratio(x, bg) >= 3) || ink);
+      preview.classList.add("is-cover");
       return ro;
     };
     const drawGen = () => {

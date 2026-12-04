@@ -3235,6 +3235,8 @@ body[data-page="canvas"] .ch-fab, body[data-page="canvas"] .ch-panel { display: 
    made the site stutter) and the boxes that frame a picture. */
 div { corner-shape: superellipse(1.5); }
 .shell, .hero-panel, .hero-photo, .card-media, .cx-miniwrap, .wl-img, .co-prod-img, .co-shot { corner-shape: round; }
+/* Buttons sitting inside a squircle track take the same corner shape, so the gap around them stays even at the corners */
+.ps-theme button, .qs-seg-btn, .gr-filters button { corner-shape: superellipse(1.5); }
 
 /* Material interface icons (js/mat-icons.js) are filled shapes: older rules that
    stroke or unfill an icon must not reach them */
@@ -5046,3 +5048,65 @@ main:has(> .pl-sky) + .footer { margin-top: 0; }
 /* Line above Settings runs edge to edge of the side menu, past its 10px side padding */
 .side-foot { position: relative; border-top: 0; }
 .side-foot::before { content: ""; position: absolute; top: 0; inset-inline: -10px; height: 1px; background: var(--border); pointer-events: none; }
+
+/* ---------- Palette live preview: a magazine cover ----------
+   DM Serif Display for the masthead and cover lines, Space Grotesk for the small print. The palette paints the
+   ground, masthead, type and tag; the photos stay the same. No photo is cropped or covered: the cut-out's
+   straight left and bottom edges sit on the cover's edges (on phones, on the rule above the footer), only the
+   masthead sits behind her, and the framed photos keep their own shapes. */
+/* never wider than 20:19, so the column always has the height it was set for */
+.pv.is-cover { position: relative; display: block; container-type: inline-size; min-height: 470px; aspect-ratio: 20 / 19; padding: 0; gap: 0; font-family: "Space Grotesk", var(--font-body); }
+.pv.is-cover img { display: block; }
+.pc-stage { position: absolute; inset: 0; }
+.pc-mast { position: absolute; z-index: 1; left: 4cqw; top: 1.5cqw; font: 400 25cqw/.8 "DM Serif Display", Georgia, serif; letter-spacing: -.045em; color: var(--head, var(--pri)); white-space: nowrap; pointer-events: none; }
+/* at most 62% of the cover's width, so she never reaches the column that starts at 65% */
+.pc-model { position: absolute; z-index: 2; left: 0; bottom: 0; height: min(86%, 78cqw); width: auto; aspect-ratio: 716 / 900; }
+.pc-col, .pc-foot { position: absolute; z-index: 3; right: 4cqw; width: 31%; display: flex; flex-direction: column; gap: 8px; }
+.pc-col { top: calc(22cqw + 14px); }
+.pc-foot { bottom: 4cqw; gap: 10px; }
+.pc-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; font-size: calc(10px * var(--ts)); font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+.pc-tag { display: inline-flex; align-items: center; height: 20px; padding: 0 9px; border-radius: 99px; background: var(--acc); color: var(--on-acc); letter-spacing: .1em; }
+.pc-cl { margin: 0; font: 400 clamp(22px, 5.2cqw, 32px)/.95 "DM Serif Display", Georgia, serif; letter-spacing: -.02em; color: var(--ink); }
+.pc-cl span { display: block; }
+.pc-cl em { font-style: italic; color: var(--head, var(--pri)); }
+.pc-inset { margin: 2px 0 0; }
+.pc-inset img { width: 100%; height: auto; border-radius: 8px; }
+.pc-inset figcaption { display: flex; justify-content: space-between; gap: 8px; margin-top: 5px; font-size: calc(9.5px * var(--ts)); letter-spacing: .06em; text-transform: uppercase; opacity: .72; }
+.pc-row { display: flex; align-items: flex-end; gap: 10px; }
+.pc-row img { width: 38%; height: auto; border-radius: 8px; flex: none; }
+.pc-row p { margin: 0; font: italic 400 calc(15px * var(--ts))/1.05 "DM Serif Display", Georgia, serif; }
+.pc-row p span { display: block; }
+.pc-end { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.pc-bars { display: inline-flex; height: 22px; }
+.pc-bars i { display: block; height: 100%; background: var(--ink); }
+.pc-price { font-size: calc(10px * var(--ts)); font-weight: 700; letter-spacing: .08em; line-height: 1.3; text-align: end; text-transform: uppercase; }
+.pc-price span { display: block; }
+/* Phones: the cover keeps its masthead, her and the cover lines; the knit and the barcode move under a rule
+   she stands on, so her straight bottom edge still sits on a line */
+@media (max-width: 600px) {
+  .pv.is-cover { min-height: 0; aspect-ratio: auto; }
+  /* the stage grows with the cover lines when a language runs long; she stays on its bottom rule */
+  .pc-stage { position: relative; inset: auto; min-height: 88cqw; padding: calc(22cqw + 12px) 4cqw 14px 60%; }
+  .pc-model { height: 72cqw; }
+  .pc-col { position: relative; top: auto; right: auto; width: auto; gap: 7px; }
+  .pc-cl { font-size: 22px; }
+  .pc-foot { position: relative; right: auto; bottom: auto; width: auto; flex-direction: row; align-items: flex-end; justify-content: space-between; padding: 12px 4cqw 4cqw; border-top: 1.5px solid var(--ink); }
+  .pc-row img { width: 64px; }
+  .pc-end { flex-direction: column; align-items: flex-end; gap: 6px; }
+}
+
+/* ---------- Concentric corners ----------
+   A rounded shape inside a rounded container only keeps an even gap all the way round when its radius is the
+   container's radius minus the gap, and both use the same corner shape. Each line notes the sum. */
+.pg .ps-stage, .pg .tp-card { border-radius: calc(var(--radius-lg) - 12px); }      /* .pg: 11px padding + 1px border */
+.ps-stage .pv { border-radius: calc(var(--radius-lg) - 21px); }                     /* stage radius - 9px padding */
+.tp-card, .tp-card .tc-tile, .sp-card, .sp-card .tc-tile { corner-shape: superellipse(1.5); }
+.tp-card .tc-tile { border-radius: 10px; }                                            /* 18px card - 7px padding - 1px border */
+.pg .tp-card .tc-tile { border-radius: calc(var(--radius-lg) - 20px); }
+.sp-card .tc-tile { border-radius: 9px; }                                             /* 16px card - 6px padding - 1px border */
+.sp.is-compact .sp-card .tc-tile { border-radius: 7px; }                              /* 14px card - 6px - 1px */
+.pg-base-chip { border-radius: 5.5px; }                                               /* 11px field - 5.5px gap */
+.qs-color > i { border-radius: 4.5px; }                                               /* 12.5px field - 7px padding - 1px border */
+.ic-stage .ic-drop { border-radius: calc(var(--radius-lg) - 12.5px); corner-shape: superellipse(1.5); }  /* stage padding 12.5px */
+.lx-ticket { border-radius: calc(var(--radius-lg) - clamp(12.5px, 1.6vw, 19px) - 1px); } /* panel padding + 1px border */
+.sc-win { border-radius: 10px; corner-shape: superellipse(1.5); }                     /* 20px card - 10px margin */

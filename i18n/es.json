@@ -1989,7 +1989,14 @@
   "Playground needs JavaScript turned on.": "Playground necesita JavaScript activado.",
   "Practise in Playground": "Practica en Playground",
   "About Playground": "Acerca de Playground",
-  "Playground is Drafty Labs's free design studio. It runs entirely in your browser: nothing is uploaded, and your work autosaves on this device.": "Playground es el estudio de diseño gratis de Drafty Labs. Funciona por completo en tu navegador: no se sube nada y tu trabajo se guarda solo en este dispositivo."
+  "Playground is Drafty Labs's free design studio. It runs entirely in your browser: nothing is uploaded, and your work autosaves on this device.": "Playground es el estudio de diseño gratis de Drafty Labs. Funciona por completo en tu navegador: no se sube nada y tu trabajo se guarda solo en este dispositivo.",
+  "Issue 07": "Número 07",
+  "The street": "La edición",
+  "edit.": "urbana.",
+  "Tokyo, 7am": "Tokio, 7:00",
+  "p. 24": "p. 24",
+  "Texture": "Textura",
+  "over trend": "antes que la moda"
  },
  "patterns": {
   "^(\\d+) files$": "$1 archivos",
