@@ -2868,26 +2868,29 @@
     // Roles: lightest = background, darkest = text, most saturated = primary, then accent, the rest surfaces
     const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
     const grade = r => r >= 7 ? "AAA" : r >= 4.5 ? "AA" : r >= 3 ? "AA Large" : "Low";
-    /* A magazine cover: the palette paints the masthead, type, tag and ground around real photos, so a new
-       palette recolours the whole cover while the photos stay the same. Photos are never cropped: the cut-out
-       stands on the cover's bottom edge (or on the rule on phones), and each framed photo keeps its own shape. */
-    const BARS_ = [3, 1, 1, 2, 1, 3, 1, 1, 2, 2, 1, 3, 1, 2, 1, 1, 3, 1, 2, 1, 1, 2, 3, 1];
+    /* A real website for a made-up studio: the palette paints the page, buttons, tag, cards and chart, so every
+       new palette shows how it would actually look on a site. The one photo keeps its own shape. */
+    const BARS_ = [42, 58, 50, 71, 64, 86, 78, 100];
+    const ARROW_ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
     const PREVIEW_HTML_ = `
-      <div class="pc-stage">
-        <span class="pc-mast">Chroma</span>
-        <img class="pc-model" src="assets/palette-preview/model.webp" width="716" height="900" alt="" decoding="async">
-        <div class="pc-col">
-          <div class="pc-meta"><span class="pc-tag">New season</span></div>
-          <h3 class="pc-cl"><span>The street</span> <em>edit.</em></h3>
-          <figure class="pc-inset">
-            <img src="assets/palette-preview/street.webp" width="720" height="540" alt="" decoding="async">
-            <figcaption><span>Tokyo, 7am</span><span>p. 24</span></figcaption>
-          </figure>
-        </div>
+      <div class="pw-nav">
+        <span class="pw-logo"><i></i>Orrin</span>
+        <span class="pw-links"><span>Work</span><span>Studio</span><span>Journal</span></span>
+        <span class="pw-cta">Book a call</span>
       </div>
-      <div class="pc-foot">
-        <div class="pc-row"><img src="assets/palette-preview/fabric.webp" width="480" height="462" alt="" decoding="async"><p><span>Texture</span> <span>over trend</span></p></div>
-        <div class="pc-end"><span class="pc-bars">${BARS_.map((w, i) => `<i style="width:${w}px${i % 2 ? ";opacity:0" : ""}"></i>`).join("")}</span><span class="pc-price"><span>Issue 07</span><span>DEC 2026</span></span></div>
+      <div class="pw-hero">
+        <span class="pw-kicker"><i></i>New · Spring collection</span>
+        <h3><span>Design that feels</span> <em>like home.</em></h3>
+        <p>A small studio making brands, sites and spaces people want to come back to.</p>
+        <div class="pw-btns"><span class="pw-b1">Start a project</span><span class="pw-b2">See our work ${ARROW_}</span></div>
+      </div>
+      <div class="pw-row">
+        <figure class="pw-photo"><img src="assets/palette-preview/street.webp" width="720" height="540" alt="" decoding="async"><figcaption><i></i>Shot in Tokyo</figcaption></figure>
+        <div class="pw-stats">
+          <b>98%</b><span>Client return rate</span>
+          <div class="pw-bars">${BARS_.map((h, i) => `<i style="height:${h}%"${i === BARS_.length - 1 ? ' class="is-hi"' : ""}></i>`).join("")}</div>
+          <small>Projects a month</small>
+        </div>
       </div>`;
     const rolesOf = colors => {
       const idx = colors.map((c, i) => i);
@@ -2912,9 +2915,9 @@
       v.setProperty("--bg", bg); v.setProperty("--ink", ink); v.setProperty("--pri", pri); v.setProperty("--on-pri", inkOn(pri));
       v.setProperty("--acc", acc); v.setProperty("--on-acc", inkOn(acc)); v.setProperty("--surf", surf);
       v.setProperty("--on-surf", ratio(surf, bg) > ratio(surf, ink) ? bg : ink);
-      // The masthead and "edit." need to read on the ground: primary when it has the contrast, else accent, else ink
+      // The italic headline words need to read on the ground: primary when it has the contrast, else accent, else ink
       v.setProperty("--head", [pri, acc].find(x => ratio(x, bg) >= 3) || ink);
-      preview.classList.add("is-cover");
+      preview.classList.add("is-web");
       return ro;
     };
     const drawGen = () => {
