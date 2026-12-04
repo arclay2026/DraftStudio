@@ -5042,3 +5042,7 @@ main:has(> .pl-sky) + .footer { margin-top: 0; }
 
 /* Pricing cards: the thin line above the feature list runs edge to edge */
 .pl ul { margin-inline: -22px !important; padding-inline: 22px !important; }
+
+/* Line above Settings runs edge to edge of the side menu, past its 10px side padding */
+.side-foot { position: relative; border-top: 0; }
+.side-foot::before { content: ""; position: absolute; top: 0; inset-inline: -10px; height: 1px; background: var(--border); pointer-events: none; }
