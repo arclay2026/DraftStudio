@@ -218,7 +218,7 @@ window.DSCanvas = function (kit) {
       ["Rulers", "shift+R", "toggle:rulers", "rulers"], ["Guides", "mod+;", "toggle:guides", "guides"], ["Lock Guides", "mod+alt+;", "toggle:lockGuides", "lockGuides"], ["Clear Guides", "", "clear-guides"], "-",
       ["Grid", "mod+'", "toggle:grid", "grid"], ["Snap to Grid", "mod+shift+'", "toggle:snapGrid", "snapGrid"], ["Smart Guides", "mod+U", "toggle:smart", "smart"], ["Snap to Whole Pixels", "", "toggle:pixel", "pixel"], "-",
       ["Minimap", "", "toggle:mini", "mini"], ["Artboard Names", "", "toggle:names", "names"], ["Light Interface", "", "toggle:light", "light"]]],
-    ["Help", [["Command Palette", "mod+K", "palette"], ["Keyboard Shortcuts", "mod+/", "shortcuts"], "-", ["Design Basics course", "", "learn"], ["About Canvas", "", "about"]]]
+    ["Help", [["Command Palette", "mod+K", "palette"], ["Keyboard Shortcuts", "mod+/", "shortcuts"], "-", ["Design Basics course", "", "learn"], ["About Playground", "", "about"]]]
   ];
 
   /* =====================================================================
@@ -3608,7 +3608,7 @@ window.DSCanvas = function (kit) {
       case "prefs": prefsDialog(); break;
       case "shortcuts": shortcutsDialog(); break;
       case "palette": openPalette(); break;
-      case "about": openDialog("About Canvas", `<div class="cx-about">${MARK_SVG}<p>Canvas is Drafty Labs's free design studio. It runs entirely in your browser: nothing is uploaded, and your work autosaves on this device.</p><p class="cx-note">Built with Fabric.js and paper.js (MIT licence).</p></div>`); break;
+      case "about": openDialog("About Playground", `<div class="cx-about">${MARK_SVG}<p>Playground is Drafty Labs's free design studio. It runs entirely in your browser: nothing is uploaded, and your work autosaves on this device.</p><p class="cx-note">Built with Fabric.js and paper.js (MIT licence).</p></div>`); break;
       case "learn": location.href = "learn.html"; break;
       case "close-dialog": closeDialog(); break;
       case "undo": step(-1); break;

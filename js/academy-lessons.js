@@ -131,7 +131,7 @@
     ],
     mistakes: ["Using three or more fonts in one design.", "Body text smaller than 16 px on a screen.", "Paragraphs stretched across the whole width of a wide screen.", "Writing headlines in ALL CAPS with no extra letter spacing.", "Centring long paragraphs: centred text is fine for one or two lines only."],
     recap: ["Learn the five guide lines: ascender, cap height, x-height, baseline, descender.", "Serif feels classic, sans-serif modern, monospace technical, display loud.", "Pick sizes from a type scale, with 16 px body text.", "Set body line height to about 1.5 and keep lines to 45 to 75 characters.", "Pair two clearly different fonts, or one family in two weights."],
-    practise: ["canvas.html", "Practise in Canvas", "Add a heading and a paragraph, then try different fonts from the font menu. Aim for clear contrast between the two."]
+    practise: ["canvas.html", "Practise in Playground", "Add a heading and a paragraph, then try different fonts from the font menu. Aim for clear contrast between the two."]
   },
   {
     key: "layout", title: "Layout", time: "8 min read",
@@ -152,7 +152,7 @@
         body: [
           "Just as with font sizes, picking every gap by eye (13 px here, 18 px there) makes a design feel slightly off. Instead, choose a <b>spacing scale</b>: a short list of numbers, usually multiples of 4 or 8, such as 4, 8, 16, 24, 32, 48 and 64.",
           "Use only these numbers for padding, margins and gaps. Small numbers (4, 8) go between things that belong tightly together, like an icon and its label. Middle numbers (16, 24) go inside cards and between paragraphs. Big numbers (48, 64) separate whole sections.",
-          "Design tools like Figma, and the Canvas here, let you nudge objects by exact amounts, which makes a scale easy to stick to."
+          "Design tools like Figma, and the Playground here, let you nudge objects by exact amounts, which makes a scale easy to stick to."
         ],
         fig: "layoutSpacing", caption: "A spacing scale, and a card where every gap is 16 or 24."
       },
@@ -186,7 +186,7 @@
     ],
     mistakes: ["Placing elements by eye instead of on a grid.", "Using a different gap size everywhere.", "Mixing left, centre and right alignment in one design.", "Filling every empty space with more content.", "Text running right up to the edge of the page or a card."],
     recap: ["Place content on columns; respect the margins and gutters.", "Choose gaps from a spacing scale, like 4, 8, 16, 24, 32, 48, 64.", "Line things up along one shared edge.", "Small gaps inside groups, big gaps between them.", "White space makes designs feel calm and premium."],
-    practise: ["canvas.html", "Practise in Canvas", "Turn on the grid and smart guides from the View menu, then lay out a simple poster where every edge lines up."]
+    practise: ["canvas.html", "Practise in Playground", "Turn on the grid and smart guides from the View menu, then lay out a simple poster where every edge lines up."]
   },
   {
     key: "hierarchy", title: "Hierarchy", time: "7 min read",
@@ -240,7 +240,7 @@
     ],
     mistakes: ["Making everything big and bold, so nothing stands out.", "Two competing focal points of the same size.", "Using the accent colour on many things instead of one.", "Hiding the main button in a corner or in a weak colour."],
     recap: ["Plan a reading order: what's first, second, third.", "Size and weight rank information; make the differences obvious.", "Save your strongest colour for the one main action.", "Design along the F and Z scanning paths.", "Squint or blur to test what really stands out."],
-    practise: ["canvas.html", "Practise in Canvas", "Make a simple event poster. Write down the reading order first, then use size, weight and one accent colour to make it happen."]
+    practise: ["canvas.html", "Practise in Playground", "Make a simple event poster. Write down the reading order first, then use size, weight and one accent colour to make it happen."]
   },
   {
     key: "logos", title: "Logos", time: "8 min read",

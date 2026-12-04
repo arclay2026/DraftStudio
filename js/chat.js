@@ -365,7 +365,7 @@ window.DSChat = function (kit) {
       { at: [".menu-btn"], t: "This is your map", b: "Tap the menu for files, the studio, tools and help. Everything on the site is right there." },
       { at: ["[data-hsearch]", ".side-search", "[data-open-search]"], t: "Find anything", b: touch ? "Type what you need here: files, tools and pages all show up as you type." : `Type what you need here, or press <kbd>${mac ? "⌘" : "Ctrl"}</kbd> <kbd>K</kbd> on any page to search the whole site.` },
       { at: ["a.side-link[href^='browse.html?cat=mockups']", "a.side-link[href^='browse.html?cat=templates']"], t: "Free files", b: "Mockups, logos and templates. Free for personal and commercial work, with no sign-up and no watermark." },
-      { at: ["a.side-link[href='palettes.html']", "a.side-link[href='canvas.html']"], t: "Pro tools", b: "Design in your browser with <b>Canvas</b>, make QR codes and barcodes that look designed, and pick colour palettes in a click." },
+      { at: ["a.side-link[href='palettes.html']", "a.side-link[href='canvas.html']"], t: "Pro tools", b: "Design in your browser with <b>Playground</b>, make QR codes and barcodes that look designed, and pick colour palettes in a click." },
       { at: ["a.side-link[href='websites.html']", "a.side-link[href='pricing.html']"], t: "The studio", b: "Need a website or a logo made just for you? The studio builds them." },
       { at: ["a.side-link[href='learn.html']"], t: "Learn design", b: "Six short, free lessons. Press play and I’ll read them to you, word by word." },
       { at: ["button.set-btn"], t: "Make it yours", b: "Dark mode, six languages and bigger text all live in Settings." },

@@ -1926,7 +1926,13 @@
   "Resizing…",
   "Optimising…",
   "Client: “can you make it bigger?”",
-  "nope."
+  "nope.",
+  "Playground",
+  "Playground, a free design editor",
+  "Playground needs JavaScript turned on.",
+  "Practise in Playground",
+  "About Playground",
+  "Playground is Drafty Labs's free design studio. It runs entirely in your browser: nothing is uploaded, and your work autosaves on this device."
  ],
  "patterns": {
   "^(\\d+) files$": "$1 files",

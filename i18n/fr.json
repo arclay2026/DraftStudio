@@ -1983,7 +1983,13 @@
   "Resizing…": "Redimensionnement…",
   "Optimising…": "Optimisation…",
   "Client: “can you make it bigger?”": "Client : « vous pouvez le faire plus grand ? »",
-  "nope.": "non."
+  "nope.": "non.",
+  "Playground": "Playground",
+  "Playground, a free design editor": "Playground, un éditeur de design gratuit",
+  "Playground needs JavaScript turned on.": "Playground a besoin de JavaScript.",
+  "Practise in Playground": "S'entraîner dans Playground",
+  "About Playground": "À propos de Playground",
+  "Playground is Drafty Labs's free design studio. It runs entirely in your browser: nothing is uploaded, and your work autosaves on this device.": "Playground est le studio de design gratuit de Drafty Labs. Tout se passe dans votre navigateur : rien n'est envoyé, et votre travail s'enregistre automatiquement sur cet appareil."
  },
  "patterns": {
   "^(\\d+) files$": "$1 fichiers",

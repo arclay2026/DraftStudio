@@ -514,7 +514,7 @@
       { items: [["index.html", "Home", "home", "home"], ["browse.html", "Browse all", "browse", "browse-all"]] },
       { title: "Files", items: [["browse.html?cat=mockups", "Mockups", "mockups", "mockups"],
         ["browse.html?cat=logos", "Logos", "logos", "logos"], ["browse.html?cat=templates", "Templates", "templates", "templates"]] },
-      { title: "Create", items: [["canvas.html", "Canvas", "canvas", "canvas-mark"]] },
+      { title: "Create", items: [["canvas.html", "Playground", "canvas", "canvas-mark"]] },
       { title: "Studio", items: [["websites.html", "Websites", "websites", "websites", true]]
         .concat((DS.clientLogos || []).length ? [["portfolio.html", "Portfolio", "portfolio", "portfolio", true]] : [])
         .concat([["pricing.html", "Pricing", "pricing", "pricing"]]) },
@@ -592,7 +592,7 @@
             </div>
             <nav class="f-links" aria-label="Files">
               <h2>Files</h2>
-              <ul>${CATS.map(c => `<li><a href="browse.html?cat=${c.slug}">${c.name}</a></li>`).join("")}<li><a href="palettes.html">Palettes</a></li><li><a href="qr.html">QR Code Studio</a></li><li><a href="barcode.html">Barcode Studio</a></li><li><a href="convert.html">Image Converter</a></li><li><a href="canvas.html">Canvas</a></li></ul>
+              <ul>${CATS.map(c => `<li><a href="browse.html?cat=${c.slug}">${c.name}</a></li>`).join("")}<li><a href="palettes.html">Palettes</a></li><li><a href="qr.html">QR Code Studio</a></li><li><a href="barcode.html">Barcode Studio</a></li><li><a href="convert.html">Image Converter</a></li><li><a href="canvas.html">Playground</a></li></ul>
             </nav>
             <nav class="f-links" aria-label="Studio">
               <h2>Studio</h2>
@@ -628,7 +628,7 @@
     const cats = CATS.filter(c => !q || hit(c.name + " " + c.formats.join(" ")));
     // the site's pages and tools too, so a search finds "QR", "canvas", "pricing"…
     const PAGES = [["qr.html", "QR Code Studio", "qr", "Designed QR codes · qr code wifi whatsapp link"], ["barcode.html", "Barcode Studio", "barcode", "Barcodes · ean upc code 128 barcode"], ["convert.html", "Image Converter", "convert", "Convert and compress images · image converter compress resize jpg png webp avif heic photo"],
-      ["canvas.html", "Canvas", "canvas-mark", "Design editor · design editor draw fonts"], ["palettes.html", "Palettes", "palettes", "Colour palettes · colour color palette generator"],
+      ["canvas.html", "Playground", "canvas-mark", "Design editor · design editor draw fonts canvas playground"], ["palettes.html", "Palettes", "palettes", "Colour palettes · colour color palette generator"],
       ["learn.html", "Learn", "learn", "Design Basics course · lessons course tutorial learn"], ["websites.html", "Websites", "websites", "Websites built for business · website web design"],
       ["pricing.html", "Pricing", "pricing", "Website packages · price pricing packages store"], ["license.html", "License", "license", "Free means free · license licence commercial"]];
     const pages = q ? PAGES.filter(([, n, , k]) => hit(n + " " + k)).slice(0, 4) : [];
@@ -737,7 +737,7 @@
       ["qr.html", "QR Code Studio", "Designed QR codes", tile("qr"), "qr code wifi whatsapp link"],
       ["barcode.html", "Barcode Studio", "EAN, UPC and Code 128", tile("barcode"), "barcode ean upc code 128"],
       ["convert.html", "Image Converter", "Convert and compress images", tile("convert"), "image converter compress resize jpg png webp avif heic photo"],
-      ["canvas.html", "Canvas", "Design editor in your browser", CANVAS_MARK, "design editor draw fonts canvas"]
+      ["canvas.html", "Playground", "Design editor in your browser", CANVAS_MARK, "design editor draw fonts canvas playground"]
     ].map(([h, t, s, ic, k]) => ({ group: "Tools", t, s, ic, h, k }));
     const pages = [
       ["index.html", "Home", "Start page", "home", "home start"],
@@ -2278,7 +2278,7 @@
   const TOOLS = [
     { id: "barcode", href: "barcode.html", ic: "barcode", t: "Barcode Studio", d: "Product barcodes in six formats, each one checked before you download.", c: ["#2fe0b0", "#0e9fb8"] },
     { id: "convert", href: "convert.html", ic: "convert", t: "Image Converter", d: "JPG, PNG or WebP, smaller and resized, without uploading.", c: ["#b8f05a", "#1fa65a"] },
-    { id: "canvas", href: "canvas.html", ic: "canvas", t: "Canvas", d: "A full design editor in your browser, with 300+ fonts built in.", c: ["#7aa7ff", "#2f5dff"] },
+    { id: "canvas", href: "canvas.html", ic: "canvas", t: "Playground", d: "A full design editor in your browser, with 300+ fonts built in.", c: ["#7aa7ff", "#2f5dff"] },
     { id: "qr", href: "qr.html", ic: "qr", t: "QR Code Studio", d: "QR codes that look designed. Your colours, your logo.", c: ["#ffb36b", "#ff5f6d"] },
     { id: "palettes", href: "palettes.html", ic: "palettes", t: "Palettes", d: "36 ready-made colour palettes, or a fresh one in one tap.", c: ["#c59bff", "#6b5cff"] },
     { id: "learn", href: "learn.html", ic: "learn", t: "Learn design", d: "Six short lessons with diagrams, read aloud word by word.", c: ["#ff9cc2", "#ff6a5b"] }];
