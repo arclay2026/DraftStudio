@@ -488,6 +488,7 @@
     "qr": "M120-560v-240q0-17 11.5-28.5T160-840h240q17 0 28.5 11.5T440-800v240q0 17-11.5 28.5T400-520H160q-17 0-28.5-11.5T120-560Zm80-40h160v-160H200v160Zm-80 440v-240q0-17 11.5-28.5T160-440h240q17 0 28.5 11.5T440-400v240q0 17-11.5 28.5T400-120H160q-17 0-28.5-11.5T120-160Zm80-40h160v-160H200v160Zm320-360v-240q0-17 11.5-28.5T560-840h240q17 0 28.5 11.5T840-800v240q0 17-11.5 28.5T800-520H560q-17 0-28.5-11.5T520-560Zm80-40h160v-160H600v160Zm160 480v-80h80v80h-80ZM520-360v-80h80v80h-80Zm80 80v-80h80v80h-80Zm-80 80v-80h80v80h-80Zm80 80v-80h80v80h-80Zm80-80v-80h80v80h-80Zm0-160v-80h80v80h-80Zm80 80v-80h80v80h-80Z",
     "barcode": "M120 -800H156V-160H120ZM192 -800H264V-250H192ZM300 -800H336V-250H300ZM372 -800H480V-250H372ZM516 -800H552V-250H516ZM624 -800H696V-250H624ZM732 -800H768V-250H732ZM804 -800H840V-160H804Z",
     "convert": "M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm40-80h480L570-480 450-320l-90-120-120 160Zm-40 80v-560 560Z",
+    "watermark": "M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560ZM256 -588L391 -683L434 -622L299 -527ZM526 -588L661 -683L704 -622L569 -527ZM391 -463L526 -558L569 -497L434 -402ZM256 -338L391 -433L434 -372L299 -277ZM526 -338L661 -433L704 -372L569 -277Z",
     "canvas": "M440-80q-33 0-56.5-23.5T360-160v-160H240q-33 0-56.5-23.5T160-400v-280q0-66 47-113t113-47h440q17 0 28.5 11.5T800-800v400q0 33-23.5 56.5T720-320H600v160q0 33-23.5 56.5T520-80h-80ZM240-560h480v-200h-40v120q0 17-11.5 28.5T640-600q-17 0-28.5-11.5T600-640v-120h-40v40q0 17-11.5 28.5T520-680q-17 0-28.5-11.5T480-720v-40H320q-33 0-56.5 23.5T240-680v120Zm0 160h480v-80H240v80Zm0 0v-80 80Z",
     "websites": "M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-400H160v400Z",
     "portfolio": "M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h207q16 0 30.5 6t25.5 17l57 57h320q33 0 56.5 23.5T880-640v400q0 33-23.5 56.5T800-160H160Zm0-80h640v-400H447l-80-80H160v480Zm0 0v-480 480Z",
@@ -502,7 +503,7 @@
   // Canvas keeps its own mark in the menu: the four-petal logo from the Canvas editor, one petal in blue
   const CANVAS_MARK = `<svg class="side-mark" viewBox="107 107 786 786" aria-hidden="true"><path d="M490.39,820.79c-8.01,0,-15.98,-0.3,-23.85,-0.9,-152.81,-11.59,-274.85,-133.61,-286.43,-286.43,-0.6,-7.88,-0.9,-15.85,-0.9,-23.85,106.74,0,176.84,0,222.92,12.53,21.1,5.77,37.16,14.12,49.39,26.35,12.23,12.23,20.58,28.29,26.35,49.39v0.04c12.53,46.08,12.53,116.17,12.53,222.87Z" fill="currentColor"/><path d="M490.39,179.21c0,106.7,0,176.8,-12.53,222.87v0.04c-5.77,21.1,-14.12,37.16,-26.35,49.39,-12.23,12.23,-28.29,20.58,-49.39,26.35,-46.08,12.53,-116.17,12.53,-222.92,12.53,0,-8.01,0.3,-15.98,0.9,-23.85C191.7,313.73,313.73,191.7,466.54,180.11c7.88,-0.6,15.85,-0.9,23.85,-0.9Z" fill="currentColor"/><path d="M820.79,509.61c0,8.01,-0.3,15.98,-0.9,23.85,-11.59,152.81,-133.61,274.85,-286.43,286.43,-7.88,0.6,-15.85,0.9,-23.85,0.9,0,-106.7,0,-176.8,12.53,-222.87,5.73,-21.1,14.12,-37.2,26.35,-49.43,12.23,-12.23,28.29,-20.58,49.39,-26.35,46.08,-12.53,116.17,-12.53,222.92,-12.53Z" fill="currentColor"/><path d="M820.79,490.39c-106.74,0,-176.84,0,-222.92,-12.53,-21.1,-5.77,-37.16,-14.12,-49.39,-26.35,-12.23,-12.23,-20.63,-28.33,-26.35,-49.43v-0.04c-12.53,-46.08,-12.53,-116.17,-12.53,-222.83,8.01,0,15.98,0.3,23.85,0.9,152.81,11.59,274.85,133.61,286.43,286.43,0.6,7.88,0.9,15.85,0.9,23.85Z" fill="#1f7aff"/></svg>`;
   // The Tools in the menu: their original line icons, white on a small tile in each tool's own colours
-  const TOOL_TILE = { palettes: ["#c59bff", "#6b5cff"], qr: ["#ffb36b", "#ff5f6d"], barcode: ["#2fe0b0", "#0e9fb8"], convert: ["#b8f05a", "#1fa65a"] };
+  const TOOL_TILE = { palettes: ["#c59bff", "#6b5cff"], qr: ["#ffb36b", "#ff5f6d"], barcode: ["#2fe0b0", "#0e9fb8"], convert: ["#b8f05a", "#1fa65a"], watermark: ["#ff8fab", "#e8336d"] };
   const sideTile = id => `<span class="side-tile" style="--t1:${TOOL_TILE[id][0]};--t2:${TOOL_TILE[id][1]}" aria-hidden="true"><svg viewBox="0 -960 960 960" fill="currentColor"><path d="${SIDE_ICONS[id]}"/></svg></span>`;
   const sideIcon = id => id === "canvas-mark" ? CANVAS_MARK : T3[id] && document.getElementById("t3-defs") ? `<svg class="t3" viewBox="0 0 120 120" aria-hidden="true"><use href="#t3-i-${T3[id]}"/></svg>`
     : `<svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="${SIDE_ICONS[id]}"/></svg>`;
@@ -518,7 +519,7 @@
       { title: "Studio", items: [["websites.html", "Websites", "websites", "websites", true]]
         .concat((DS.clientLogos || []).length ? [["portfolio.html", "Portfolio", "portfolio", "portfolio", true]] : [])
         .concat([["pricing.html", "Pricing", "pricing", "pricing"]]) },
-      { title: "Tools", fold: true, items: [["palettes.html", "Palettes", "palettes", "palettes"], ["qr.html", "QR Code Studio", "qr", "qr"], ["barcode.html", "Barcode Studio", "barcode", "barcode"], ["convert.html", "Image Converter", "convert", "convert"]] },
+      { title: "Tools", fold: true, items: [["palettes.html", "Palettes", "palettes", "palettes"], ["qr.html", "QR Code Studio", "qr", "qr"], ["barcode.html", "Barcode Studio", "barcode", "barcode"], ["convert.html", "Image Converter", "convert", "convert"], ["watermark.html", "Watermark Studio", "watermark", "watermark", true]] },
       { title: "Help", items: [["learn.html", "Learn", "learn", "learn"], ["license.html", "License", "license", "license"]] }
     ];
     // A fifth `true` marks a page as new: it gets a NEW badge (a dot when the menu is folded)
@@ -592,7 +593,7 @@
             </div>
             <nav class="f-links" aria-label="Files">
               <h2>Files</h2>
-              <ul>${CATS.map(c => `<li><a href="browse.html?cat=${c.slug}">${c.name}</a></li>`).join("")}<li><a href="palettes.html">Palettes</a></li><li><a href="qr.html">QR Code Studio</a></li><li><a href="barcode.html">Barcode Studio</a></li><li><a href="convert.html">Image Converter</a></li><li><a href="canvas.html">Playground</a></li></ul>
+              <ul>${CATS.map(c => `<li><a href="browse.html?cat=${c.slug}">${c.name}</a></li>`).join("")}<li><a href="palettes.html">Palettes</a></li><li><a href="qr.html">QR Code Studio</a></li><li><a href="barcode.html">Barcode Studio</a></li><li><a href="convert.html">Image Converter</a></li><li><a href="watermark.html">Watermark Studio</a></li><li><a href="canvas.html">Playground</a></li></ul>
             </nav>
             <nav class="f-links" aria-label="Studio">
               <h2>Studio</h2>
@@ -627,7 +628,7 @@
     const its = items.filter(it => !q || hit([it.title, it.category, (it.tags || []).join(" "), formatsOf(it).join(" ")].join(" "))).slice(0, 6);
     const cats = CATS.filter(c => !q || hit(c.name + " " + c.formats.join(" ")));
     // the site's pages and tools too, so a search finds "QR", "canvas", "pricing"…
-    const PAGES = [["qr.html", "QR Code Studio", "qr", "Designed QR codes · qr code wifi whatsapp link"], ["barcode.html", "Barcode Studio", "barcode", "Barcodes · ean upc code 128 barcode"], ["convert.html", "Image Converter", "convert", "Convert and compress images · image converter compress resize jpg png webp avif heic photo"],
+    const PAGES = [["qr.html", "QR Code Studio", "qr", "Designed QR codes · qr code wifi whatsapp link"], ["barcode.html", "Barcode Studio", "barcode", "Barcodes · ean upc code 128 barcode"], ["convert.html", "Image Converter", "convert", "Convert and compress images · image converter compress resize jpg png webp avif heic photo"], ["watermark.html", "Watermark Studio", "watermark", "Watermark your photos · watermark logo copyright protect photo name stamp"],
       ["canvas.html", "Playground", "canvas-mark", "Design editor · design editor draw fonts canvas playground"], ["palettes.html", "Palettes", "palettes", "Colour palettes · colour color palette generator"],
       ["learn.html", "Learn", "learn", "Design Basics course · lessons course tutorial learn"], ["websites.html", "Websites", "websites", "Websites built for business · website web design"],
       ["pricing.html", "Pricing", "pricing", "Website packages · price pricing packages store"], ["license.html", "License", "license", "Free means free · license licence commercial"]];
@@ -737,6 +738,7 @@
       ["qr.html", "QR Code Studio", "Designed QR codes", tile("qr"), "qr code wifi whatsapp link"],
       ["barcode.html", "Barcode Studio", "EAN, UPC and Code 128", tile("barcode"), "barcode ean upc code 128"],
       ["convert.html", "Image Converter", "Convert and compress images", tile("convert"), "image converter compress resize jpg png webp avif heic photo"],
+      ["watermark.html", "Watermark Studio", "Watermark your photos", tile("watermark"), "watermark logo copyright protect photo name stamp"],
       ["canvas.html", "Playground", "Design editor in your browser", CANVAS_MARK, "design editor draw fonts canvas playground"]
     ].map(([h, t, s, ic, k]) => ({ group: "Tools", t, s, ic, h, k }));
     const pages = [
@@ -2276,6 +2278,7 @@
      page's own panel (QR → Barcode, Barcode → QR, Palettes → Canvas, Learn → Palettes, a file → Canvas or
      Palettes), and one in the sidebar above Settings. Closing either hides that tool's card for good. */
   const TOOLS = [
+    { id: "watermark", href: "watermark.html", ic: "watermark", t: "Watermark Studio", d: "Your name or logo across your photos, as a clean pattern.", c: ["#ff8fab", "#e8336d"] },
     { id: "barcode", href: "barcode.html", ic: "barcode", t: "Barcode Studio", d: "Product barcodes in six formats, each one checked before you download.", c: ["#2fe0b0", "#0e9fb8"] },
     { id: "convert", href: "convert.html", ic: "convert", t: "Image Converter", d: "JPG, PNG or WebP, smaller and resized, without uploading.", c: ["#b8f05a", "#1fa65a"] },
     { id: "canvas", href: "canvas.html", ic: "canvas", t: "Playground", d: "A full design editor in your browser, with 300+ fonts built in.", c: ["#7aa7ff", "#2f5dff"] },
@@ -2310,6 +2313,12 @@
     } else if (id === "palettes") {
       const o = [.55, .42, .3, .2, .12, .2, .3, .42, .55];
       for (let c = 0; c < 9; c++) for (let r = 0; r < 7; r++) s += sq(c * 11 + .5, r * 11 + 1.5, 9.5, 2.6, o[c] * (.55 + .45 * Math.abs(3 - r) / 3));
+    } else if (id === "watermark") {
+      // a watermark's own pattern: short slanted marks in staggered rows
+      for (let r = 0; r < 9; r++) for (let c = -1; c < 7; c++) {
+        const x = c * 16 + (r % 2 ? 8 : 0) + 2, y = r * 9 + 3;
+        s += `<rect x="${x}" y="${y}" width="10" height="2.6" rx="1.3" fill="#fff" fill-opacity="${+(.22 + rnd() * .2).toFixed(2)}" transform="rotate(-30 ${x + 5} ${y + 1.3})"/>`;
+      }
     } else if (id === "learn") {
       s = `<rect x="4" y="8" width="40" height="5" rx="2.5" fill="#fff" fill-opacity=".4"/><rect x="52" y="8" width="34" height="5" rx="2.5" fill="#fff" fill-opacity=".4"/>`;
       for (let y = 20; y < 80; y += 6) for (const x of [4, 52]) { const w = 40 * (y % 30 === 2 ? .55 : .7 + rnd() * .3); s += `<rect x="${x}" y="${y}" width="${+w.toFixed(1)}" height="2.6" rx="1.3" fill="#fff" fill-opacity=".28"/>`; }
@@ -2343,6 +2352,8 @@
     const SPOTS = {
       "qr.html": { id: "barcode", at: () => $(".qs-panel"), how: "prepend", d: "Barcodes for products and packaging, in six formats." },
       "barcode.html": { id: "qr", at: () => $(".qs-panel"), how: "prepend", d: "For links, Wi-Fi and contacts, in your colours and logo." },
+      "convert.html": { id: "watermark", at: () => $(".qs-panel"), how: "prepend", d: "Put your name or logo on your photos before you share them." },
+      "watermark.html": { id: "convert", at: () => $(".qs-panel"), how: "prepend", d: "Make the watermarked files smaller, or change their format." },
       "palettes.html": { id: "canvas", at: () => $(".pg-actions"), how: "after", d: "Put this palette to work in a full design editor." },
       "learn.html": { id: "palettes", at: () => $("[data-academy]"), how: "after", d: "Practise the colour lesson with 36 ready-made palettes." },
       "item.html": logoish ? { id: "palettes", at: () => item, how: "append", d: "Find the colours for your logo in 36 ready-made palettes." }
@@ -3209,6 +3220,12 @@
     if (window.ImageConverter) window.ImageConverter({ $, $$, esc, toast });
   }
 
+  /* ---------- Watermark Studio (watermark.html) ---------- */
+  // The tool lives in js/watermark-studio.js; it gets the shared helpers from here.
+  function watermark() {
+    if (window.WatermarkStudio) window.WatermarkStudio({ $, $$, esc, toast });
+  }
+
   /* ---------- Settings (gear in the header) ---------- */
   // Each preference lives in localStorage as "ds-<name>"; leaving the default
   // removes the key. The head of every page applies theme and text size before
@@ -3492,6 +3509,7 @@
       if (el.matches("[data-qs-dl]")) return track("download/qr-code", "QR code download");
       if (el.matches("[data-bs-dl]")) return track("download/barcode", "Barcode download");
       if (el.matches("[data-ic-all], .ic-dl")) return track("download/image-converter", "Image converter download");
+      if (el.matches("[data-wm-dl]")) return track("download/watermark", "Watermark download");
       if (el.matches("[data-pg-png], [data-pal-png]")) return track("download/palette-png", "Palette download");
       if (el.matches("a[download], .dlx-go, .dl-all") || href.includes("drive.google.com")) return track(`download/${fileOf(el) || id || "file"}`, "File download");
     }, true);
@@ -3520,7 +3538,7 @@
   chrome();
   topNav();
   settings();
-  ({ home, browse, item, palettes, qr, barcode, convert, learn, license, canvas }[page] || (() => {}))();
+  ({ home, browse, item, palettes, qr, barcode, convert, watermark, learn, license, canvas }[page] || (() => {}))();
   if (page === "palettes") gradients();
   enhanceSelects();
   sliders();

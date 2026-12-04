@@ -38,6 +38,7 @@ window.DSChat = function (kit) {
     price: ["free", "price", "cost", "pay", "how much", "gratuit", "gratis", "prix", "precio", "preco", "مجان", "سعر", "免费", "价格", "多少钱"],
     qr: ["qr"],
     convert: ["convert", "compress", "resize", "reduce the size", "make it smaller", "smaller file", "file size", "heic", "to jpg", "to png", "to webp", "jpg to", "png to", "webp to", "convertir", "compresser", "redimension", "comprimir", "converter", "تحويل", "ضغط", "تصغير", "转换", "压缩", "格式转换"],
+    watermark: ["add a watermark", "add watermark", "add my watermark", "watermark my", "watermark a photo", "watermark photo", "watermark image", "watermark your", "watermark maker", "watermark tool", "watermark studio", "put my logo on", "protect my photos", "protect my images", "filigrane", "marca de agua", "marca d'água", "marca d'agua", "علامة مائية", "加水印", "添加水印"],
     barcode: ["barcode", "bar code", "ean-13", "ean13", "ean-8", "upc-a", "upc code", "code 128", "code128", "code 39", "itf-14", "code-barre", "codigo de barras", "código de barras", "باركود", "条形码", "条码"],
     palette: ["palette", "colour", "color", "paleta", "couleur", "cores", "لون", "ألوان", "配色", "颜色", "调色"],
     open: ["open", "what is", "which app", "what app", "edit", "ouvr", "abr", "edit", "يفت", "فتح", "تعديل", "打开", "编辑", "什么是"]
@@ -131,6 +132,7 @@ window.DSChat = function (kit) {
       return say(lines, [{ type: "files", ids: found.slice(0, 4).map(i => i.id) }]);
     }
     if (has(q, KW.price)) return say(["Everything marked Free costs nothing. No sign-up, no watermark.", "Exclusive logos are the exception: they're sold once, with full rights to the buyer."], [{ type: "links", keys: ["browse"] }]);
+    if (has(q, KW.watermark)) return say("Watermark Studio puts your name or your logo across your photos, as a clean pattern, a band, one big mark or a small corner signature. Drop in a logo and it turns white, ready to use. It works on many images at once, right in your browser, so nothing is uploaded.", [{ type: "links", keys: ["watermark"] }]);
     if (has(q, KW.convert)) return say("The Image Converter turns images into JPG, PNG or WebP, compresses them to a quality or a target file size, and resizes them, many at once. It runs in your browser, so your images are never uploaded.", [{ type: "links", keys: ["convert"] }]);
     if (has(q, KW.barcode)) return say("Barcode Studio makes EAN-13, UPC-A, EAN-8, Code 128, Code 39 and ITF-14 barcodes. It adds the check digit for you and scan-checks every design live. For shop products, the number itself must be registered with GS1.", [{ type: "links", keys: ["barcode"] }]);
     if (has(q, KW.qr)) return say("QR Code Studio lets you design a QR code dot by dot, add your logo, and download it. Every design is scan-checked live.", [{ type: "links", keys: ["qr"] }]);
@@ -181,6 +183,7 @@ window.DSChat = function (kit) {
     qr: ["qr.html", "Open QR Code Studio", "ui-qr"],
     barcode: ["barcode.html", "Open Barcode Studio", "ui-barcode"],
     convert: ["convert.html", "Open Image Converter", "image"],
+    watermark: ["watermark.html", "Open Watermark Studio", "image"],
     license: ["license.html", "Read the license", "file"],
     learn: ["learn.html", "Learn about formats", "lightbulb"],
     mockups: ["browse.html?cat=mockups", "Browse mockups", "t-shirt"],
