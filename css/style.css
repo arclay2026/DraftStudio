@@ -5212,3 +5212,17 @@ main:has(> .pl-sky) + .footer { margin-top: 0; }
   :root:not([data-theme="light"]) .wm [data-set="layout"] .qs-tile-art {
     --wi-bg: #2b2c31; --wi-sun: #4a4c54; --wi-h1: #3a3c43; --wi-h2: #45474f; --wi-ink: #fff; --wi-band: rgba(255, 255, 255, .2); --wi-line: rgba(255, 255, 255, .08); }
 }
+
+/* ---------- 404: a plain page for any missing address ---------- */
+.nf-page { min-height: 100vh; background: var(--bg); }
+.nf { display: flex; flex-direction: column; align-items: center; width: min(600px, 100%); margin: 0 auto; padding: clamp(48px, 9vh, 96px) 20px 64px; text-align: center; }
+.nf-code { margin: 0 0 clamp(36px, 6vh, 56px); font: 300 clamp(88px, 14vw, 120px)/1 var(--font-display); letter-spacing: -.04em; color: var(--fg); }
+.nf-lead { margin: 0 0 16px; font-size: calc(17px * var(--ts)); font-weight: 600; letter-spacing: -.01em; color: var(--fg); }
+.nf-text { margin: 0; max-width: 460px; color: var(--mute); font-size: calc(15px * var(--ts)); line-height: 1.6; text-wrap: balance; }
+.nf-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; margin-top: 40px; font-size: calc(13px * var(--ts)); }
+.nf-links a { color: var(--mute); transition: color .2s; }
+.nf-links a:hover { color: var(--fg); }
+.nf-links span { width: 18px; height: 1px; background: var(--border-2); }
+.nf-mark { display: block; margin-top: 44px; color: var(--soft); transition: color .2s; }
+.nf-mark:hover { color: var(--mute); }
+.nf-mark svg { display: block; width: 30px; height: 30px; }

@@ -2015,7 +2015,10 @@
   "Start brief",
   "Start a new design?",
   "What's on the canvas now will be cleared. You can undo it.",
-  "Start new"
+  "Start new",
+  "There isn't a page at this address.",
+  "The link may be out of date, or the address may have a typo.",
+  "Page not found · Drafty Labs"
  ],
  "patterns": {
   "^(\\d+) files$": "$1 files",

@@ -2072,7 +2072,10 @@
   "Start brief": "Começar briefing",
   "Start a new design?": "Começar um novo design?",
   "What's on the canvas now will be cleared. You can undo it.": "O que está na tela agora será apagado. Você pode desfazer.",
-  "Start new": "Começar"
+  "Start new": "Começar",
+  "There isn't a page at this address.": "Não há nenhuma página neste endereço.",
+  "The link may be out of date, or the address may have a typo.": "O link pode estar desatualizado ou o endereço pode ter um erro de digitação.",
+  "Page not found · Drafty Labs": "Página não encontrada · Drafty Labs"
  },
  "patterns": {
   "^(\\d+) files$": "$1 arquivos",

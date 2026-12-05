@@ -2072,7 +2072,10 @@
   "Start brief": "开始任务",
   "Start a new design?": "新建设计？",
   "What's on the canvas now will be cleared. You can undo it.": "画布上的现有内容将被清除。可以撤销。",
-  "Start new": "新建"
+  "Start new": "新建",
+  "There isn't a page at this address.": "此地址没有页面。",
+  "The link may be out of date, or the address may have a typo.": "链接可能已过期，或者地址有拼写错误。",
+  "Page not found · Drafty Labs": "找不到页面 · Drafty Labs"
  },
  "patterns": {
   "^(\\d+) files$": "$1 个文件",

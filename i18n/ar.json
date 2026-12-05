@@ -2072,7 +2072,10 @@
   "Start brief": "بدء الموجز",
   "Start a new design?": "بدء تصميم جديد؟",
   "What's on the canvas now will be cleared. You can undo it.": "سيُمسح ما على اللوحة الآن. يمكنك التراجع.",
-  "Start new": "بدء جديد"
+  "Start new": "بدء جديد",
+  "There isn't a page at this address.": "لا توجد صفحة على هذا العنوان.",
+  "The link may be out of date, or the address may have a typo.": "ربما يكون الرابط قديمًا، أو في العنوان خطأ مطبعي.",
+  "Page not found · Drafty Labs": "الصفحة غير موجودة · Drafty Labs"
  },
  "patterns": {
   "^(\\d+) files$": "$1 ملفات",
