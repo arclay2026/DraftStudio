@@ -5200,3 +5200,13 @@ main:has(> .pl-sky) + .footer { margin-top: 0; }
   .wm-export .sel-btn { min-width: 0; width: 100%; }
   .wm-fonts { gap: 4px; }
 }
+
+/* Pattern tiles: a little photo with the pattern on it, white by day and charcoal by night */
+.wm [data-set="layout"] .qs-tile-art { width: 46px; height: 34px;
+  --wi-bg: #fff; --wi-sun: #e6e7ec; --wi-h1: #e9eaee; --wi-h2: #dcdee3; --wi-ink: #26272c; --wi-band: rgba(38, 39, 44, .14); --wi-line: rgba(0, 0, 0, .06); }
+:root[data-theme="dark"] .wm [data-set="layout"] .qs-tile-art {
+  --wi-bg: #2b2c31; --wi-sun: #4a4c54; --wi-h1: #3a3c43; --wi-h2: #45474f; --wi-ink: #fff; --wi-band: rgba(255, 255, 255, .2); --wi-line: rgba(255, 255, 255, .08); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .wm [data-set="layout"] .qs-tile-art {
+    --wi-bg: #2b2c31; --wi-sun: #4a4c54; --wi-h1: #3a3c43; --wi-h2: #45474f; --wi-ink: #fff; --wi-band: rgba(255, 255, 255, .2); --wi-line: rgba(255, 255, 255, .08); }
+}
