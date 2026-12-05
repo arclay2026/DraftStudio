@@ -386,7 +386,8 @@
         S.sizes[L.layout] = L.size;
         return changed(false);
       }
-      if (e.target.closest("[data-wm-logo-pick]")) { e.preventDefault(); logoInput.click(); }
+      // the picker's own click comes back through here too: leave that one alone, or it gets cancelled
+      if (e.target !== logoInput && e.target.closest("[data-wm-logo-pick]")) { e.preventDefault(); logoInput.click(); }
     });
     root.addEventListener("input", e => {
       const k = e.target.dataset && e.target.dataset.k;
