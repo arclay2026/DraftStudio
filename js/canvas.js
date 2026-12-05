@@ -319,6 +319,35 @@ window.DSCanvas = function (kit) {
     cornerSize: 7, cornerStyle: "rect", borderScaleFactor: 1, padding: 0, borderOpacityWhenMoving: .6
   });
   F.IText.prototype.set({ editingBorderColor: "#1f7aff", cursorColor: "#1f7aff", selectionColor: "rgba(31, 122, 255, .3)" });
+  // The selection handles: rounded-square corners, slim pills on the edges that follow the shape when it turns,
+  // and a blue knob with a turn arrow for rotating. They draw at the same size at any zoom.
+  (() => {
+    const BLUE = "#1f7aff", rad = F.util.degreesToRadians;
+    F.Object.prototype.set({ cornerSize: 12, touchCornerSize: 28, borderScaleFactor: 1.25 });
+    const lift = ctx => { ctx.shadowColor = "rgba(16, 24, 40, .2)"; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1; };
+    const chip = (ctx, l, t, angle, w, h, r) => {
+      ctx.save(); ctx.translate(l, t); ctx.rotate(angle); lift(ctx);
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, r); ctx.fill();
+      ctx.shadowColor = "transparent"; ctx.strokeStyle = BLUE; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+    };
+    const corner = (ctx, l, t, s, o) => chip(ctx, l, t, rad(o.angle || 0), 10, 10, 3);
+    const edge = sideways => (ctx, l, t, s, o) => chip(ctx, l, t, rad(o.angle || 0) + (sideways ? Math.PI / 2 : 0), 16, 6, 3);
+    const turn = (ctx, l, t) => {
+      ctx.save(); lift(ctx); ctx.shadowBlur = 5; ctx.fillStyle = BLUE; ctx.beginPath(); ctx.arc(l, t, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      // a circular arrow, white
+      const r = 3.9, a = -Math.PI * .15, ex = l + r * Math.cos(a), ey = t + r * Math.sin(a);
+      ctx.save(); ctx.strokeStyle = ctx.fillStyle = "#fff"; ctx.lineWidth = 1.5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.arc(l, t, r, a, Math.PI * 1.35); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ex + 2.6, ey - .4); ctx.lineTo(ex - .6, ey - 2.8); ctx.lineTo(ex - .9, ey + 1.6); ctx.closePath(); ctx.fill(); ctx.restore();
+    };
+    // ordinary objects and text boxes keep separate sets of controls (a text box's side handles change its width)
+    [F.Object.prototype.controls, F.Textbox && F.Textbox.prototype.controls].filter(Boolean).forEach(C => {
+      ["tl", "tr", "bl", "br"].forEach(k => { if (C[k]) C[k].render = corner; });
+      ["mt", "mb"].forEach(k => { if (C[k]) C[k].render = edge(false); });
+      ["ml", "mr"].forEach(k => { if (C[k]) C[k].render = edge(true); });
+      if (C.mtr) Object.assign(C.mtr, { render: turn, withConnection: true, offsetY: -30, sizeX: 20, sizeY: 20 });
+    });
+  })();
   if (F.Canvas2dFilterBackend) F.filterBackend = new F.Canvas2dFilterBackend();
   const PROPS = ["name", "locked", "kind", "kindRadius", "anchors", "closed", "hasControls", "lockMovementX", "lockMovementY", "lockScalingX", "lockScalingY", "lockRotation", "maskShape"];
   const cv = new F.Canvas($("canvas", stage), {
