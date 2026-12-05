@@ -109,6 +109,9 @@ const urls = [
   ...PAGES.filter(f => f !== "item.html").map(f => ({ loc: SITE + (f === "index.html" ? "" : f), mod: f === "index.html" || f === "browse.html" ? latest : today })),
   ...DS.items.map(it => ({ loc: `${SITE}d/${encodeURIComponent(it.id)}.html`, mod: it.date || today, img: SITE + it.preview }))
 ];
+// 404.html is served for a missing address at any depth, so its links start from the site root
+write("404.html", read("404.html").replace(/<base href="[^"]*">/, `<base href="${new URL(SITE).pathname}">`));
+
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls.map(u => `  <url>

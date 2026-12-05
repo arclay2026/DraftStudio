@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/DraftStudio/"><!-- shown for a missing address at any depth, so links start at the site root; tools/build-seo.js keeps it in step with the site address -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found · Drafty Labs</title>
+  <meta name="description" content="This page isn't on Drafty Labs.">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="ds-version" content="202612051321">
+  <script>/* If the page scripts fail, show why on the page instead of a blank page */window.__dsErr=[];addEventListener("error",function(e){var t=e.target;__dsErr.push(t&&t.src?"Could not load "+t.src.split("/").pop():(e.message||"Error")+(e.filename?" ("+e.filename.split("/").pop().split("?")[0]+" line "+e.lineno+")":""))},true);addEventListener("load",function(){setTimeout(function(){if(!document.querySelector("[data-header]"))return;var d=document.createElement("div");d.className="ds-fail";d.innerHTML="<b>This page didn't load properly.</b><span>Please refresh. If it keeps happening, send a screenshot of this box.</span><code></code>";d.querySelector("code").textContent=(__dsErr.length?__dsErr.join(" · "):"No error was reported: the scripts may be blocked.")+" · "+navigator.userAgent;document.body.insertBefore(d,document.body.firstChild)},1500)})</script>
+  <script>/* Saved theme and text size (Settings), applied before paint */try{var t=localStorage.getItem("ds-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);if(localStorage.getItem("ds-rail")||matchMedia("(min-width: 900px) and (max-width: 1023.98px)").matches)document.documentElement.setAttribute("data-rail","");var x=localStorage.getItem("ds-text");if(x==="large"||x==="larger")document.documentElement.setAttribute("data-text",x);if(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches))document.querySelector('meta[name="theme-color"]').setAttribute("content","#121212")}catch(e){}</script>
+  <script>/* Language (Settings > Language): pick it, set lang and direction, and load its dictionary before the page script */(function(){var A=["en","fr","es","pt","ar","zh"],d=document.documentElement,L="";try{L=localStorage.getItem("ds-lang")||""}catch(e){}var Q=(location.search.match(/[?&]lang=([a-z]{2})/)||[])[1];if(A.indexOf(Q)>-1)L=Q;if(A.indexOf(L)<0){L="en";var n=navigator.languages||[navigator.language||"en"];for(var i=0;i<n.length;i++){var c=String(n[i]).slice(0,2).toLowerCase();if(A.indexOf(c)>-1){L=c;break}}}d.lang=L;d.dir=L==="ar"?"rtl":"ltr";if(L!=="en"){d.classList.add("i18n-wait");setTimeout(function(){d.classList.remove("i18n-wait")},2500);document.write('<script src="js/i18n/'+L+'.js?v=202612051321"><\/script>')}})();</script>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/favicon.svg?v=dl5" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=202612051321">
+  <style>
+    /* preview: three candidate designs, switched with ?nf=a|b|c */
+    .nf { display: grid; place-items: center; min-height: min(80vh, 780px); padding: 48px var(--edge) 64px; }
+    .nf-v { display: none; }
+    html[data-nf="a"] .nf-a, html[data-nf="b"] .nf-b, html[data-nf="c"] .nf-c { display: flex; }
+    .nf-in { flex-direction: column; align-items: center; text-align: center; width: min(560px, 100%); }
+    .nf h1 { margin: 0; font: 700 clamp(30px, 4.2vw, 46px)/1.06 var(--font-display); letter-spacing: var(--tight); text-wrap: balance; }
+    .nf p { margin: 14px 0 0; max-width: 420px; color: var(--mute); font-size: calc(15px * var(--ts)); line-height: 1.55; text-wrap: balance; }
+    .nf-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-top: 28px; }
+    .nf-code { margin-bottom: 16px; color: var(--mute); }
+    .nf-path { display: inline-block; max-width: 100%; margin-top: 18px; padding: 6px 11px; border-radius: 9px; background: var(--fill); color: var(--fg);
+      font-size: calc(12.5px * var(--ts)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nf-path:empty { display: none; }
+
+    /* B: the 404 sits on a dotted canvas, selected like an object in the Playground */
+    .nf-board { position: relative; display: grid; place-items: center; width: min(520px, 100%); aspect-ratio: 16 / 9; margin-bottom: 36px; border-radius: 28px; corner-shape: squircle;
+      background: var(--card) radial-gradient(circle, var(--dot) 1.2px, transparent 1.6px) 0 0 / 18px 18px; box-shadow: inset 0 0 0 1px var(--line); }
+    .nf-sel { position: relative; padding: 2px 16px 0; border: 1.25px solid #1f7aff; }
+    .nf-sel b { display: block; font: 800 clamp(84px, 13vw, 132px)/.92 var(--font-display); letter-spacing: -.06em; color: var(--fg); padding-inline-end: .04em; }
+    .nf-sel i { display: block; position: absolute; background: #fff; border: 1.5px solid #1f7aff; box-shadow: 0 1px 3px rgba(16, 24, 40, .2); }
+    .nf-sel .nh-c { width: 10px; height: 10px; border-radius: 3px; }
+    .nf-sel .nh-tl { left: -5.6px; top: -5.6px; } .nf-sel .nh-tr { right: -5.6px; top: -5.6px; } .nf-sel .nh-bl { left: -5.6px; bottom: -5.6px; } .nf-sel .nh-br { right: -5.6px; bottom: -5.6px; }
+    .nf-sel .nh-e { width: 16px; height: 6px; border-radius: 3px; }
+    .nf-sel .nh-mt { top: -3.6px; left: calc(50% - 8px); } .nf-sel .nh-mb { bottom: -3.6px; left: calc(50% - 8px); }
+    .nf-sel .nh-ml, .nf-sel .nh-mr { width: 6px; height: 16px; top: calc(50% - 8px); } .nf-sel .nh-ml { left: -3.6px; } .nf-sel .nh-mr { right: -3.6px; }
+    .nf-sel .nh-rot { left: calc(50% - 8.5px); top: -39px; width: 17px; height: 17px; border: 0; border-radius: 50%; background: #1f7aff; display: grid; place-items: center; box-shadow: 0 1px 5px rgba(16, 24, 40, .25); }
+    .nf-sel .nh-rot svg { width: 10px; height: 10px; }
+    .nf-sel .nh-stalk { left: calc(50% - .6px); top: -22px; width: 1.25px; height: 22px; border: 0; background: #1f7aff; box-shadow: none; }
+    .nf-sel .nh-size { left: 50%; bottom: -40px; transform: translateX(-50%); border: 0; padding: 3px 8px; border-radius: 7px; background: #1f7aff; color: #fff; box-shadow: none;
+      font: 600 11px/1.3 var(--font-body); font-style: normal; white-space: nowrap; }
+
+    /* C: search first, then places to start */
+    .nf-c { width: min(720px, 100%); }
+    .nf-search { position: relative; width: 100%; margin-top: 28px; }
+    .nf-search svg { position: absolute; inset-inline-start: 17px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); color: var(--mute); pointer-events: none; }
+    .nf-search input { width: 100%; height: 54px; padding: 0 18px 0 48px; border-radius: 18px; corner-shape: squircle; border: 1px solid var(--border); background: var(--surface);
+      color: var(--fg); font: inherit; font-size: calc(15px * var(--ts)); outline: none; transition: border-color .2s, box-shadow .2s; }
+    [dir="rtl"] .nf-search input { padding: 0 48px 0 18px; }
+    .nf-search input:focus { border-color: #1f7aff; box-shadow: 0 0 0 4px rgba(31, 122, 255, .16); }
+    .nf-h { width: 100%; margin: 40px 0 12px; text-align: start; color: var(--mute); }
+    .nf-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+    .nf-link { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 11px 12px; border-radius: 16px; corner-shape: squircle; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); text-align: start;
+      transition: background .2s, transform .25s var(--ease); }
+    .nf-link:hover { background: var(--surface-2); transform: translateY(-1px); }
+    .nf-ic { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--fill); color: var(--fg); }
+    @supports (corner-shape: squircle) { .nf-ic { corner-shape: squircle; border-radius: 16px; } }
+    .nf-ic svg { width: 19px; height: 19px; }
+    .nf-ic .side-tile { width: 36px; height: 36px; border-radius: 11px; box-shadow: none; }
+    @supports (corner-shape: squircle) { .nf-ic .side-tile { border-radius: 16px; } }
+    .nf-ic .side-tile svg { width: 19px; height: 19px; }
+    .nf-ic:has(.side-tile) { background: none; box-shadow: none; }
+    .nf-link span { display: flex; flex-direction: column; min-width: 0; }
+    .nf-link b { font-size: calc(13.5px * var(--ts)); font-weight: 600; letter-spacing: -.01em; }
+    .nf-link small { color: var(--mute); font-size: calc(12px * var(--ts)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (max-width: 640px) { .nf-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; } .nf-h { margin-top: 32px; } }
+  </style>
+  <script>document.documentElement.dataset.nf = (location.search.match(/[?&]nf=([abc])/) || [, "a"])[1];</script>
+</head>
+<body data-page="notfound">
+  <div data-header></div>
+  <noscript><div class="ds-fail"><b>This page needs JavaScript.</b><span>Turn JavaScript on, or open the page in a normal web browser.</span></div></noscript>
+
+  <main id="main" class="nf">
+    <!-- A: plain message -->
+    <div class="nf-v nf-in nf-a">
+      <span class="mono nf-code">Error 404</span>
+      <h1>This page isn't here</h1>
+      <p>The link may be out of date, or the address may have a typo.</p>
+      <code class="nf-path" data-nf-path data-no-i18n></code>
+      <div class="nf-acts">
+        <a class="btn btn-dark btn-lg" href="index.html">Go to the home page</a>
+        <a class="btn btn-lg" href="browse.html">Browse all files</a>
+      </div>
+    </div>
+
+    <!-- B: selected on a canvas -->
+    <div class="nf-v nf-in nf-b">
+      <div class="nf-board" aria-hidden="true">
+        <div class="nf-sel"><b data-no-i18n>404</b>
+          <i class="nh-stalk"></i><i class="nh-rot"><svg viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"><path d="M8.3 3.6A3.6 3.6 0 1 0 8.6 6"/><path d="M8.6 1.4v2.4H6.2" stroke-linejoin="round"/></svg></i>
+          <i class="nh-c nh-tl"></i><i class="nh-c nh-tr"></i><i class="nh-c nh-bl"></i><i class="nh-c nh-br"></i><i class="nh-e nh-mt"></i><i class="nh-e nh-mb"></i><i class="nh-e nh-ml"></i><i class="nh-e nh-mr"></i>
+          <i class="nh-size">Page not found</i>
+        </div>
+      </div>
+      <h1>This page isn't here</h1>
+      <p>The link may be out of date, or the address may have a typo.</p>
+      <div class="nf-acts">
+        <a class="btn btn-dark btn-lg" href="index.html">Go to the home page</a>
+        <a class="btn btn-lg" href="browse.html">Browse all files</a>
+      </div>
+    </div>
+
+    <!-- C: search, then places to start -->
+    <div class="nf-v nf-in nf-c">
+      <span class="mono nf-code">Error 404</span>
+      <h1>This page isn't here</h1>
+      <p>Search for what you were looking for, or start from one of these.</p>
+      <form class="nf-search" action="browse.html" role="search">
+        <svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M380-320q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l224 224q11 11 11 28t-11 28q-11 11-28 11t-28-11L532-372q-30 24-69 38t-83 14Zm0-80q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
+        <input type="search" name="q" placeholder="Search files" aria-label="Search files" autocomplete="off">
+      </form>
+      <span class="mono nf-h">Places to start</span>
+      <div class="nf-grid" data-nf-grid>
+        <a class="nf-link" href="browse.html?cat=mockups" data-ic="browse.html?cat=mockups"><i class="nf-ic"></i><span><b>Mockups</b><small>Show your work in place</small></span></a>
+        <a class="nf-link" href="browse.html?cat=logos" data-ic="browse.html?cat=logos"><i class="nf-ic"></i><span><b>Logos</b><small>Ready-made marks</small></span></a>
+        <a class="nf-link" href="browse.html?cat=templates" data-ic="browse.html?cat=templates"><i class="nf-ic"></i><span><b>Templates</b><small>Start from a layout</small></span></a>
+        <a class="nf-link" href="canvas.html" data-ic="canvas.html"><i class="nf-ic"></i><span><b>Playground</b><small>Design in your browser</small></span></a>
+        <a class="nf-link" href="palettes.html" data-ic="palettes.html"><i class="nf-ic"></i><span><b>Palettes</b><small>Colour schemes to copy</small></span></a>
+        <a class="nf-link" href="qr.html" data-ic="qr.html"><i class="nf-ic"></i><span><b>QR Code Studio</b><small>Styled QR codes</small></span></a>
+        <a class="nf-link" href="barcode.html" data-ic="barcode.html"><i class="nf-ic"></i><span><b>Barcode Studio</b><small>Print-ready barcodes</small></span></a>
+        <a class="nf-link" href="convert.html" data-ic="convert.html"><i class="nf-ic"></i><span><b>Image Converter</b><small>JPG, PNG, WebP, AVIF</small></span></a>
+        <a class="nf-link" href="watermark.html" data-ic="watermark.html"><i class="nf-ic"></i><span><b>Watermark Studio</b><small>Protect your photos</small></span></a>
+      </div>
+    </div>
+  </main>
+
+  <div data-footer></div>
+  <script src="js/mat-icons.js?v=202612051321"></script>
+  <script src="js/data.js?v=202612051321"></script>
+  <script src="js/preview-sizes.js?v=202612051321"></script>
+  <script src="js/icons.js?v=202612051321"></script>
+  <script src="js/ui-icons.js?v=202612051321"></script>
+  <script src="js/chat.js?v=202612051321"></script>
+  <script src="js/tool-icons.js?v=202612051321"></script>
+  <script src="js/site.js?v=202612051321"></script>
+  <script src="js/cursor.js?v=202612051321"></script>
+  <script>/* The address that wasn't found, and the menu's own icons for the places to start */(function(){var p=document.querySelector("[data-nf-path]");if(p)p.textContent=decodeURI(location.pathname+location.search).replace(/^\/DraftStudio/,"");document.querySelectorAll("[data-ic]").forEach(function(a){var s=document.querySelector('.side-link[href="'+a.dataset.ic+'"] > :first-child');if(s)a.querySelector(".nf-ic").appendChild(s.cloneNode(true))})})();</script>
+</body>
+</html>
