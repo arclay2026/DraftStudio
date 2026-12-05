@@ -2059,7 +2059,11 @@
   "Try Watermark Studio": "Experimente o Watermark Studio",
   "Strong": "Forte",
   "Your name": "Seu nome",
-  "© Your name": "© Seu nome"
+  "© Your name": "© Seu nome",
+  "Save photo": "Salvar foto",
+  "Ready. Tap Save once more to keep them.": "Pronto. Toque em Salvar mais uma vez para guardá-las.",
+  "Ready. Tap Save once more to keep it.": "Pronto. Toque em Salvar mais uma vez para guardá-la.",
+  "If nothing downloads, open this page in Chrome or Safari.": "Se nada for baixado, abra esta página no Chrome ou no Safari."
  },
  "patterns": {
   "^(\\d+) files$": "$1 arquivos",
@@ -2116,6 +2120,7 @@
   "^Watermarking… (\\d+) of (\\d+)$": "Aplicando a marca d'água… $1 de $2",
   "^Couldn't watermark (.+)$": "Não foi possível aplicar a marca d'água em $1",
   "^(\\d+) images couldn't be watermarked$": "Não foi possível aplicar a marca d'água em $1 imagens",
-  "^Up to (\\d+) images at a time$": "Até $1 imagens por vez"
+  "^Up to (\\d+) images at a time$": "Até $1 imagens por vez",
+  "^Save (\\d+) photos$": "Salvar $1 fotos"
  }
 }

@@ -2059,7 +2059,11 @@
   "Try Watermark Studio": "جرّب Watermark Studio",
   "Strong": "قوي",
   "Your name": "اسمك",
-  "© Your name": "© اسمك"
+  "© Your name": "© اسمك",
+  "Save photo": "احفظ الصورة",
+  "Ready. Tap Save once more to keep them.": "جاهزة. اضغط حفظ مرة أخرى للاحتفاظ بها.",
+  "Ready. Tap Save once more to keep it.": "جاهزة. اضغط حفظ مرة أخرى للاحتفاظ بها.",
+  "If nothing downloads, open this page in Chrome or Safari.": "إذا لم يتم تنزيل شيء، افتح هذه الصفحة في Chrome أو Safari."
  },
  "patterns": {
   "^(\\d+) files$": "$1 ملفات",
@@ -2116,6 +2120,7 @@
   "^Watermarking… (\\d+) of (\\d+)$": "جارٍ إضافة العلامة المائية… $1 من $2",
   "^Couldn't watermark (.+)$": "تعذّرت إضافة العلامة المائية إلى $1",
   "^(\\d+) images couldn't be watermarked$": "تعذّرت إضافة العلامة المائية إلى $1 صور",
-  "^Up to (\\d+) images at a time$": "حتى $1 صورة في كل مرة"
+  "^Up to (\\d+) images at a time$": "حتى $1 صورة في كل مرة",
+  "^Save (\\d+) photos$": "احفظ $1 صور"
  }
 }

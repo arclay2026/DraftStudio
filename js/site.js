@@ -2767,7 +2767,7 @@
       const a = document.createElement("a");
       a.href = URL.createObjectURL(b); a.download = `${slug(name)}${/palette/i.test(name) ? "" : "-palette"}.png`;
       document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      setTimeout(() => URL.revokeObjectURL(a.href), 120000);
       toast("PNG downloaded");
     });
   }
@@ -2862,7 +2862,7 @@
           rg.addColorStop(0, g.colors[i]); rg.addColorStop(1, g.colors[i] + "00");
           x.fillStyle = rg; x.fillRect(0, 0, 1600, 1000);
         });
-        cv.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = g.name.toLowerCase().replace(/\s+/g, "-") + "-gradient.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
+        cv.toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = g.name.toLowerCase().replace(/\s+/g, "-") + "-gradient.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 120000); });
       }
     });
     draw();

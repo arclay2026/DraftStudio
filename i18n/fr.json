@@ -2059,7 +2059,11 @@
   "Try Watermark Studio": "Essayez Watermark Studio",
   "Strong": "Marqué",
   "Your name": "Votre nom",
-  "© Your name": "© Votre nom"
+  "© Your name": "© Votre nom",
+  "Save photo": "Enregistrer la photo",
+  "Ready. Tap Save once more to keep them.": "C'est prêt. Touchez Enregistrer encore une fois pour les garder.",
+  "Ready. Tap Save once more to keep it.": "C'est prêt. Touchez Enregistrer encore une fois pour la garder.",
+  "If nothing downloads, open this page in Chrome or Safari.": "Si rien ne se télécharge, ouvrez cette page dans Chrome ou Safari."
  },
  "patterns": {
   "^(\\d+) files$": "$1 fichiers",
@@ -2116,6 +2120,7 @@
   "^Watermarking… (\\d+) of (\\d+)$": "Ajout du filigrane… $1 sur $2",
   "^Couldn't watermark (.+)$": "Impossible d'ajouter le filigrane à $1",
   "^(\\d+) images couldn't be watermarked$": "Impossible d'ajouter le filigrane à $1 images",
-  "^Up to (\\d+) images at a time$": "Jusqu'à $1 images à la fois"
+  "^Up to (\\d+) images at a time$": "Jusqu'à $1 images à la fois",
+  "^Save (\\d+) photos$": "Enregistrer $1 photos"
  }
 }

@@ -3430,7 +3430,7 @@ window.DSCanvas = function (kit) {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = file;
     document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    setTimeout(() => URL.revokeObjectURL(a.href), 120000);
   };
   async function renderArtboard(i, fmt, scale = 1, transparent = false) {
     const a = doc.artboards[i];

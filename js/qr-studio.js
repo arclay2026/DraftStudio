@@ -495,7 +495,7 @@
       x.drawImage(img, 0, 0, cv.width, cv.height);
       return new Promise(r => cv.toBlob(r, fmt === "jpg" ? "image/jpeg" : "image/png", .95));
     };
-    const save_ = (blob, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1500); };
+    const save_ = (blob, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 120000); };
     async function download() {
       const { fmt, px } = st.exp;
       if (fmt === "svg") { save_(new Blob([lastSVG], { type: "image/svg+xml" }), fileBase() + ".svg"); toast("SVG downloaded"); return; }

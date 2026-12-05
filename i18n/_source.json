@@ -2002,7 +2002,11 @@
   "Try Watermark Studio",
   "Strong",
   "Your name",
-  "© Your name"
+  "© Your name",
+  "Save photo",
+  "Ready. Tap Save once more to keep them.",
+  "Ready. Tap Save once more to keep it.",
+  "If nothing downloads, open this page in Chrome or Safari."
  ],
  "patterns": {
   "^(\\d+) files$": "$1 files",
@@ -2051,6 +2055,7 @@
   "^Watermarking… (\\d+) of (\\d+)$": "Watermarking… $1 of $2",
   "^Couldn't watermark (.+)$": "Couldn't watermark $1",
   "^(\\d+) images couldn't be watermarked$": "$1 images couldn't be watermarked",
-  "^Up to (\\d+) images at a time$": "Up to $1 images at a time"
+  "^Up to (\\d+) images at a time$": "Up to $1 images at a time",
+  "^Save (\\d+) photos$": "Save $1 photos"
  }
 }

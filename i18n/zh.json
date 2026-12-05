@@ -2059,7 +2059,11 @@
   "Try Watermark Studio": "试试 Watermark Studio",
   "Strong": "醒目",
   "Your name": "你的名字",
-  "© Your name": "© 你的名字"
+  "© Your name": "© 你的名字",
+  "Save photo": "保存照片",
+  "Ready. Tap Save once more to keep them.": "已就绪。再点一次保存即可留存。",
+  "Ready. Tap Save once more to keep it.": "已就绪。再点一次保存即可留存。",
+  "If nothing downloads, open this page in Chrome or Safari.": "如果没有开始下载，请在 Chrome 或 Safari 中打开此页面。"
  },
  "patterns": {
   "^(\\d+) files$": "$1 个文件",
@@ -2116,6 +2120,7 @@
   "^Watermarking… (\\d+) of (\\d+)$": "正在添加水印… 第 $1 张，共 $2 张",
   "^Couldn't watermark (.+)$": "无法为 $1 添加水印",
   "^(\\d+) images couldn't be watermarked$": "有 $1 张图片无法添加水印",
-  "^Up to (\\d+) images at a time$": "一次最多 $1 张图片"
+  "^Up to (\\d+) images at a time$": "一次最多 $1 张图片",
+  "^Save (\\d+) photos$": "保存 $1 张照片"
  }
 }

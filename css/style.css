@@ -5193,9 +5193,10 @@ main:has(> .pl-sky) + .footer { margin-top: 0; }
 }
 @media (max-width: 599.98px) {
   .wm-looks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
-  .wm-export { flex-wrap: nowrap; }
-  .wm-export .sel-wrap { flex: 0 0 auto; }
-  .wm-export .sel-btn { min-width: 0; width: 132px; }
-  .wm-export .btn-dl { min-width: 0; }
+  /* phones: the Save button gets its own full row, the format and the bin share the row under it */
+  .wm-export { flex-wrap: wrap; }
+  .wm-export .btn-dl { order: -1; flex: 1 1 100%; min-width: 0; }
+  .wm-export .sel-wrap { flex: 1 1 0; min-width: 0; }
+  .wm-export .sel-btn { min-width: 0; width: 100%; }
   .wm-fonts { gap: 4px; }
 }

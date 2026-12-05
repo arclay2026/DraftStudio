@@ -23,6 +23,13 @@
   const SAMPLE = "previews/hoodie-mockup.jpg";
   const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const MAX_AREA = isIOS ? 16777216 : 100000000;
+  // On a phone the share sheet saves straight to the gallery ("Save Image"); a download lands in Files
+  const PHONE = (() => {
+    try { return !!(navigator.share && navigator.canShare) && matchMedia("(pointer: coarse)").matches && navigator.canShare({ files: [new File(["x"], "x.jpg", { type: "image/jpeg" })] }); }
+    catch (e) { return false; }
+  })();
+  // apps that open links in their own browser, where downloads often go nowhere
+  const IN_APP = /FBAN|FBAV|Instagram|Line\/|TikTok|musical_ly|Snapchat|Pinterest/i.test(navigator.userAgent);
 
   // How each pattern lays the mark out. Each one remembers its own size.
   const LAYOUTS = {
@@ -223,7 +230,8 @@
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    // Safari on iPhone asks "Download?" first: the file has to outlive that question
+    setTimeout(() => URL.revokeObjectURL(a.href), 120000);
   };
 
   /* ---------- Zip (stored: images are already compressed) ---------- */
@@ -279,6 +287,10 @@
     const dl = $("[data-wm-dl]", root), dlLabel = $("[data-wm-dl] span", root), looksEl = $("[data-wm-looks]", root);
     const chipSrc = $("[data-wm-logo-src]", root), chipOut = $("[data-wm-logo-out]", root);
     let files = [], seq = 0, cur = null, busy = false;
+    // finished photos waiting for a tap on Save (the share sheet needs a fresh tap after the work)
+    let ready = null;
+    const readyKey = () => JSON.stringify(S) + "|" + files.map(f => f.id).join(",");
+    const fresh = () => !!ready && ready.key === readyKey() && ready.mask === mask;
     let sample = null, logo = null, mask = null;   // logo: the pixels read from the file; mask: the white mark made from them
 
     /* -- the logo: read, keyed, kept for next time -- */
@@ -354,7 +366,7 @@
       if (looksToo) { clearTimeout(looksWait); looksWait = setTimeout(renderLooks, 140); }
       paintUI();
     };
-    const changed = (looksToo = true) => { store(); refresh(looksToo); };
+    const changed = (looksToo = true) => { store(); refresh(looksToo); if (ready) drawStrip(); };
 
     root.addEventListener("click", e => {
       const s = e.target.closest("[data-set]");
@@ -405,7 +417,11 @@
         + `<button type="button" class="wm-add" data-wm-pick>${ICON_ADD}<span>${files.length ? "Add" : "Add your images"}</span></button>`;
       root.classList.toggle("has-files", files.length > 0);
       dl.disabled = busy;
-      dlLabel.textContent = !files.length ? "Add images" : files.length > 1 ? "Download all (.zip)" : "Download";
+      if (ready && !fresh()) ready = null;
+      const arrow = $(".arr path", dl); if (arrow) arrow.setAttribute("d", files.length ? "M12 4v12M6 11l6 6 6-6M5 20h14" : "M12 5v14M5 12h14");
+      dlLabel.textContent = !files.length ? "Add images"
+        : PHONE ? (files.length > 1 ? `Save ${files.length} photos` : "Save photo")
+        : files.length > 1 ? "Download all (.zip)" : "Download";
     }
     function add(fl) {
       const pick = [...fl].filter(imageish), skipped = fl.length - pick.length, room = MAX_FILES - files.length;
@@ -534,9 +550,33 @@
         return { name: `${baseName(f.file.name)}-watermarked.${ext}`, blob };
       } finally { pic.done(); }
     }
+    const asFiles = out => out.map(o => new File([o.blob], o.name, { type: o.blob.type }));
+    // hand the photos to the share sheet; false when this browser won't take them
+    async function share(out) {
+      const list = asFiles(out);
+      if (!navigator.canShare({ files: list })) return false;
+      try { await navigator.share({ files: list }); }
+      catch (e) {
+        if (e.name === "AbortError") return true;             // the sheet was closed: the photos stay ready
+        if (e.name === "NotAllowedError") { toast(out.length > 1 ? "Ready. Tap Save once more to keep them." : "Ready. Tap Save once more to keep it."); return true; }
+        return false;
+      }
+      return true;
+    }
+    async function download(out) {
+      if (out.length === 1) save(out[0].blob, out[0].name);
+      else {
+        const seen = {};
+        out.forEach(o => { const k = o.name.toLowerCase(); if (seen[k]) o.name = o.name.replace(/(\.[^.]+)$/, ` (${++seen[k]})$1`); else seen[k] = 1; });
+        save(await zip(out), "watermarked-images.zip");
+      }
+      if (IN_APP) toast("If nothing downloads, open this page in Chrome or Safari.");
+    }
     dl.addEventListener("click", async () => {
       if (!files.length) return input.click();
       if (S.mode === "logo" ? !mask : !S.text.trim()) return toast(S.mode === "logo" ? "Add your logo first" : "Type your watermark first");
+      // photos already made with these settings: straight to the share sheet, inside this tap
+      if (fresh()) { if (!(await share(ready.out))) await download(ready.out); return; }
       busy = true; dl.disabled = true; dl.classList.add("is-busy");
       const out = [], fails = [];
       for (let i = 0; i < files.length; i++) {
@@ -547,12 +587,8 @@
       }
       dl.style.setProperty("--p", "100%");
       try {
-        if (out.length === 1) save(out[0].blob, out[0].name);
-        else if (out.length) {
-          const seen = {};
-          out.forEach(o => { const k = o.name.toLowerCase(); if (seen[k]) o.name = o.name.replace(/(\.[^.]+)$/, ` (${++seen[k]})$1`); else seen[k] = 1; });
-          save(await zip(out), "watermarked-images.zip");
-        }
+        if (out.length && PHONE) { ready = { out, key: readyKey(), mask }; if (!(await share(out))) { ready = null; await download(out); } }
+        else if (out.length) await download(out);
       } catch (e) { toast("Couldn't make the zip. Try fewer images at a time."); }
       if (fails.length) toast(fails.length === 1 ? `Couldn't watermark ${fails[0]}` : `${fails.length} images couldn't be watermarked`);
       busy = false; dl.classList.remove("is-busy"); dl.style.removeProperty("--p"); drawStrip();
