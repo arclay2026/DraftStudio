@@ -2006,7 +2006,16 @@
   "Save photo",
   "Ready. Tap Save once more to keep them.",
   "Ready. Tap Save once more to keep it.",
-  "If nothing downloads, open this page in Chrome or Safari."
+  "If nothing downloads, open this page in Chrome or Safari.",
+  "Replace your design?",
+  "This template will replace what's on the canvas. You can undo it.",
+  "Use template",
+  "Start this brief?",
+  "Your current design will be replaced with a new one for this brief. You can undo it.",
+  "Start brief",
+  "Start a new design?",
+  "What's on the canvas now will be cleared. You can undo it.",
+  "Start new"
  ],
  "patterns": {
   "^(\\d+) files$": "$1 files",

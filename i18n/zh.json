@@ -2063,7 +2063,16 @@
   "Save photo": "保存照片",
   "Ready. Tap Save once more to keep them.": "已就绪。再点一次保存即可留存。",
   "Ready. Tap Save once more to keep it.": "已就绪。再点一次保存即可留存。",
-  "If nothing downloads, open this page in Chrome or Safari.": "如果没有开始下载，请在 Chrome 或 Safari 中打开此页面。"
+  "If nothing downloads, open this page in Chrome or Safari.": "如果没有开始下载，请在 Chrome 或 Safari 中打开此页面。",
+  "Replace your design?": "替换当前设计？",
+  "This template will replace what's on the canvas. You can undo it.": "此模板将替换画布上的内容。可以撤销。",
+  "Use template": "使用模板",
+  "Start this brief?": "开始这个设计任务？",
+  "Your current design will be replaced with a new one for this brief. You can undo it.": "当前设计将被替换为此任务的新设计。可以撤销。",
+  "Start brief": "开始任务",
+  "Start a new design?": "新建设计？",
+  "What's on the canvas now will be cleared. You can undo it.": "画布上的现有内容将被清除。可以撤销。",
+  "Start new": "新建"
  },
  "patterns": {
   "^(\\d+) files$": "$1 个文件",

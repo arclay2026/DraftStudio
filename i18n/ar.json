@@ -2063,7 +2063,16 @@
   "Save photo": "احفظ الصورة",
   "Ready. Tap Save once more to keep them.": "جاهزة. اضغط حفظ مرة أخرى للاحتفاظ بها.",
   "Ready. Tap Save once more to keep it.": "جاهزة. اضغط حفظ مرة أخرى للاحتفاظ بها.",
-  "If nothing downloads, open this page in Chrome or Safari.": "إذا لم يتم تنزيل شيء، افتح هذه الصفحة في Chrome أو Safari."
+  "If nothing downloads, open this page in Chrome or Safari.": "إذا لم يتم تنزيل شيء، افتح هذه الصفحة في Chrome أو Safari.",
+  "Replace your design?": "استبدال تصميمك؟",
+  "This template will replace what's on the canvas. You can undo it.": "سيحلّ هذا القالب محلّ ما على اللوحة. يمكنك التراجع.",
+  "Use template": "استخدام القالب",
+  "Start this brief?": "بدء هذا الموجز؟",
+  "Your current design will be replaced with a new one for this brief. You can undo it.": "سيُستبدل تصميمك الحالي بتصميم جديد لهذا الموجز. يمكنك التراجع.",
+  "Start brief": "بدء الموجز",
+  "Start a new design?": "بدء تصميم جديد؟",
+  "What's on the canvas now will be cleared. You can undo it.": "سيُمسح ما على اللوحة الآن. يمكنك التراجع.",
+  "Start new": "بدء جديد"
  },
  "patterns": {
   "^(\\d+) files$": "$1 ملفات",

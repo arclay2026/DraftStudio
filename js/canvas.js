@@ -2536,15 +2536,15 @@ window.DSCanvas = function (kit) {
     <p class="cx-note">Tip: select two shapes and use Combine to make new ones.</p>
     <button type="button" class="cx-btn" data-act="qr">${ui("qr")}<span>Insert QR Code…</span></button>`;
   const iconsPanel = () => `<label class="cx-searchbox">${icon("search")}<input type="search" data-icon-q placeholder="Search icons" aria-label="Search icons"></label>
-    <div class="cx-iconsgrid">${Object.keys(window.DS_ICONS || {}).map(n => `<button type="button" data-icon="${n}" aria-label="${n}" title="${n}">${libIcon(n)}</button>`).join("")}</div>`;
+    <div class="cx-iconsgrid">${Object.keys(window.DS_ICONS || {}).map(n => `<button type="button" data-icon="${n}" aria-label="${n}" data-tip="${n}">${libIcon(n)}</button>`).join("")}</div>`;
   const uploads = [];
   const imagesPanel = () => `<button type="button" class="cx-dropzone" data-act="place">${ui("upload")}<b>Place images</b><span>Or drop them on the canvas, or paste one. They stay on your device.</span></button>
     <div class="cx-uploads">${uploads.map((u, i) => `<button type="button" data-up="${i}" aria-label="Place again"><img src="${u}" alt=""></button>`).join("")}</div>`;
   function coloursPanel() {
     const docCols = [...new Set(flat(cv.getObjects()).flatMap(o => [o.fill, o.stroke]).map(c => toHex(c)).filter(Boolean))].slice(0, 24);
-    const row = cols => `<div class="cx-swatches">${cols.map(c => `<button type="button" style="--c:${c}" data-swatch="${c}" aria-label="${c}" title="${c}"></button>`).join("")}</div>`;
+    const row = cols => `<div class="cx-swatches">${cols.map(c => `<button type="button" style="--c:${c}" data-swatch="${c}" aria-label="${c}" data-tip="${c}"></button>`).join("")}</div>`;
     return `<div class="cx-seg is-wide"><button type="button" data-focus="fill" class="${paint.focus === "fill" ? "is-on" : ""}">Fill</button><button type="button" data-focus="stroke" class="${paint.focus === "stroke" ? "is-on" : ""}">Stroke</button></div>
-      <div class="cx-swatches"><button type="button" class="is-none" data-swatch="none" aria-label="None" title="None"></button>${BASIC.map(c => `<button type="button" style="--c:${c}" data-swatch="${c}" aria-label="${c}" title="${c}"></button>`).join("")}</div>
+      <div class="cx-swatches"><button type="button" class="is-none" data-swatch="none" aria-label="None" data-tip="None"></button>${BASIC.map(c => `<button type="button" style="--c:${c}" data-swatch="${c}" aria-label="${c}" data-tip="${c}"></button>`).join("")}</div>
       <h4 class="cx-h4">Gradients</h4><div class="cx-swatches">${GRADIENTS.map((g, i) => `<button type="button" style="--c:linear-gradient(135deg, ${g[0]}, ${g[1]})" data-gradient="${i}" aria-label="Gradient"></button>`).join("")}</div>
       ${brief ? `<h4 class="cx-h4">${esc(brief.title)}</h4>${row(pal(brief.palette))}` : ""}
       ${docCols.length ? `<h4 class="cx-h4">Document colours</h4>${row(docCols)}` : ""}
@@ -3322,7 +3322,7 @@ window.DSCanvas = function (kit) {
     fitArtboard();
   }
   async function useTemplate(i) {
-    if (!isEmpty() && !confirm(tr("Replace your design with this template? You can undo it."))) return;
+    if (!isEmpty() && !(await ask("Replace your design?", "This template will replace what's on the canvas. You can undo it.", "Use template"))) return;
     const t = TEMPLATES[i];
     await tplFonts(t);
     freshDoc(t.w, t.h, t.bg, tr(t.name));
@@ -3332,9 +3332,9 @@ window.DSCanvas = function (kit) {
     refreshText(); setTool("select"); note(tr("Template") + ": " + tr(t.name)); changed(); refreshUI();
     if (innerWidth < 900) root.classList.remove("show-left", "show-right");
   }
-  function startBrief() {
+  async function startBrief() {
     const b = BRIEFS[briefPick];
-    if (!isEmpty() && !confirm(tr("Start a new design for this brief? Your current design will be replaced. You can undo it."))) return;
+    if (!isEmpty() && !(await ask("Start this brief?", "Your current design will be replaced with a new one for this brief. You can undo it.", "Start brief"))) return;
     const [, w, h] = SIZES[b.size], cols = pal(b.palette);
     freshDoc(w, h, cols[cols.length - 1], tr(b.title));
     brief = b;
@@ -3536,7 +3536,10 @@ window.DSCanvas = function (kit) {
   /* =====================================================================
      Dialogs
      ===================================================================== */
+  let asking = null;                      // the answer callback of an open ask()
+  const answer = v => { const r = asking; asking = null; if (r) r(v); };
   function openDialog(title, bodyHtml, buttons = [["OK", "close-dialog", true]], cls = "") {
+    answer(false);
     closeMenus();
     dialog.className = "cx-dialog " + cls;
     dialog.innerHTML = `<header><strong>${title}</strong><button type="button" class="cx-ib" data-act="close-dialog" aria-label="Close">${ui("close")}</button></header>
@@ -3546,7 +3549,12 @@ window.DSCanvas = function (kit) {
     const f = $(".cx-dialog-body input:not([type=color]):not([type=checkbox]), footer .is-blue", dialog);
     if (f) setTimeout(() => f.focus(), 30);
   }
-  const closeDialog = () => { modal.hidden = true; dialog.innerHTML = ""; };
+  const closeDialog = () => { modal.hidden = true; dialog.innerHTML = ""; answer(false); };
+  // The site's own yes/no dialog, in place of the browser's confirm(); resolves true or false
+  const ask = (title, text, yes) => new Promise(res => {
+    openDialog(title, `<p class="cx-ask">${text}</p>`, [["Cancel", "close-dialog"], [yes, "ask-yes", true]], "is-ask");
+    asking = res;
+  });
   modal.addEventListener("pointerdown", e => { if (e.target === modal) closeDialog(); });
   function docSetup() {
     const a = ab();
@@ -3609,7 +3617,8 @@ window.DSCanvas = function (kit) {
         break;
       }
       case "new":
-        if (isEmpty() || confirm(tr("Start a new design? You can undo it."))) { brief = null; freshDoc(1080, 1350); note("New Design"); changed(); refreshUI(); }
+        (isEmpty() ? Promise.resolve(true) : ask("Start a new design?", "What's on the canvas now will be cleared. You can undo it.", "Start new"))
+          .then(ok => { if (ok) { brief = null; freshDoc(1080, 1350); note("New Design"); changed(); refreshUI(); } });
         break;
       case "open": fileJson.click(); break;
       case "save": clearTimeout(commitT); commit(); store.set("current", snapshot()).then(() => { setSaved("ok", "Saved"); toast(tr("Saved on this device")); }).catch(() => toast(tr("Not saved: download a project file"))); break;
@@ -3640,6 +3649,7 @@ window.DSCanvas = function (kit) {
       case "about": openDialog("About Playground", `<div class="cx-about">${MARK_SVG}<p>Playground is Drafty Labs's free design studio. It runs entirely in your browser: nothing is uploaded, and your work autosaves on this device.</p><p class="cx-note">Built with Fabric.js and paper.js (MIT licence).</p></div>`); break;
       case "learn": location.href = "learn.html"; break;
       case "close-dialog": closeDialog(); break;
+      case "ask-yes": { const r = asking; asking = null; closeDialog(); if (r) r(true); break; }
       case "undo": step(-1); break;
       case "redo": step(1); break;
       case "cut": cut(); break;

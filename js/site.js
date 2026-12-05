@@ -573,7 +573,7 @@
   const socialRow = s => {
     const on = SOCIAL.filter(([k]) => s[k]);
     return on.length ? `<div class="f-social">${on.map(([k, name, img]) =>
-      `<a class="f-so" href="${esc(s[k])}" target="_blank" rel="noopener" aria-label="Drafty Labs on ${name}" title="${name}">${img}</a>`).join("")}</div>` : "";
+      `<a class="f-so" href="${esc(s[k])}" target="_blank" rel="noopener" aria-label="Drafty Labs on ${name}" data-tip="${name}">${img}</a>`).join("")}</div>` : "";
   };
 
   function footer() {
@@ -974,7 +974,7 @@
               <div class="lr-types">${TYPES.map(([n, d, svg]) => `<button type="button" class="lr-type" data-k="type" data-v="${n}" aria-pressed="false"><span class="lr-ex-box">${svg}</span><b>${n}</b><small>${d}</small></button>`).join("")}</div><small class="lr-miss" role="alert"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><rect x="9" y="5" width="2" height="6.5" rx="1" fill="#fff"/><circle cx="10" cy="14.4" r="1.2" fill="#fff"/></svg><span></span></small></div>
             <div class="lr-field"><span>How should it feel? <small>up to 3</small></span><div class="lr-chips">${chips("feel", FEEL, true, 3)}</div></div>
             <div class="lr-field"><span>Colours <small>pick any</small></span>
-              <div class="lr-swatches">${COLOURS.map(([n, c]) => `<button type="button" class="lr-sw" data-k="colours" data-v="${n}" data-multi aria-pressed="false" aria-label="${n}" title="${n}" style="--c:${c}"></button>`).join("")}
+              <div class="lr-swatches">${COLOURS.map(([n, c]) => `<button type="button" class="lr-sw" data-k="colours" data-v="${n}" data-multi aria-pressed="false" aria-label="${n}" data-tip="${n}" style="--c:${c}"></button>`).join("")}
                 <button type="button" class="lr-chip" data-k="anyColour" data-v="1" aria-pressed="false">You choose</button></div></div>
           </section>
           <section class="lr-step" data-step="2" hidden>
@@ -2830,7 +2830,7 @@
           <div class="gr-swatch" style="background:${css(g)}"><span class="gr-angle">Mesh</span></div>
           <div class="gr-body">
             <div class="gr-head"><b>${esc(g.name)}</b><span>${esc(g.mood)}</span></div>
-            <div class="gr-stops">${[g.base].concat(g.colors).map(c => `<button type="button" class="gr-stop" data-gr-hex="${c}" title="Copy ${c}"><i style="background:${c}"></i>${c.toUpperCase()}</button>`).join("")}</div>
+            <div class="gr-stops">${[g.base].concat(g.colors).map(c => `<button type="button" class="gr-stop" data-gr-hex="${c}" data-tip="Copy ${c}"><i style="background:${c}"></i>${c.toUpperCase()}</button>`).join("")}</div>
             <div class="gr-actions">
               <button class="btn btn-sm" type="button" data-gr-css>Copy CSS</button>
               <button class="btn btn-sm btn-dl" type="button" data-gr-png>PNG</button>

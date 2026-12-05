@@ -2063,7 +2063,16 @@
   "Save photo": "Guardar foto",
   "Ready. Tap Save once more to keep them.": "Listo. Toca Guardar una vez más para conservarlas.",
   "Ready. Tap Save once more to keep it.": "Listo. Toca Guardar una vez más para conservarla.",
-  "If nothing downloads, open this page in Chrome or Safari.": "Si no se descarga nada, abre esta página en Chrome o Safari."
+  "If nothing downloads, open this page in Chrome or Safari.": "Si no se descarga nada, abre esta página en Chrome o Safari.",
+  "Replace your design?": "¿Reemplazar tu diseño?",
+  "This template will replace what's on the canvas. You can undo it.": "Esta plantilla reemplazará lo que hay en el lienzo. Puedes deshacerlo.",
+  "Use template": "Usar plantilla",
+  "Start this brief?": "¿Empezar este brief?",
+  "Your current design will be replaced with a new one for this brief. You can undo it.": "Tu diseño actual se reemplazará por uno nuevo para este brief. Puedes deshacerlo.",
+  "Start brief": "Empezar brief",
+  "Start a new design?": "¿Empezar un diseño nuevo?",
+  "What's on the canvas now will be cleared. You can undo it.": "Se borrará lo que hay ahora en el lienzo. Puedes deshacerlo.",
+  "Start new": "Empezar"
  },
  "patterns": {
   "^(\\d+) files$": "$1 archivos",

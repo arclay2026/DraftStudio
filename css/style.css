@@ -2859,6 +2859,8 @@ body[data-page="canvas"] .ch-fab, body[data-page="canvas"] .ch-panel { display: 
 .cx-modal { position: absolute; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: cx-fade .2s; }
 .cx-dialog { display: flex; flex-direction: column; width: min(440px, 100%); max-height: 100%; border-radius: 20px; background: var(--x-pop); box-shadow: 0 40px 100px -20px rgba(0, 0, 0, .75), 0 0 0 1px var(--x-line2); animation: cx-rise .4s var(--x-spring); }
 .cx-dialog.is-wide { width: min(700px, 100%); }
+.cx-dialog.is-ask { width: min(400px, 100%); }
+.cx-ask { margin: 0; color: var(--x-mute); font-size: 13.5px; line-height: 1.55; text-wrap: pretty; }
 .cx-dialog header { display: flex; align-items: center; justify-content: space-between; padding: 16px 14px 6px 20px; }
 .cx-dialog header strong { font: 700 16px var(--font-display); letter-spacing: -.015em; }
 .cx-dialog-body { padding: 8px 20px 18px; overflow-y: auto; }

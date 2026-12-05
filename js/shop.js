@@ -171,7 +171,7 @@
     // Accounts aren't connected yet, so only the wishlist is live: the profile card and the other tabs are greyed out
     const LIVE = ["wishlist"];
     ac.classList.add("is-preview");
-    tabs.forEach(b => { if (!LIVE.includes(b.dataset.tab)) { b.setAttribute("aria-disabled", "true"); b.tabIndex = -1; b.title = "Coming soon"; } });
+    tabs.forEach(b => { if (!LIVE.includes(b.dataset.tab)) { b.setAttribute("aria-disabled", "true"); b.tabIndex = -1; b.dataset.tip = "Coming soon"; } });
     const open = id => {
       if (!LIVE.includes(id)) id = LIVE[0];
       tabs.forEach(b => b.setAttribute("aria-selected", b.dataset.tab === id));
