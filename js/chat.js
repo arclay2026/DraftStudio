@@ -184,6 +184,7 @@ window.DSChat = function (kit) {
     barcode: ["barcode.html", "Open Barcode Studio", "ui-barcode"],
     convert: ["convert.html", "Open Image Converter", "image"],
     watermark: ["watermark.html", "Open Watermark Studio", "image"],
+    pdf: ["pdf.html", "Open PDF Studio", "file"],
     license: ["license.html", "Read the license", "file"],
     learn: ["learn.html", "Learn about formats", "lightbulb"],
     mockups: ["browse.html?cat=mockups", "Browse mockups", "t-shirt"],

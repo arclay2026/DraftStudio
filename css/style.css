@@ -4868,7 +4868,7 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 .side-drop { margin: 14px -10px 0; padding: 0 10px 10px; border-block: 1px solid var(--border); }
 .side-drop-btn.side-label { margin: 0 0 6px; padding-block: 12px 2px; border-radius: 0; }
 /* the tools share one row (five with Watermark Studio): every tile fits, none wraps out of sight */
-.side-dock { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; max-height: 80px; }
+.side-dock { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; max-height: 80px; }
 .side-dock-ic svg.t3 { width: 30px; height: 30px; }
 .wrap > .pl-cta .btn-light { font-weight: 600; }
 /* softer corners on the menu rows (the active one most of all) */
