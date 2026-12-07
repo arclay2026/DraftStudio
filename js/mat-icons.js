@@ -25,13 +25,15 @@ window.DS_MAT_ALIAS = {
   sidebar: "dock", panels: "dock", "ui-side": "dock",
   chat: "support", "message-circle": "support"
 };
-window.DS_MAT_SVG = (id, cls = "") => {
+// draws the rounded set (js/icons-round.js) unless a caller passes its own data, as Canvas does
+window.DS_MAT_SVG = (id, cls = "", data) => {
+  const M = data || window.DS_MAT_R || window.DS_MAT;
   const k = window.DS_MAT_ALIAS[id];
   if (!k) return "";
   // Material's back arrow sits left of centre; nudged to match the forward arrow in round buttons
   const tf = { down: "rotate(90 480 -480)", up: "rotate(-90 480 -480)", back: "translate(216 0)", "more-up": "translate(40 40)" }[k];
-  const d = window.DS_MAT[k === "down" || k === "up" ? "forward" : k];
+  const d = M[k === "down" || k === "up" ? "forward" : k];
   // the bookmark carries its filled shape too, shown when its button is pressed (saved)
-  const fill = k === "bookmark" ? `<path class="mi-on" d="${window.DS_MAT["bookmark-fill"]}"/>` : "";
+  const fill = k === "bookmark" ? `<path class="mi-on" d="${M["bookmark-fill"]}"/>` : "";
   return `<svg class="mi${cls ? " " + cls : ""}" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="${d}"${tf ? ` transform="${tf}"` : ""}/>${fill}</svg>`;
 };

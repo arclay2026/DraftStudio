@@ -16,7 +16,7 @@
       make: d => d.url || "" },
     text: { label: "Text", icon: "type", fields: [{ k: "text", label: "Your text", ph: "Anything you like…", area: true }],
       make: d => d.text || "" },
-    wifi: { label: "Wi-Fi", icon: "wifi", fields: [
+    wifi: { label: "Wi-Fi", icon: "globe", fields: [
         { k: "ssid", label: "Network name", ph: "Studio Wi-Fi" },
         { k: "pass", label: "Password", ph: "••••••••" },
         { k: "auth", label: "Security", options: [["WPA", "WPA / WPA2"], ["WEP", "WEP"], ["nopass", "No password"]] }],
@@ -51,10 +51,6 @@
     ["diamond", "Diamond"], ["star", "Sparkle"], ["vlines", "Columns"], ["hlines", "Rows"], ["tiny", "Pixel"]];
   const FRAMES = [["square", "Square"], ["soft", "Soft"], ["rounded", "Rounded"], ["circle", "Circle"], ["leaf", "Leaf"], ["dashed", "Dotted"]];
   const BALLS = [["square", "Square"], ["rounded", "Rounded"], ["circle", "Circle"], ["diamond", "Diamond"], ["leaf", "Leaf"], ["star", "Sparkle"]];
-  // the centre icons in the round interface set (js/round-icons.js); the older line drawings are the fallback
-  const QR_RR = { link: "link", globe: "globe", chat: "comment", mail: "envelope", phone: "phone-call", camera: "camera", music: "music", "map-pin": "marker",
-    cart: "shopping-cart", heart: "heart", star: "star", play: "play", calendar: "calendar", user: "user", gift: "gift", coffee: "mug-hot-alt" };
-  const qrGlyph = id => (window.DS_RR || {})[QR_RR[id]];
   const LOGO_ICONS = ["link", "globe", "chat", "mail", "phone", "camera", "music", "map-pin", "cart", "heart", "star", "play", "calendar", "user", "gift", "coffee"];
 
   /* ---------- Geometry helpers (all in module units) ---------- */
@@ -193,9 +189,7 @@
       else if (st.logo.plate !== "none") out += `<path fill="${plateC}" d="${rr(x, x, w, w, st.logo.plate === "rounded" ? w * .26 : 0)}"/>`;
       const ls = lb.size * (st.logo.plate === "circle" ? .78 : .92), lx = c - ls / 2;
       if (st.logo.kind === "icon") {
-        const ink = st.logo.color || (st.fill === "solid" ? st.c1 : st.c2), g = qrGlyph(st.logo.icon);
-        if (g) out += `<svg x="${f(lx)}" y="${f(lx)}" width="${f(ls)}" height="${f(ls)}" viewBox="-12 -12 324 324"><path fill="${ink}" d="${g}"/></svg>`;
-        else out += `<svg x="${f(lx)}" y="${f(lx)}" width="${f(ls)}" height="${f(ls)}" viewBox="0 0 24 24" fill="none" stroke="${st.logo.color || (st.fill === "solid" ? st.c1 : st.c2)}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[st.logo.icon] || ""}</svg>`;
+        out += `<svg x="${f(lx)}" y="${f(lx)}" width="${f(ls)}" height="${f(ls)}" viewBox="0 0 24 24" fill="none" stroke="${st.logo.color || (st.fill === "solid" ? st.c1 : st.c2)}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[st.logo.icon] || ""}</svg>`;
       } else {
         out += `<image href="${st.logo.src}" x="${f(lx)}" y="${f(lx)}" width="${f(ls)}" height="${f(ls)}" preserveAspectRatio="xMidYMid meet"/>`;
       }
@@ -278,7 +272,7 @@
     $("[data-qs-dots]", root).innerHTML = DOTS.map(([v, l]) => tile("dot", v, l, sampleDots(v))).join("");
     $("[data-qs-frames]", root).innerHTML = FRAMES.map(([v, l]) => tile("eyeFrame", v, l, sampleFrame(v))).join("");
     $("[data-qs-balls]", root).innerHTML = BALLS.map(([v, l]) => tile("eyeBall", v, l, sampleBall(v))).join("");
-    $("[data-qs-icons]", root).innerHTML = LOGO_ICONS.map(i => `<button type="button" class="qs-ico" data-icon="${i}" aria-label="${i.replace("-", " ")} logo" aria-pressed="false">${qrGlyph(i) ? `<svg class="ri" viewBox="-30 -30 360 360" fill="currentColor" aria-hidden="true"><path d="${qrGlyph(i)}"/></svg>` : libIcon(i)}</button>`).join("");
+    $("[data-qs-icons]", root).innerHTML = LOGO_ICONS.map(i => `<button type="button" class="qs-ico" data-icon="${i}" aria-label="${i.replace("-", " ")} logo" aria-pressed="false">${libIcon(i)}</button>`).join("");
 
     const fieldsEl = $("[data-qs-fields]", root);
     const drawFields = () => {

@@ -411,8 +411,8 @@
     });
 
     /* -- images -- */
-    const ICON_X = `<svg class="ri" viewBox="-30 -30 360 360" fill="currentColor" aria-hidden="true"><path d="M177 150 225 101Q230 96 229.5 88.5Q229 81 224 76Q219 71 211.5 70.5Q204 70 199 75L150 123L101 75Q98 71 93 70Q88 69 83 70Q78 71 74.5 74.5Q71 78 70 83Q69 88 70 93Q71 98 75 101L123 150L75 199Q71 202 69.5 207Q68 212 69.5 217Q71 222 74.5 225.5Q78 229 83 230.5Q88 232 93 230.5Q98 229 101 225L150 177L198 225Q204 230 212 230Q220 230 225 225Q230 220 230 212Q230 204 225 198Z"/></svg>`;
-    const ICON_ADD = `<svg class="ri" viewBox="-30 -30 360 360" fill="currentColor" aria-hidden="true"><path d="M281 131H169V19Q169 11 163.5 5.5Q158 0 150 0Q142 0 136.5 5.5Q131 11 131 19V131H19Q11 131 5.5 136.5Q0 142 0 150Q0 158 5.5 163.5Q11 169 19 169H131V281Q131 289 136.5 294.5Q142 300 150 300Q158 300 163.5 294.5Q169 289 169 281V169H281Q289 169 294.5 163.5Q300 158 300 150Q300 142 294.5 136.5Q289 131 281 131Z"/></svg>`;
+    const ICON_X = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg>`;
+    const ICON_ADD = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>`;
     function drawStrip() {
       strip.innerHTML = files.map(f => `<div class="wm-thumb${f === cur ? " is-on" : ""}" data-id="${f.id}"><button type="button" class="wm-pick" data-tip="${f.file.name.replace(/"/g, "&quot;")}" aria-label="Show ${f.file.name.replace(/"/g, "&quot;")}"><img src="${f.thumb}" alt=""></button><button type="button" class="wm-x" aria-label="Remove">${ICON_X}</button></div>`).join("")
         + `<button type="button" class="wm-add" data-wm-pick>${ICON_ADD}<span>${files.length ? "Add" : "Add your images"}</span></button>`;

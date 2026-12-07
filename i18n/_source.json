@@ -2129,10 +2129,7 @@
   "Open PDF Studio",
   "This PDF is already small, so it's saved as it is.",
   "Edit, sign and black out PDFs without uploading them.",
-  "Buttons, links and highlights across the site use this colour.",
-  "Where do the site's icons come from?",
-  "The icons across the site are",
-  "UIcons by Flaticon"
+  "Buttons, links and highlights across the site use this colour."
  ],
  "patterns": {
   "^(\\d+) files$": "$1 files",
