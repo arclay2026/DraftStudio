@@ -74,7 +74,7 @@
 :root { --ac: #1f7aff; --ac-deep: #0071e3; --ac-top: #1b82f0; --ac-hi: #2b8df6; --ac-hi2: #0a7aec; --ac-soft: #6fb0ff; --ac-ink: #0b4fae; --ac-dark: #0062d6; --ac-xd: #2680eb; --ac-xd2: #5aa0f2; --ac-xl: #1473e6; }
 html[data-accent="violet"] { --ac: #7a5cff; --ac-deep: #6241f0; --ac-top: #6c4cf6; --ac-hi: #7455fb; --ac-hi2: #6949f4; --ac-soft: #a996ff; --ac-ink: #472fad; --ac-dark: #5438ce; --ac-xd: #7a5cff; --ac-xd2: #a996ff; --ac-xl: #6241f0; }
 html[data-accent="green"] { --ac: #129a52; --ac-deep: #0e8044; --ac-top: #108a4a; --ac-hi: #11944e; --ac-hi2: #0f8848; --ac-soft: #4fd08a; --ac-ink: #0a5c31; --ac-dark: #0c6e3a; --ac-xd: #129a52; --ac-xd2: #4fd08a; --ac-xl: #0e8044; }
-html[data-accent="orange"] { --ac: #ea5f14; --ac-deep: #c94e0b; --ac-top: #d6550f; --ac-hi: #e25b12; --ac-hi2: #d3530e; --ac-soft: #ff9a5c; --ac-ink: #913808; --ac-dark: #ad4309; --ac-xd: #ea5f14; --ac-xd2: #ff9a5c; --ac-xl: #c94e0b; }
+html[data-accent="orange"] { --ac: #ff6b12; --ac-deep: #ff5c00; --ac-top: #ff6207; --ac-hi: #ff7d2e; --ac-hi2: #ff650b; --ac-soft: #ffa066; --ac-ink: #b84200; --ac-dark: #e65200; --ac-xd: #ff6b12; --ac-xd2: #ffa066; --ac-xl: #ff5c00; }
 html[data-accent="pink"] { --ac: #ec3d78; --ac-deep: #d62a63; --ac-top: #df326b; --ac-hi: #e63873; --ac-hi2: #dd3069; --ac-soft: #ff7fa8; --ac-ink: #9a1e47; --ac-dark: #b82455; --ac-xd: #ec3d78; --ac-xd2: #ff7fa8; --ac-xl: #d62a63; }
 
 /* ---------- Base ---------- */
@@ -4833,7 +4833,7 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 .set-acc-btn i[data-accent="blue"] { --c1: #1b82f0; --c2: #0071e3; }
 .set-acc-btn i[data-accent="violet"] { --c1: #6c4cf6; --c2: #6241f0; }
 .set-acc-btn i[data-accent="green"] { --c1: #108a4a; --c2: #0e8044; }
-.set-acc-btn i[data-accent="orange"] { --c1: #d6550f; --c2: #c94e0b; }
+.set-acc-btn i[data-accent="orange"] { --c1: #ff6207; --c2: #ff5c00; }
 .set-acc-btn i[data-accent="pink"] { --c1: #df326b; --c2: #d62a63; }
 
 /* ---------- film grain on the gradient panels (home hero, website pop-up) ---------- */
