@@ -121,8 +121,8 @@ window.DSAcademy = function (kit) {
      (one height per bar) and the second each highlighted paragraph starts. */
   const LEAD = .12;  // the highlight lands a beat before the first word, so it reads as on time
   const BARS = 96, RATES = [1, 1.5, 2];
-  const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.7v12.6c0 .8.9 1.3 1.6.9l10-6.3c.6-.4.6-1.3 0-1.7l-10-6.3C8.9 4.4 8 4.9 8 5.7Z"/></svg>';
-  const PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.3"/><rect x="13.5" y="5" width="4" height="14" rx="1.3"/></svg>';
+  const PLAY = '<svg class="ri" viewBox="-30 -30 360 360" fill="currentColor" aria-hidden="true"><path d="M256 100 137 12Q123 2 105 0.5Q87 -1 71.5 7Q56 15 47 30Q38 45 38 62V237Q38 255 47 270Q56 285 72 293Q88 301 105.5 299.5Q123 298 137 288L256 200Q268 192 275 178.5Q282 165 282 150Q282 135 275 121.5Q268 108 256 100ZM241 180 122 268Q114 274 103 275Q92 276 83 271Q74 266 68.5 257Q63 248 63 238V62Q62 52 68 43Q74 34 82.5 29.5Q91 25 100 25Q112 25 122 32L241 120Q249 125 253 133Q257 141 257 150Q257 159 253 167Q249 175 241 180Z"/></svg>';
+  const PAUSE = '<svg class="ri" viewBox="-30 -30 360 360" fill="currentColor" aria-hidden="true"><path d="M81 0Q63 0 50 13Q37 26 37 44V256Q38 274 50.5 287Q63 300 81 300Q99 300 112 287Q125 274 125 256V44Q125 26 112 13Q99 0 81 0ZM100 256Q100 264 94.5 269.5Q89 275 81 275Q73 275 68 269.5Q63 264 63 256V44Q63 36 68 30.5Q73 25 81 25Q89 25 94.5 30.5Q100 36 100 44ZM219 0Q201 0 188 13Q175 26 175 44V256Q175 274 188 287Q201 300 219 300Q237 300 250 287Q263 274 263 256V44Q263 26 250 13Q237 0 219 0ZM238 256Q237 264 232 269.5Q227 275 219 275Q211 275 205.5 269.5Q200 264 200 256V44Q200 36 205.5 30.5Q211 25 219 25Q227 25 232.5 30.5Q238 36 238 44Z"/></svg>';
   const clock = t => { t = Math.max(0, Math.round(t || 0)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
   const bars = () => Array.from({ length: BARS }, (_, k) => `<i style="--i:${k}"></i>`).join("");
   const voiceNote = () => `

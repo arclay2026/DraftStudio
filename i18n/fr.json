@@ -2186,7 +2186,10 @@
   "Open PDF Studio": "Ouvrir PDF Studio",
   "This PDF is already small, so it's saved as it is.": "Ce PDF est déjà léger : il est enregistré tel quel.",
   "Edit, sign and black out PDFs without uploading them.": "Modifiez, signez et masquez vos PDF sans les envoyer.",
-  "Buttons, links and highlights across the site use this colour.": "Les boutons, les liens et les surlignages du site utilisent cette couleur."
+  "Buttons, links and highlights across the site use this colour.": "Les boutons, les liens et les surlignages du site utilisent cette couleur.",
+  "Where do the site's icons come from?": "D'où viennent les icônes du site ?",
+  "The icons across the site are": "Les icônes du site sont des",
+  "UIcons by Flaticon": "UIcons by Flaticon"
  },
  "patterns": {
   "^(\\d+) files$": "$1 fichiers",

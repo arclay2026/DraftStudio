@@ -3250,6 +3250,7 @@ div { corner-shape: superellipse(1.5); }
 /* Material interface icons (js/mat-icons.js) are filled shapes: older rules that
    stroke or unfill an icon must not reach them */
 svg.mi, svg.mi path { fill: currentColor !important; stroke: none !important; }
+svg.ri, svg.ri path { fill: currentColor !important; stroke: none !important; }
 /* the double arrow in round badges reads small at weight 400 */
 .arr svg.mi, .card-cta svg.mi, .go svg.mi, .wsv-cap svg.mi { transform: scale(1.3); }
 :root[data-theme="dark"] .hero-dots { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }

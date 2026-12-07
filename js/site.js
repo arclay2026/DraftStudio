@@ -90,9 +90,14 @@
   // Interface icons come from js/ui-icons.js (Phosphor, regular weight)
   const UI_ICONS = window.DS_UI_ICONS || {};
   const MAT = window.DS_MAT_SVG || (() => "");
-  const icon = (id, cls = "") => MAT(id, cls) || (UI_ICONS[id]
+  const oldIcon = (id, cls = "") => MAT(id, cls) || (UI_ICONS[id]
     ? `<svg class="${cls}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${UI_ICONS[id]}</svg>`
     : libIcon(id, cls));
+  // The site's interface icons: UIcons Regular Rounded (js/round-icons.js). The Playground keeps the older set
+  // (it gets oldIcon), and the PDF editor draws its own.
+  const RR = window.DS_RR || {};
+  const RRS = window.DS_RR_SVG || (() => "");
+  const icon = (id, cls = "") => RRS(id, cls) || oldIcon(id, cls);
   const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const catOf = name => CATS.find(c => c.name === name || c.slug === slug(name));
 
@@ -102,7 +107,7 @@
 
   const isPaid = it => !!it.price;
   // the badge on every picture of a paid item (logos and anything else with a price)
-  const PRO = `<span class="pro-tag" role="img" aria-label="Premium"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 8.4 7.6 12 12 5.2l4.4 6.8 4.4-3.6-1.8 9.8H5z" fill="currentColor"/></svg></span>`;
+  const PRO = `<span class="pro-tag" role="img" aria-label="Premium"><svg class="ri" viewBox="-30 -30 360 360" fill="currentColor" aria-hidden="true"><path d="M285 57Q278 54 270.5 55.5Q263 57 257 62L225 95L168 37Q160 30 150 30Q140 30 132 37L75 95L43 62Q37 57 29.5 55.5Q22 54 15 57Q8 60 4 66.5Q0 73 0 80V212Q0 229 8.5 243.5Q17 258 31.5 266.5Q46 275 63 275H238Q254 275 268.5 266.5Q283 258 291.5 243.5Q300 229 300 213V80Q300 73 296 66.5Q292 60 285 57ZM275 212Q275 228 264 239Q253 250 237 250H63Q47 250 36 239Q25 228 25 212V80L66 121Q70 125 75 125Q80 125 84 121L150 55L216 121Q220 125 225 125Q230 125 234 121L275 80Z"/></svg></span>`;
   const proTag = it => isPaid(it) ? PRO : "";
   // "R450", or "From R450" when the price is a starting price
   const priceText = it => (it.priceFrom ? "From " : "") + it.price;
@@ -505,9 +510,15 @@
   const CANVAS_MARK = `<svg class="side-mark" viewBox="107 107 786 786" aria-hidden="true"><path d="M490.39,820.79c-8.01,0,-15.98,-0.3,-23.85,-0.9,-152.81,-11.59,-274.85,-133.61,-286.43,-286.43,-0.6,-7.88,-0.9,-15.85,-0.9,-23.85,106.74,0,176.84,0,222.92,12.53,21.1,5.77,37.16,14.12,49.39,26.35,12.23,12.23,20.58,28.29,26.35,49.39v0.04c12.53,46.08,12.53,116.17,12.53,222.87Z" fill="currentColor"/><path d="M490.39,179.21c0,106.7,0,176.8,-12.53,222.87v0.04c-5.77,21.1,-14.12,37.16,-26.35,49.39,-12.23,12.23,-28.29,20.58,-49.39,26.35,-46.08,12.53,-116.17,12.53,-222.92,12.53,0,-8.01,0.3,-15.98,0.9,-23.85C191.7,313.73,313.73,191.7,466.54,180.11c7.88,-0.6,15.85,-0.9,23.85,-0.9Z" fill="currentColor"/><path d="M820.79,509.61c0,8.01,-0.3,15.98,-0.9,23.85,-11.59,152.81,-133.61,274.85,-286.43,286.43,-7.88,0.6,-15.85,0.9,-23.85,0.9,0,-106.7,0,-176.8,12.53,-222.87,5.73,-21.1,14.12,-37.2,26.35,-49.43,12.23,-12.23,28.29,-20.58,49.39,-26.35,46.08,-12.53,116.17,-12.53,222.92,-12.53Z" fill="currentColor"/><path d="M820.79,490.39c-106.74,0,-176.84,0,-222.92,-12.53,-21.1,-5.77,-37.16,-14.12,-49.39,-26.35,-12.23,-12.23,-20.63,-28.33,-26.35,-49.43v-0.04c-12.53,-46.08,-12.53,-116.17,-12.53,-222.83,8.01,0,15.98,0.3,23.85,0.9,152.81,11.59,274.85,133.61,286.43,286.43,0.6,7.88,0.9,15.85,0.9,23.85Z" fill="#1f7aff"/></svg>`;
   // The Tools in the menu: their original line icons, white on a small tile in each tool's own colours
   const TOOL_TILE = { palettes: ["#c59bff", "#6b5cff"], qr: ["#ffb36b", "#ff5f6d"], barcode: ["#2fe0b0", "#0e9fb8"], convert: ["#b8f05a", "#1fa65a"], watermark: ["#ff8fab", "#e8336d"], pdf: ["#6cb2ff", "#1f6bff"] };
-  const sideTile = id => `<span class="side-tile" style="--t1:${TOOL_TILE[id][0]};--t2:${TOOL_TILE[id][1]}" aria-hidden="true"><svg viewBox="0 -960 960 960" fill="currentColor"><path d="${SIDE_ICONS[id]}"/></svg></span>`;
-  const sideIcon = id => id === "canvas-mark" ? CANVAS_MARK : T3[id] && document.getElementById("t3-defs") ? `<svg class="t3" viewBox="0 0 120 120" aria-hidden="true"><use href="#t3-i-${T3[id]}"/></svg>`
+  // the side menu's own names for the round set
+  const SIDE_RR = { home: "home", "browse-all": "objects-column", mockups: "tshirt", logos: "pen-nib", templates: "template",
+    websites: "web-design", portfolio: "folder", pricing: "tags", learn: "diary-bookmark-down", license: "license", settings: "settings-sliders",
+    fold: "sidebar", palettes: "palette", qr: "qrcode", barcode: "barcode-read", convert: "picture", watermark: "stamp", pdf: "document" };
+  const sideGlyph = id => RR[SIDE_RR[id]] ? `<svg class="ri" viewBox="-30 -30 360 360" fill="currentColor" aria-hidden="true"><path d="${RR[SIDE_RR[id]]}"/></svg>`
     : `<svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="${SIDE_ICONS[id]}"/></svg>`;
+  const sideTile = id => `<span class="side-tile" style="--t1:${TOOL_TILE[id][0]};--t2:${TOOL_TILE[id][1]}" aria-hidden="true">${sideGlyph(id)}</span>`;
+  const sideIcon = id => id === "canvas-mark" ? CANVAS_MARK : T3[id] && document.getElementById("t3-defs") ? `<svg class="t3" viewBox="0 0 120 120" aria-hidden="true"><use href="#t3-i-${T3[id]}"/></svg>`
+    : sideGlyph(id);
 
   /* Side menu: a dashboard-style rail on the left. On phones it becomes a
      drawer behind a slim top bar. */
@@ -966,14 +977,14 @@
         <div class="lr-body">
           <section class="lr-step" data-step="0">
             <div class="lr-pair">
-            <label class="lr-field"><span>Brand name <em>*</em></span><input type="text" data-f="brand" maxlength="60" placeholder="e.g. Kaven Construction" autocomplete="organization"><small class="lr-miss" role="alert"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><rect x="9" y="5" width="2" height="6.5" rx="1" fill="#fff"/><circle cx="10" cy="14.4" r="1.2" fill="#fff"/></svg><span></span></small></label>
+            <label class="lr-field"><span>Brand name <em>*</em></span><input type="text" data-f="brand" maxlength="60" placeholder="e.g. Kaven Construction" autocomplete="organization"><small class="lr-miss" role="alert"><svg class="ri" viewBox="-30 -30 360 360" fill="currentColor" aria-hidden="true"><path d="M150 0Q109 0 74.5 20Q40 40 20 74.5Q0 109 0 150Q0 191 20 225.5Q40 260 74.5 280Q109 300 150 300Q191 300 225.5 280Q260 260 280 225.5Q300 191 300 150Q300 109 280 74.5Q260 40 225.5 20Q191 0 150 0ZM150 275Q116 275 87.5 258Q59 241 42 212.5Q25 184 25 150Q25 116 42 87.5Q59 59 87.5 42Q116 25 150 25Q184 25 212.5 42Q241 59 258 87.5Q275 116 275 150Q275 184 258 212.5Q241 241 212.5 258Q184 275 150 275ZM150 62Q145 63 141 66.5Q137 70 137 75V175Q138 180 141.5 183.5Q145 187 150 187Q155 187 159 183.5Q163 180 163 175V75Q163 70 159 66Q155 62 150 62ZM150 212Q155 212 159 216Q163 220 163 225Q162 230 158.5 233.5Q155 237 150 237Q145 237 141.5 233.5Q138 230 138 225Q138 220 141.5 216.5Q145 213 150 213Z"/></svg><span></span></small></label>
             <label class="lr-field"><span>Slogan <small>optional</small></span><input type="text" data-f="slogan" maxlength="80" placeholder="e.g. Built to last"></label>
             </div>
             <div class="lr-field"><span>What does the business do?</span><div class="lr-chips">${chips("industry", INDUSTRY)}</div></div>
           </section>
           <section class="lr-step" data-step="1" hidden>
             <div class="lr-field"><span>What kind of logo? <em>*</em></span>
-              <div class="lr-types">${TYPES.map(([n, d, svg]) => `<button type="button" class="lr-type" data-k="type" data-v="${n}" aria-pressed="false"><span class="lr-ex-box">${svg}</span><b>${n}</b><small>${d}</small></button>`).join("")}</div><small class="lr-miss" role="alert"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><rect x="9" y="5" width="2" height="6.5" rx="1" fill="#fff"/><circle cx="10" cy="14.4" r="1.2" fill="#fff"/></svg><span></span></small></div>
+              <div class="lr-types">${TYPES.map(([n, d, svg]) => `<button type="button" class="lr-type" data-k="type" data-v="${n}" aria-pressed="false"><span class="lr-ex-box">${svg}</span><b>${n}</b><small>${d}</small></button>`).join("")}</div><small class="lr-miss" role="alert"><svg class="ri" viewBox="-30 -30 360 360" fill="currentColor" aria-hidden="true"><path d="M150 0Q109 0 74.5 20Q40 40 20 74.5Q0 109 0 150Q0 191 20 225.5Q40 260 74.5 280Q109 300 150 300Q191 300 225.5 280Q260 260 280 225.5Q300 191 300 150Q300 109 280 74.5Q260 40 225.5 20Q191 0 150 0ZM150 275Q116 275 87.5 258Q59 241 42 212.5Q25 184 25 150Q25 116 42 87.5Q59 59 87.5 42Q116 25 150 25Q184 25 212.5 42Q241 59 258 87.5Q275 116 275 150Q275 184 258 212.5Q241 241 212.5 258Q184 275 150 275ZM150 62Q145 63 141 66.5Q137 70 137 75V175Q138 180 141.5 183.5Q145 187 150 187Q155 187 159 183.5Q163 180 163 175V75Q163 70 159 66Q155 62 150 62ZM150 212Q155 212 159 216Q163 220 163 225Q162 230 158.5 233.5Q155 237 150 237Q145 237 141.5 233.5Q138 230 138 225Q138 220 141.5 216.5Q145 213 150 213Z"/></svg><span></span></small></div>
             <div class="lr-field"><span>How should it feel? <small>up to 3</small></span><div class="lr-chips">${chips("feel", FEEL, true, 3)}</div></div>
             <div class="lr-field"><span>Colours <small>pick any</small></span>
               <div class="lr-swatches">${COLOURS.map(([n, c]) => `<button type="button" class="lr-sw" data-k="colours" data-v="${n}" data-multi aria-pressed="false" aria-label="${n}" data-tip="${n}" style="--c:${c}"></button>`).join("")}
@@ -985,7 +996,7 @@
             <label class="lr-field"><span>Anything else? <small>optional</small></span><textarea data-f="notes" rows="3" maxlength="600" placeholder="Ideas, logos you like, things to avoid…"></textarea></label>
             <div class="lr-two">
               <label class="lr-field"><span>Your name <small>optional</small></span><input type="text" data-f="name" maxlength="60" placeholder="So I know who I'm talking to" autocomplete="name"></label>
-              <label class="lr-field"><span>Email <em>*</em></span><input type="email" data-f="email" maxlength="120" placeholder="you@example.com" autocomplete="email" inputmode="email"><small class="lr-miss" role="alert"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="currentColor"/><rect x="9" y="5" width="2" height="6.5" rx="1" fill="#fff"/><circle cx="10" cy="14.4" r="1.2" fill="#fff"/></svg><span></span></small></label>
+              <label class="lr-field"><span>Email <em>*</em></span><input type="email" data-f="email" maxlength="120" placeholder="you@example.com" autocomplete="email" inputmode="email"><small class="lr-miss" role="alert"><svg class="ri" viewBox="-30 -30 360 360" fill="currentColor" aria-hidden="true"><path d="M150 0Q109 0 74.5 20Q40 40 20 74.5Q0 109 0 150Q0 191 20 225.5Q40 260 74.5 280Q109 300 150 300Q191 300 225.5 280Q260 260 280 225.5Q300 191 300 150Q300 109 280 74.5Q260 40 225.5 20Q191 0 150 0ZM150 275Q116 275 87.5 258Q59 241 42 212.5Q25 184 25 150Q25 116 42 87.5Q59 59 87.5 42Q116 25 150 25Q184 25 212.5 42Q241 59 258 87.5Q275 116 275 150Q275 184 258 212.5Q241 241 212.5 258Q184 275 150 275ZM150 62Q145 63 141 66.5Q137 70 137 75V175Q138 180 141.5 183.5Q145 187 150 187Q155 187 159 183.5Q163 180 163 175V75Q163 70 159 66Q155 62 150 62ZM150 212Q155 212 159 216Q163 220 163 225Q162 230 158.5 233.5Q155 237 150 237Q145 237 141.5 233.5Q138 230 138 225Q138 220 141.5 216.5Q145 213 150 213Z"/></svg><span></span></small></label>
             </div>
             <p class="lr-hint">I'll send your finished logo files to this email.</p>
           </section>
@@ -2343,7 +2354,7 @@
         <mask id="tc-m${n}" maskContentUnits="userSpaceOnUse"><rect x="-40" y="-20" width="176" height="120" fill="url(#tc-f${n})"/></mask></defs>
       <rect width="96" height="80" fill="url(#tc-g${n})"/>
       <g class="tc-pat" mask="url(#tc-m${n})">${tilePattern(p.ic)}</g>
-      <circle cx="48" cy="40" r="22" fill="url(#tc-l${n})"/></svg><span class="tc-ic">${p.ic === "canvas" ? CANVAS_MARK : `<svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="${SIDE_ICONS[p.ic]}"/></svg>`}</span></span>`;
+      <circle cx="48" cy="40" r="22" fill="url(#tc-l${n})"/></svg><span class="tc-ic">${p.ic === "canvas" ? CANVAS_MARK : sideGlyph(p.ic)}</span></span>`;
   };
 
   function toolSpots() {
@@ -2504,9 +2515,9 @@
         </div>`).join("")}
       </div>
       ${SLIDES.length > 1 ? `<div class="pb-tabs"><div class="pb-nav">
-        <button class="pb-arrow pb-prev" type="button" aria-label="Previous slide" data-pb-step="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
+        <button class="pb-arrow pb-prev" type="button" aria-label="Previous slide" data-pb-step="-1"><svg class="ri" viewBox="-30 -30 360 360" fill="currentColor" aria-hidden="true"><path d="M215 300Q209 300 206 296L104 194Q95 185 90 173.5Q85 162 85 150Q85 138 90 126.5Q95 115 104 106L206 4Q209 0 214.5 0Q220 0 223.5 3.5Q227 7 227 12.5Q227 18 223 21L121 123Q110 134 110 150Q110 166 121 177L224 279Q227 282 227 287.5Q227 293 223.5 296.5Q220 300 215 300Z"/></svg></button>
         <div class="pb-lines" role="tablist" aria-label="Choose a slide">${SLIDES.map((s, i) => `<button type="button" role="tab" aria-label="${esc(s.name)}" aria-selected="${!i}" style="--pc:${s.c[1]}"><i class="pb-bar"><b></b></i></button>`).join("")}</div>
-        <button class="pb-arrow pb-next" type="button" aria-label="Next slide" data-pb-step="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button></div></div>` : ""}`;
+        <button class="pb-arrow pb-next" type="button" aria-label="Next slide" data-pb-step="1"><svg class="ri" viewBox="-30 -30 360 360" fill="currentColor" aria-hidden="true"><path d="M215 300Q209 300 206 296L104 194Q95 185 90 173.5Q85 162 85 150Q85 138 90 126.5Q95 115 104 106L206 4Q209 0 214.5 0Q220 0 223.5 3.5Q227 7 227 12.5Q227 18 223 21L121 123Q110 134 110 150Q110 166 121 177L224 279Q227 282 227 287.5Q227 293 223.5 296.5Q220 300 215 300Z"/></svg></button></div></div>` : ""}`;
     sec.innerHTML = panel ? inner : `<div class="wrap">${inner}</div>`;
     if (panel) panel.append(sec); else hero.after(sec);
     const slides = $$(".pb-slide", sec), dots = $$(".pb-tabs [role=tab]", sec), box = $(".pb", sec);
@@ -2891,7 +2902,7 @@
     /* A real website for a made-up studio: the palette paints the page, buttons, tag, cards and chart, so every
        new palette shows how it would actually look on a site. The one photo keeps its own shape. */
     const BARS_ = [42, 58, 50, 71, 64, 86, 78, 100];
-    const ARROW_ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    const ARROW_ = '<svg class="ri" viewBox="-30 -30 360 360" fill="currentColor" aria-hidden="true"><path d="M225 150Q225 140 218 132L164 79Q160 75 155 75Q150 75 146.5 78.5Q143 82 143 87.5Q143 93 146 97L188 137H63Q57 137 53.5 141Q50 145 50 150Q50 155 53.5 159Q57 163 63 163H188L146 204Q143 207 143 212.5Q143 218 146.5 221.5Q150 225 155 225Q160 225 164 221L218 168Q225 160 225 150Z"/></svg>';
     const PREVIEW_HTML_ = `
       <div class="pw-nav">
         <span class="pw-logo"><i></i>Orrin</span>
@@ -3062,7 +3073,7 @@
 
   /* ---------- Learn ---------- */
   function canvas() {
-    if (window.DSCanvas) window.DSCanvas({ $, $$, esc, icon, libIcon, DS });
+    if (window.DSCanvas) window.DSCanvas({ $, $$, esc, icon: oldIcon, libIcon, DS });
   }
 
   function learn() {
@@ -3614,7 +3625,7 @@
     if (!forced && Date.now() - last < WEEK) return;
     const wa = waLink("Hi Drafty Labs, I'd like a website. Which package would suit my business?");
     const price = pk => `${pk.from ? "<small>From</small> " : ""}${esc(pk.price)}`;
-    const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const CHECK = '<svg class="ri" viewBox="-30 -30 360 360" fill="currentColor" aria-hidden="true"><path d="M279 55 106 228Q103 232 97.5 232Q92 232 89 228L22 161Q18 158 13 158Q8 158 4 161Q0 165 0 170Q0 175 4 179L71 246Q82 257 97.5 257Q113 257 124 246L297 73Q300 69 300 64Q300 59 297 55Q293 52 288 52Q283 52 279 55Z"/></svg>';
     const open = () => {
       if (document.documentElement.classList.contains("ps-open")) return;   // never over a PDF someone is editing
       try { localStorage.setItem(KEY, Date.now()); } catch (e) {}
@@ -3672,7 +3683,7 @@
     const b = document.createElement("button");
     b.type = "button"; b.className = "totop"; b.setAttribute("aria-label", "Back to top");
     b.innerHTML = `<svg class="totop-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><circle class="totop-fill" cx="24" cy="24" r="22" pathLength="100"/></svg>
-      <span class="totop-arrow" aria-hidden="true"><svg class="mi" viewBox="0 -960 960 960" fill="currentColor"><path d="M579-480 285-774q-15-15-14.5-35.5T286-845q15-15 35.5-15t35.5 15l307 308q12 12 18 27t6 30q0 15-6 30t-18 27L356-115q-15 15-35 14.5T286-116q-15-15-15-35.5t15-35.5l293-293Z" transform="rotate(-90 480 -480)"/></svg></span>`;
+      <span class="totop-arrow" aria-hidden="true"><svg class="ri mi" viewBox="-30 -30 360 360" fill="currentColor" aria-hidden="true"><path d="M296 204 194 101Q185 93 173.5 88Q162 83 150 83Q138 83 126.5 88Q115 93 106 102L4 204Q0 207 0 212.5Q0 218 3.5 221.5Q7 225 12.5 225Q18 225 21 221L124 119Q134 108 150 108Q166 108 177 119L279 221Q282 225 287.5 225Q293 225 296.5 221.5Q300 218 300 212.5Q300 207 296 204Z"/></svg></span>`;
     document.body.append(b);
     let raf = 0;
     const update = () => {
