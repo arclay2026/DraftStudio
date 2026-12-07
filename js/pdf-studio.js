@@ -28,7 +28,10 @@
   })();
   const IN_APP = /FBAN|FBAV|Instagram|Line\/|TikTok|musical_ly|Snapchat|Pinterest/i.test(navigator.userAgent);
   const KEY = "ds-pdf", SIG_KEY = "ds-pdf-sigs";
-  const BLUE = "#1f7aff";
+  // the site's signature colour (Settings > Appearance), blue unless someone picked another
+  const accent = () => getComputedStyle(document.documentElement).getPropertyValue("--ac").trim() || "#1f7aff";
+  const tint = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16}, ${n >> 8 & 255}, ${n & 255}, ${a})`; };
+  let BLUE = accent();
 
   /* ---------- icons ---------- */
   const CUSTOM = {
@@ -130,7 +133,15 @@
     /* ---------- Fabric: the site's handles (rounded corners, slim edge pills, a blue turn knob) ---------- */
     F.Object.prototype.set({ transparentCorners: false, cornerColor: "#fff", cornerStrokeColor: BLUE, borderColor: BLUE, cornerSize: 12, touchCornerSize: 28,
       borderScaleFactor: 1.25, padding: 0, borderOpacityWhenMoving: .6 });
-    F.IText.prototype.set({ editingBorderColor: BLUE, cursorColor: BLUE, selectionColor: "rgba(31, 122, 255, .3)" });
+    F.IText.prototype.set({ editingBorderColor: BLUE, cursorColor: BLUE, selectionColor: tint(BLUE, .3) });
+    // a new signature colour picked while a file is open repaints the handles straight away
+    document.addEventListener("ds-pref", e => {
+      if (e.detail.name !== "accent") return;
+      BLUE = accent();
+      F.Object.prototype.set({ cornerStrokeColor: BLUE, borderColor: BLUE });
+      F.IText.prototype.set({ editingBorderColor: BLUE, cursorColor: BLUE, selectionColor: tint(BLUE, .3) });
+      mounted.forEach(m => { m.fc.selectionColor = tint(BLUE, .07); m.fc.selectionBorderColor = BLUE; m.fc.requestRenderAll(); });
+    });
     (() => {
       const rad = F.util.degreesToRadians;
       const lift = ctx => { ctx.shadowColor = "rgba(16, 24, 40, .2)"; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1; };
@@ -484,7 +495,7 @@
       mounted.set(p.id, m);
       const fcEl = document.createElement("canvas");
       el.prepend(fcEl);
-      const fc = m.fc = new F.Canvas(fcEl, { preserveObjectStacking: true, selectionColor: "rgba(31, 122, 255, .07)", selectionBorderColor: BLUE, selectionLineWidth: 1,
+      const fc = m.fc = new F.Canvas(fcEl, { preserveObjectStacking: true, selectionColor: tint(BLUE, .07), selectionBorderColor: BLUE, selectionLineWidth: 1,
         targetFindTolerance: 4, stopContextMenu: true, enableRetinaScaling: true, uniformScaling: true, allowTouchScrolling: true });
       fc.pageId = p.id;
       // on a touch screen a swipe that doesn't start on something added scrolls the pages (Fabric would keep it)

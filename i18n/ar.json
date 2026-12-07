@@ -2185,7 +2185,8 @@
   "PDF Studio · Free PDF editor · Drafty Labs": "PDF Studio · محرر PDF مجاني · Drafty Labs",
   "Open PDF Studio": "افتح PDF Studio",
   "This PDF is already small, so it's saved as it is.": "ملف PDF هذا صغير بالفعل، لذا يُحفظ كما هو.",
-  "Edit, sign and black out PDFs without uploading them.": "عدّل ملفات PDF ووقّعها وأخفِ تفاصيلها من دون رفعها."
+  "Edit, sign and black out PDFs without uploading them.": "عدّل ملفات PDF ووقّعها وأخفِ تفاصيلها من دون رفعها.",
+  "Buttons, links and highlights across the site use this colour.": "تستخدم الأزرار والروابط والتمييزات في الموقع هذا اللون."
  },
  "patterns": {
   "^(\\d+) files$": "$1 ملفات",

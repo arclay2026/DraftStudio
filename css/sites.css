@@ -27,7 +27,7 @@
 .wsv {
   display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(25px, 4vw, 64px); align-items: center;
   padding: clamp(28px, 4vw, 60px); border-radius: var(--radius-lg); corner-shape: superellipse(1.5);
-  background: radial-gradient(90% 80% at 100% 100%, rgba(31, 122, 255, .12), transparent 60%), var(--surface-2); box-shadow: inset 0 0 0 1px var(--line);
+  background: radial-gradient(90% 80% at 100% 100%, color-mix(in srgb, var(--ac) 12%, transparent), transparent 60%), var(--surface-2); box-shadow: inset 0 0 0 1px var(--line);
 }
 .wsv h2 { margin: 14.5px 0 11px; font-size: clamp(26px, 2.8vw, 40px); font-weight: 600; letter-spacing: -.04em; line-height: 1.1; }
 .wsv-copy > p { color: var(--mute); font-size: calc(clamp(13px, 1.1vw, 15px) * var(--ts)); max-width: 32em; line-height: 1.6; }
@@ -84,18 +84,18 @@
 .pl-btn { width: 100%; justify-content: center; align-self: start; }
 .pl ul { list-style: none; margin: 20px 0 0; padding: 18px 0 0; border-top: 1px solid var(--border); display: grid; gap: 11px; }
 .pl li { display: flex; align-items: flex-start; gap: 9px; font-size: calc(13px * var(--ts)); line-height: 1.45; }
-.pl li svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: #1f7aff; }
-.pl.is-pop { background: radial-gradient(100% 70% at 100% 0%, rgba(31, 122, 255, .35), transparent 60%), #111112; color: #fff; box-shadow: none; }
+.pl li svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--ac); }
+.pl.is-pop { background: radial-gradient(100% 70% at 100% 0%, color-mix(in srgb, var(--ac) 35%, transparent), transparent 60%), #111112; color: #fff; box-shadow: none; }
 .pl.is-pop .pl-desc, .pl.is-pop .pl-price span, .pl.is-pop .pl-price small { color: rgba(255, 255, 255, .62); }
 .pl.is-pop ul { border-top-color: rgba(255, 255, 255, .14); }
-.pl.is-pop li svg { color: #6fb0ff; }
+.pl.is-pop li svg { color: var(--ac-soft); }
 :root[data-theme="dark"] .pl.is-pop { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
 .pl-note { display: flex; align-items: center; gap: 9px; margin: 18px 0 0; font-size: calc(12.5px * var(--ts)); color: var(--mute); }
 .pl-note svg { flex: none; width: 15px; height: 15px; }
 .pl-cta {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 22px; margin-top: clamp(32px, 4vw, 56px);
   padding: clamp(24px, 3.4vw, 44px); border-radius: 22px; corner-shape: superellipse(1.5);
-  background: radial-gradient(70% 140% at 100% 0%, rgba(31, 122, 255, .45), transparent 60%), #111112; color: #fff;
+  background: radial-gradient(70% 140% at 100% 0%, color-mix(in srgb, var(--ac) 45%, transparent), transparent 60%), #111112; color: #fff;
 }
 .pl-cta h2 { margin: 0; font: 600 clamp(22px, 2.4vw, 32px)/1.15 var(--font-display); letter-spacing: -.04em; }
 .pl-cta p { margin: 8px 0 0; max-width: 34em; color: rgba(255, 255, 255, .65); font-size: calc(14px * var(--ts)); }
@@ -136,7 +136,7 @@ body.pv-body { display: flex; flex-direction: column; height: 100vh; height: 100
 .pv-stage[data-device="tablet"] .pv-device { width: 834px; height: calc(100% - 48px); margin-top: 24px; border-radius: 26px; box-shadow: 0 0 0 10px #0b0b0c, 0 40px 80px -30px rgba(0, 0, 0, .6); overflow: hidden; corner-shape: superellipse(1.5); }
 .pv-stage[data-device="phone"] .pv-device { width: 390px; height: min(calc(100% - 48px), 844px); margin-top: 24px; border-radius: 40px; box-shadow: 0 0 0 10px #0b0b0c, 0 40px 80px -30px rgba(0, 0, 0, .6); overflow: hidden; corner-shape: superellipse(1.5); }
 .pv-loading { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
-.pv-loading span { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #e4e4e4; border-top-color: #1f7aff; animation: pv-spin .8s linear infinite; }
+.pv-loading span { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #e4e4e4; border-top-color: var(--ac); animation: pv-spin .8s linear infinite; }
 .pv-stage.is-loaded .pv-loading { display: none; }
 @keyframes pv-spin { to { transform: rotate(360deg); } }
 

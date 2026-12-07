@@ -314,26 +314,30 @@ window.DSCanvas = function (kit) {
   /* =====================================================================
      Fabric setup
      ===================================================================== */
+  // Handles, guides and marquees use the site's signature colour (Settings > Appearance), blue by default
+  const accent = () => getComputedStyle(document.documentElement).getPropertyValue("--ac").trim() || "#1f7aff";
+  const tint = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16}, ${n >> 8 & 255}, ${n & 255}, ${a})`; };
+  let UIC = accent();
   F.Object.prototype.set({
-    transparentCorners: false, cornerColor: "#ffffff", cornerStrokeColor: "#1f7aff", borderColor: "#1f7aff",
+    transparentCorners: false, cornerColor: "#ffffff", cornerStrokeColor: UIC, borderColor: UIC,
     cornerSize: 7, cornerStyle: "rect", borderScaleFactor: 1, padding: 0, borderOpacityWhenMoving: .6
   });
-  F.IText.prototype.set({ editingBorderColor: "#1f7aff", cursorColor: "#1f7aff", selectionColor: "rgba(31, 122, 255, .3)" });
+  F.IText.prototype.set({ editingBorderColor: UIC, cursorColor: UIC, selectionColor: tint(UIC, .3) });
   // The selection handles: rounded-square corners, slim pills on the edges that follow the shape when it turns,
   // and a blue knob with a turn arrow for rotating. They draw at the same size at any zoom.
   (() => {
-    const BLUE = "#1f7aff", rad = F.util.degreesToRadians;
+    const rad = F.util.degreesToRadians;
     F.Object.prototype.set({ cornerSize: 12, touchCornerSize: 28, borderScaleFactor: 1.25 });
     const lift = ctx => { ctx.shadowColor = "rgba(16, 24, 40, .2)"; ctx.shadowBlur = 3; ctx.shadowOffsetY = 1; };
     const chip = (ctx, l, t, angle, w, h, r) => {
       ctx.save(); ctx.translate(l, t); ctx.rotate(angle); lift(ctx);
       ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, r); ctx.fill();
-      ctx.shadowColor = "transparent"; ctx.strokeStyle = BLUE; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+      ctx.shadowColor = "transparent"; ctx.strokeStyle = UIC; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
     };
     const corner = (ctx, l, t, s, o) => chip(ctx, l, t, rad(o.angle || 0), 10, 10, 3);
     const edge = sideways => (ctx, l, t, s, o) => chip(ctx, l, t, rad(o.angle || 0) + (sideways ? Math.PI / 2 : 0), 16, 6, 3);
     const turn = (ctx, l, t) => {
-      ctx.save(); lift(ctx); ctx.shadowBlur = 5; ctx.fillStyle = BLUE; ctx.beginPath(); ctx.arc(l, t, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      ctx.save(); lift(ctx); ctx.shadowBlur = 5; ctx.fillStyle = UIC; ctx.beginPath(); ctx.arc(l, t, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
       // a circular arrow, white
       const r = 3.9, a = -Math.PI * .15, ex = l + r * Math.cos(a), ey = t + r * Math.sin(a);
       ctx.save(); ctx.strokeStyle = ctx.fillStyle = "#fff"; ctx.lineWidth = 1.5; ctx.lineCap = "round";
@@ -352,7 +356,14 @@ window.DSCanvas = function (kit) {
   const PROPS = ["name", "locked", "kind", "kindRadius", "anchors", "closed", "hasControls", "lockMovementX", "lockMovementY", "lockScalingX", "lockScalingY", "lockRotation", "maskShape"];
   const cv = new F.Canvas($("canvas", stage), {
     preserveObjectStacking: true, stopContextMenu: true, fireRightClick: true, uniformScaling: false, uniScaleKey: "shiftKey",
-    selectionColor: "rgba(31, 122, 255, .07)", selectionBorderColor: "#1f7aff", selectionLineWidth: 1, targetFindTolerance: 4
+    selectionColor: tint(UIC, .07), selectionBorderColor: UIC, selectionLineWidth: 1, targetFindTolerance: 4
+  });
+  document.addEventListener("ds-pref", e => {
+    if (e.detail.name !== "accent") return;
+    UIC = accent();
+    F.Object.prototype.set({ cornerStrokeColor: UIC, borderColor: UIC });
+    F.IText.prototype.set({ editingBorderColor: UIC, cursorColor: UIC, selectionColor: tint(UIC, .3) });
+    cv.selectionColor = tint(UIC, .07); cv.selectionBorderColor = UIC; cv.requestRenderAll();
   });
 
   // Rotate, Scale, Reflect and Shear work on what's already selected: a click must not drop it
@@ -415,8 +426,8 @@ window.DSCanvas = function (kit) {
         ctx.lineWidth = 1 / z;
         doc.artboards.forEach(a => {
           ctx.save(); ctx.beginPath(); ctx.rect(a.x, a.y, a.w, a.h); ctx.clip();
-          for (let x = a.x, i = 0; x <= a.x + a.w; x += g, i++) { ctx.strokeStyle = i % 5 ? "rgba(31,122,255,.08)" : "rgba(31,122,255,.18)"; ctx.beginPath(); ctx.moveTo(x, a.y); ctx.lineTo(x, a.y + a.h); ctx.stroke(); }
-          for (let y = a.y, i = 0; y <= a.y + a.h; y += g, i++) { ctx.strokeStyle = i % 5 ? "rgba(31,122,255,.08)" : "rgba(31,122,255,.18)"; ctx.beginPath(); ctx.moveTo(a.x, y); ctx.lineTo(a.x + a.w, y); ctx.stroke(); }
+          for (let x = a.x, i = 0; x <= a.x + a.w; x += g, i++) { ctx.strokeStyle = i % 5 ? tint(UIC, .08) : tint(UIC, .18); ctx.beginPath(); ctx.moveTo(x, a.y); ctx.lineTo(x, a.y + a.h); ctx.stroke(); }
+          for (let y = a.y, i = 0; y <= a.y + a.h; y += g, i++) { ctx.strokeStyle = i % 5 ? tint(UIC, .08) : tint(UIC, .18); ctx.beginPath(); ctx.moveTo(a.x, y); ctx.lineTo(a.x + a.w, y); ctx.stroke(); }
           ctx.restore();
         });
       }
@@ -441,10 +452,10 @@ window.DSCanvas = function (kit) {
     ctx.transform(v[0], v[1], v[2], v[3], v[4], v[5]);
     doc.artboards.forEach((a, i) => {
       const on = i === doc.active, sel = tool === "artboard" && i === abSelected;
-      if (sel) { ctx.lineWidth = 2 / z; ctx.strokeStyle = "#1f7aff"; ctx.strokeRect(a.x, a.y, a.w, a.h); }
+      if (sel) { ctx.lineWidth = 2 / z; ctx.strokeStyle = UIC; ctx.strokeRect(a.x, a.y, a.w, a.h); }
       if (view.names) {
         ctx.font = `${on ? 600 : 500} ${11.5 / z}px Inter, system-ui, sans-serif`;
-        ctx.fillStyle = sel ? "#1f7aff" : on ? (view.light ? "#1d1d1f" : "#f2f2f7") : "#8e8e93";
+        ctx.fillStyle = sel ? UIC : on ? (view.light ? "#1d1d1f" : "#f2f2f7") : "#8e8e93";
         ctx.fillText(a.name, a.x, a.y - 8 / z);
         const nameW = ctx.measureText(a.name).width;
         ctx.fillStyle = view.light ? "#aeaeb2" : "#636366";
@@ -469,7 +480,7 @@ window.DSCanvas = function (kit) {
     }
     const o = cv.getActiveObject();
     if (tool === "direct" && o && o.kind === "vector" && o.anchors) {
-      ctx.strokeStyle = "#1f7aff"; ctx.lineWidth = 1 / z;
+      ctx.strokeStyle = UIC; ctx.lineWidth = 1 / z;
       o.anchors.forEach(an => {
         const p = toScene(o, an.x, an.y);
         [[an.ix, an.iy], [an.ox, an.oy]].forEach(([hx, hy]) => {
@@ -571,7 +582,7 @@ window.DSCanvas = function (kit) {
       x.setTransform(d, 0, 0, d, 0, 0);
       x.fillStyle = bg; x.fillRect(0, 0, W, H);
       const len = horiz ? W : H, off = horiz ? v[4] + a.x * z : v[5] + a.y * z;
-      if (sb) { x.fillStyle = "rgba(31,122,255,.22)"; if (horiz) x.fillRect(sb.left, 0, sb.width, H); else x.fillRect(0, sb.top, W, sb.height); }
+      if (sb) { x.fillStyle = tint(UIC, .22); if (horiz) x.fillRect(sb.left, 0, sb.width, H); else x.fillRect(0, sb.top, W, sb.height); }
       x.strokeStyle = tick; x.fillStyle = fg; x.lineWidth = 1; x.font = "500 9px Inter, system-ui, sans-serif";
       const start = Math.floor(-off / z / minor) * minor, end = (len - off) / z;
       x.beginPath();
@@ -586,7 +597,7 @@ window.DSCanvas = function (kit) {
         }
       }
       x.stroke();
-      if (mouseScreen) { x.strokeStyle = "#1f7aff"; x.beginPath(); const m = (horiz ? mouseScreen.x : mouseScreen.y) + .5; if (horiz) { x.moveTo(m, 0); x.lineTo(m, H); } else { x.moveTo(0, m); x.lineTo(W, m); } x.stroke(); }
+      if (mouseScreen) { x.strokeStyle = UIC; x.beginPath(); const m = (horiz ? mouseScreen.x : mouseScreen.y) + .5; if (horiz) { x.moveTo(m, 0); x.lineTo(m, H); } else { x.moveTo(0, m); x.lineTo(W, m); } x.stroke(); }
     });
   }
   // Drag from a ruler to make a guide; drag a guide back onto a ruler to remove it
@@ -758,7 +769,7 @@ window.DSCanvas = function (kit) {
         positionHandler: pos(i, "a"), cursorStyle: "pointer", actionName: "modifyPath",
         mouseDownHandler: e => { anchorSel = i; if (e.altKey) { toggleSmooth(o, i); return true; } return false; },
         actionHandler: (e, t, x, y) => { const l = toLocal(o, x, y), an = o.anchors[i]; an.x = l.x; an.y = l.y; rebuild(o); showMeasure(e, `X  ${round(x - ab().x)}   Y  ${round(y - ab().y)}`); return true; },
-        render: (ctx, left, top) => { ctx.save(); ctx.fillStyle = i === anchorSel ? "#1f7aff" : "#ffffff"; ctx.strokeStyle = "#1f7aff"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.rect(left - 3.5, top - 3.5, 7, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
+        render: (ctx, left, top) => { ctx.save(); ctx.fillStyle = i === anchorSel ? UIC : "#ffffff"; ctx.strokeStyle = UIC; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.rect(left - 3.5, top - 3.5, 7, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
       });
       ["i", "o"].forEach(w => {
         controls[w + i] = new F.Control({
@@ -772,7 +783,7 @@ window.DSCanvas = function (kit) {
           render: (ctx, left, top) => {
             const an = o.anchors[i];
             if (!an || (!an[w + "x"] && !an[w + "y"])) return;
-            ctx.save(); ctx.fillStyle = "#1f7aff"; ctx.beginPath(); ctx.arc(left, top, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+            ctx.save(); ctx.fillStyle = UIC; ctx.beginPath(); ctx.arc(left, top, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
           }
         });
       });
@@ -1326,7 +1337,7 @@ window.DSCanvas = function (kit) {
       smart.forEach(g => { c.beginPath(); if (g.x != null) { c.moveTo(g.x, tl.y); c.lineTo(g.x, br.y); } else { c.moveTo(tl.x, g.y); c.lineTo(br.x, g.y); } c.stroke(); });
     }
     if (pen && pen.pts.length) {
-      c.strokeStyle = "#1f7aff"; c.lineWidth = 1.5 / z;
+      c.strokeStyle = UIC; c.lineWidth = 1.5 / z;
       c.stroke(new Path2D(pathFrom(pen.pts, false)));
       const last = pen.pts[pen.pts.length - 1];
       if (pen.hover && !pen.down) {
@@ -1336,17 +1347,17 @@ window.DSCanvas = function (kit) {
         c.setLineDash([]);
       }
       pen.pts.forEach((p, i) => {
-        if (p === last) [[p.ix, p.iy], [p.ox, p.oy]].forEach(([hx, hy]) => { if (hx || hy) { c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x + hx, p.y + hy); c.stroke(); c.beginPath(); c.arc(p.x + hx, p.y + hy, 3 / z, 0, Math.PI * 2); c.fillStyle = "#1f7aff"; c.fill(); } });
+        if (p === last) [[p.ix, p.iy], [p.ox, p.oy]].forEach(([hx, hy]) => { if (hx || hy) { c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x + hx, p.y + hy); c.stroke(); c.beginPath(); c.arc(p.x + hx, p.y + hy, 3 / z, 0, Math.PI * 2); c.fillStyle = UIC; c.fill(); } });
         const s = (i === 0 && pen.closeHover ? 10 : 7) / z;
-        c.fillStyle = i === pen.pts.length - 1 ? "#1f7aff" : "#ffffff"; c.fillRect(p.x - s / 2, p.y - s / 2, s, s); c.strokeRect(p.x - s / 2, p.y - s / 2, s, s);
+        c.fillStyle = i === pen.pts.length - 1 ? UIC : "#ffffff"; c.fillRect(p.x - s / 2, p.y - s / 2, s, s); c.strokeRect(p.x - s / 2, p.y - s / 2, s, s);
       });
     }
     if (drag && drag.abNew) {
-      c.strokeStyle = "#1f7aff"; c.lineWidth = 1 / z; c.setLineDash([5 / z, 4 / z]);
+      c.strokeStyle = UIC; c.lineWidth = 1 / z; c.setLineDash([5 / z, 4 / z]);
       c.strokeRect(drag.abNew.x, drag.abNew.y, drag.abNew.w, drag.abNew.h); c.setLineDash([]);
     }
     if (drag && drag.box && drag.kind === "type") {
-      c.strokeStyle = "#1f7aff"; c.lineWidth = 1 / z; c.strokeRect(drag.box.x, drag.box.y, drag.box.w, drag.box.h);
+      c.strokeStyle = UIC; c.lineWidth = 1 / z; c.strokeRect(drag.box.x, drag.box.y, drag.box.w, drag.box.h);
     }
     if (TOOLS2[tool] && TOOLS2[tool].draw) TOOLS2[tool].draw(c, z);
     c.restore();
@@ -1742,7 +1753,7 @@ window.DSCanvas = function (kit) {
           rebuild(v);
           return true;
         },
-        render: (ctx, left, top) => { ctx.save(); ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#1f7aff"; ctx.lineWidth = 1.5; ctx.fillRect(left - 4, top - 4, 8, 8); ctx.strokeRect(left - 4, top - 4, 8, 8); ctx.restore(); }
+        render: (ctx, left, top) => { ctx.save(); ctx.fillStyle = "#ffffff"; ctx.strokeStyle = UIC; ctx.lineWidth = 1.5; ctx.fillRect(left - 4, top - 4, 8, 8); ctx.strokeRect(left - 4, top - 4, 8, 8); ctx.restore(); }
       });
     });
     v.controls = controls; v.hasBorders = false; v.__direct = "distort";
@@ -1772,7 +1783,7 @@ window.DSCanvas = function (kit) {
           return true;
         },
         render: (ctx, left, top) => {
-          ctx.save(); ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#1f7aff"; ctx.lineWidth = 1.5;
+          ctx.save(); ctx.fillStyle = "#ffffff"; ctx.strokeStyle = UIC; ctx.lineWidth = 1.5;
           if (ex && ey) { ctx.fillRect(left - 4.5, top - 4.5, 9, 9); ctx.strokeRect(left - 4.5, top - 4.5, 9, 9); }
           else { const w2 = ex ? 4 : 12, h2 = ex ? 12 : 4; ctx.fillRect(left - w2 / 2, top - h2 / 2, w2, h2); ctx.strokeRect(left - w2 / 2, top - h2 / 2, w2, h2); }
           ctx.restore();
@@ -1897,7 +1908,7 @@ window.DSCanvas = function (kit) {
         });
         reselect(e.shiftKey ? [...new Set([...active(), ...hit])] : hit); refreshUI();
       },
-      draw: (c, z) => { if (!t2) return; c.strokeStyle = "#1f7aff"; c.lineWidth = 1 / z; c.setLineDash([4 / z, 3 / z]); c.fillStyle = "rgba(31,122,255,.06)"; c.beginPath(); t2.pts.forEach((q, i) => (i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y))); c.closePath(); c.fill(); c.stroke(); c.setLineDash([]); }
+      draw: (c, z) => { if (!t2) return; c.strokeStyle = UIC; c.lineWidth = 1 / z; c.setLineDash([4 / z, 3 / z]); c.fillStyle = tint(UIC, .06); c.beginPath(); t2.pts.forEach((q, i) => (i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y))); c.closePath(); c.fill(); c.stroke(); c.setLineDash([]); }
     },
     "magic-wand": {
       down: (p, e, opt) => {
@@ -1928,7 +1939,7 @@ window.DSCanvas = function (kit) {
       draw: (c, z) => {
         if (!curv || !curv.pts.length) return;
         const pts = curv.hover ? [...curv.pts, curv.hover] : curv.pts;
-        c.strokeStyle = "#1f7aff"; c.lineWidth = 1.5 / z;
+        c.strokeStyle = UIC; c.lineWidth = 1.5 / z;
         if (pts.length > 1) c.stroke(new Path2D(pathFrom(curvAnchors(pts, !!curv.closeHover), !!curv.closeHover)));
         curv.pts.forEach((q, i) => { const s = (i === 0 && curv.closeHover ? 10 : 7) / z; c.fillStyle = "#ffffff"; c.beginPath(); c.arc(q.x, q.y, s / 2, 0, Math.PI * 2); c.fill(); c.stroke(); });
       }
@@ -1974,7 +1985,7 @@ window.DSCanvas = function (kit) {
       draw: (c, z) => {
         if (!t2 || Math.hypot(t2.p.x - t2.c.x, t2.p.y - t2.c.y) * zoom() < 4) return;
         const a = axisAngle() * Math.PI / 180, L = 4000;
-        c.strokeStyle = "#1f7aff"; c.lineWidth = 1 / z; c.setLineDash([6 / z, 4 / z]);
+        c.strokeStyle = UIC; c.lineWidth = 1 / z; c.setLineDash([6 / z, 4 / z]);
         c.beginPath(); c.moveTo(t2.c.x - Math.cos(a) * L, t2.c.y - Math.sin(a) * L); c.lineTo(t2.c.x + Math.cos(a) * L, t2.c.y + Math.sin(a) * L); c.stroke(); c.setLineDash([]);
       }
     },
@@ -2003,11 +2014,11 @@ window.DSCanvas = function (kit) {
       up: () => { if (sb && sb.picks) sbFinish(sb.remove); },
       draw: (c, z) => {
         if (!sb) return;
-        c.strokeStyle = "rgba(31,122,255,.7)"; c.lineWidth = 1 / z;
+        c.strokeStyle = tint(UIC, .7); c.lineWidth = 1 / z;
         sb.items.forEach(it => c.stroke(new Path2D(it.pathData)));
         const list = sb.picks ? Object.values(sb.picks) : sb.hover ? [sb.hover] : [];
         const del = sb.picks ? sb.remove : sb.alt;
-        c.fillStyle = del ? "rgba(255,59,48,.28)" : "rgba(31,122,255,.28)"; c.strokeStyle = del ? "#ff3b30" : "#1f7aff"; c.lineWidth = 1.5 / z;
+        c.fillStyle = del ? "rgba(255,59,48,.28)" : tint(UIC, .28); c.strokeStyle = del ? "#ff3b30" : UIC; c.lineWidth = 1.5 / z;
         list.forEach(r => { if (!r.d) return; const p2 = new Path2D(r.d); c.fill(p2); c.stroke(p2); });
       }
     },
@@ -2060,9 +2071,9 @@ window.DSCanvas = function (kit) {
     const h = t2 && t2[what];
     if (!h) return;
     const v = h.o.kind === "vector" ? h.o : asVector(h.o);
-    if (v) { c.strokeStyle = "#1f7aff"; c.lineWidth = 1 / z; c.stroke(new Path2D(sceneData(v, true))); sceneAnchors(v).forEach(a => { const s = 6 / z; c.fillStyle = "#ffffff"; c.fillRect(a.x - s / 2, a.y - s / 2, s, s); c.strokeRect(a.x - s / 2, a.y - s / 2, s, s); }); }
+    if (v) { c.strokeStyle = UIC; c.lineWidth = 1 / z; c.stroke(new Path2D(sceneData(v, true))); sceneAnchors(v).forEach(a => { const s = 6 / z; c.fillStyle = "#ffffff"; c.fillRect(a.x - s / 2, a.y - s / 2, s, s); c.strokeRect(a.x - s / 2, a.y - s / 2, s, s); }); }
     const q = h.pt, s = 9 / z;
-    c.fillStyle = what === "anc" ? "#1f7aff" : "#ffffff"; c.strokeStyle = "#1f7aff"; c.lineWidth = 1.5 / z;
+    c.fillStyle = what === "anc" ? UIC : "#ffffff"; c.strokeStyle = UIC; c.lineWidth = 1.5 / z;
     if (what === "anc") { c.fillRect(q.x - s / 2, q.y - s / 2, s, s); c.strokeRect(q.x - s / 2, q.y - s / 2, s, s); }
     else { c.beginPath(); c.arc(q.x, q.y, 4 / z, 0, Math.PI * 2); c.fill(); c.stroke(); }
   }
@@ -2732,8 +2743,8 @@ window.DSCanvas = function (kit) {
       x.fillRect(ox + r.left * s, oy + r.top * s, Math.max(1, r.width * s), Math.max(1, r.height * s));
     });
     x.globalAlpha = 1;
-    x.strokeStyle = "#1f7aff"; x.lineWidth = 1.5;
-    x.fillStyle = "rgba(31,122,255,.1)";
+    x.strokeStyle = UIC; x.lineWidth = 1.5;
+    x.fillStyle = tint(UIC, .1);
     x.fillRect(ox + tl.x * s, oy + tl.y * s, (br.x - tl.x) * s, (br.y - tl.y) * s);
     x.strokeRect(ox + tl.x * s, oy + tl.y * s, (br.x - tl.x) * s, (br.y - tl.y) * s);
   }

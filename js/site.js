@@ -3245,6 +3245,7 @@
   // paint; the others are read where they are used through pref().
   const PREFS = {
     theme:  { key: "ds-theme",  def: "device",  opts: { light: "Light", dark: "Dark", device: "Device" } },
+    accent: { key: "ds-accent", def: "blue",    opts: { blue: "Blue", violet: "Violet", green: "Green", orange: "Orange", pink: "Pink" } },
     text:   { key: "ds-text",   def: "default", opts: { default: "Default", large: "Large", larger: "Larger" } },
     open:   { key: "ds-open",   def: "quick",   opts: { quick: "Quick view", page: "Full page" } },
     format: { key: "ds-format", def: "auto",    opts: { auto: "Auto", png: "PNG", svg: "SVG", jpg: "JPG" } },
@@ -3260,11 +3261,12 @@
     const meta = $('meta[name="theme-color"]');
     const paintMeta = () => meta && meta.setAttribute("content", getComputedStyle(document.body).backgroundColor);
     const paintRoot = () => {
-      const t = pref("theme"), x = pref("text");
+      const t = pref("theme"), x = pref("text"), a = pref("accent");
       // Some pages (the portfolio) always stay light, whatever the setting
       if (root.hasAttribute("data-theme-lock")) root.dataset.theme = "light";
       else if (t === "device") delete root.dataset.theme; else root.dataset.theme = t;
       if (x === "default") delete root.dataset.text; else root.dataset.text = x;
+      if (a === "blue") delete root.dataset.accent; else root.dataset.accent = a;
     };
 
     const NOTES = {
@@ -3293,6 +3295,9 @@
     const THEME_ICO = { light: "sun", dark: "moon", device: "monitor" };
     const tile = t => `
       <button class="set-seg-btn" type="button" role="radio" aria-checked="false" data-pick="theme" data-v="${t}">${icon(THEME_ICO[t])}<b>${PREFS.theme.opts[t]}</b></button>`;
+    // signature colour: a round swatch per colour, each painted in its own colour (data-accent on the swatch)
+    const swatch = a => `
+      <button class="set-acc-btn" type="button" role="radio" aria-checked="false" data-pick="accent" data-v="${a}"><i data-accent="${a}">${icon("check")}</i><b>${PREFS.accent.opts[a]}</b></button>`;
 
     const el = document.createElement("div");
     el.className = "set";
@@ -3317,6 +3322,9 @@
         <p class="set-label">Theme</p>
         <div class="set-seg" role="radiogroup" aria-label="Theme"><span class="set-seg-thumb" aria-hidden="true"></span>${Object.keys(PREFS.theme.opts).map(tile).join("")}</div>
         <p class="set-note">Device follows your system and switches on its own.</p>
+        <p class="set-label set-label-gap">Colour</p>
+        <div class="set-acc" role="radiogroup" aria-label="Colour">${Object.keys(PREFS.accent.opts).map(swatch).join("")}</div>
+        <p class="set-note">Buttons, links and highlights across the site use this colour.</p>
       </div>
       <div class="set-view" data-view="text">
         ${head("Text size", true)}
