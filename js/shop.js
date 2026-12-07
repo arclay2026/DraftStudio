@@ -200,7 +200,7 @@
       const setSaved = ids => { try { localStorage.setItem(KEY, JSON.stringify(ids)); } catch (e) {} };
       const sm = src => src.replace(/^previews\//, "previews/sm/").replace(/\.(jpe?g|png)$/i, ".webp");
       const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-      const SAVED = '<svg class="mi" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M448.5 -226.5L312 -168Q272 -151 236 -174.5Q200 -198 200 -241L200 -705.6A134.4 134.4 0 0 1 334.4 -840L625.6 -840A134.4 134.4 0 0 1 760 -705.6L760 -241Q760 -198 724 -174.5Q688 -151 648 -168L511.5 -226.5A80 80 0 0 0 448.5 -226.5Z"/></svg>';
+      const SAVED = '<svg class="mi" viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M499.4-220.2a70.1 70.1 0 0 0 -47.9 3.3l-134.6 57.7a87.8 87.8 0 0 1 -59.7 5.4a98.3 98.3 0 0 1 -53.1-37.9a86.9 86.9 0 0 1 -14.1-49.3l0-464.6a144.4 144.4 0 0 1 144.4-144.4l290.2 0a144.4 144.4 0 0 1 145.4 144.4l0 464.6a85 85 0 0 1 -20.1 57.2a97.9 97.9 0 0 1 -56.7 32a90.3 90.3 0 0 1 -51-7.8l-133.7-57.3a71.6 71.6 0 0 0 -9.1-3.3z"/></svg>';
       const card = it => {
         const paid = !!it.price;
         const chip = paid ? '<span class="sp-chip is-dark">1 OF 1</span>' : "";

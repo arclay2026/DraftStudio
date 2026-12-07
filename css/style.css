@@ -459,6 +459,7 @@ h2 .soft { color: var(--soft); }
 .card-save[aria-pressed="true"] svg { fill: currentColor; }
 svg.mi .mi-on { display: none; }
 [aria-pressed="true"] svg.mi .mi-on { display: inline; }
+[aria-pressed="true"] svg.mi path:not(.mi-on) { display: none; } /* the filled shape alone, so a see-through colour never doubles at the edge */
 /* Logo previews are white, so their buttons are solid brand black */
 .card.is-logo .glass-btn, .card.is-logo .glass-btn:hover { background: var(--fg); color: var(--on-fg); }
 @media (hover: none) { .card-cta, .card-save { transform: none; opacity: 1; } }
@@ -3248,17 +3249,13 @@ div { corner-shape: superellipse(1.5); }
 .ps-theme button, .qs-seg-btn, .gr-filters button { corner-shape: superellipse(1.5); }
 
 /* Material interface icons (js/mat-icons.js) are filled shapes: older rules that
-   stroke or unfill an icon must not reach them; they take only the same-colour
-   stroke that makes them one step bolder (below) */
-svg.mi, svg.mi path { fill: currentColor !important; stroke: currentColor !important; stroke-width: 20 !important; stroke-linejoin: round !important; }
+   stroke or unfill an icon must not reach them */
+svg.mi, svg.mi path { fill: currentColor !important; stroke: none !important; }
 
-/* Interface icons, one step bolder than their source weight. A filled icon gets a
-   same-colour stroke with round joins, which widens every edge evenly and keeps the
-   drawing exact: Material (960 grid) gains 20 units, Phosphor (256 grid) 5 units,
-   about 0.5px at 24px either way. Line icons gain the same 0.5 and all take round
-   caps and joins. The Canvas and PDF editors keep their own icons as they are. */
-:where(svg[viewBox="0 -960 960 960"][fill="currentColor"]):not(:where(.cx, .ps-start, .ps-ed) *) { stroke: currentColor; stroke-width: 20; stroke-linejoin: round; }
-:where(svg[viewBox="0 0 256 256"][fill="currentColor"]):not(:where(.cx, .ps-start, .ps-ed) *) { stroke: currentColor; stroke-width: 5; stroke-linejoin: round; }
+/* Interface icons, one step bolder than their source weight. Filled icons carry the
+   extra weight in their own outlines (js/icons-round.js); line icons gain about 0.5px
+   at 24px here and all take round caps and joins. The Canvas and PDF editors keep
+   their own icons as they are. */
 :where(svg[viewBox="0 0 24 24"][stroke="currentColor"]):not(:where(.cx, .ps-start, .ps-ed) *) { stroke-linecap: round; stroke-linejoin: round; }
 :where(svg[viewBox="0 0 24 24"][stroke="currentColor"]:not([stroke-width])):not(:where(.cx, .ps-start, .ps-ed) *) { stroke-width: 1.5; }
 :where(svg[viewBox="0 0 24 24"][stroke="currentColor"][stroke-width="1.75"]):not(:where(.cx, .ps-start, .ps-ed) *) { stroke-width: 2.25; }
@@ -3267,7 +3264,6 @@ svg.mi, svg.mi path { fill: currentColor !important; stroke: currentColor !impor
 :where(svg[viewBox="0 0 24 24"][stroke="currentColor"][stroke-width="2.4"]):not(:where(.cx, .ps-start, .ps-ed) *) { stroke-width: 2.9; }
 :where(svg[viewBox="0 0 24 24"][stroke="currentColor"][stroke-width="2.6"]):not(:where(.cx, .ps-start, .ps-ed) *) { stroke-width: 3.1; }
 :where(svg[viewBox="0 0 24 24"][stroke="currentColor"][stroke-width="3"]):not(:where(.cx, .ps-start, .ps-ed) *) { stroke-width: 3.5; }
-.cx svg.mi, .cx svg.mi path, .ps-start svg.mi, .ps-start svg.mi path, .ps-ed svg.mi, .ps-ed svg.mi path { stroke: none !important; }
 
 /* the double arrow in round badges reads small at weight 400 */
 .arr svg.mi, .card-cta svg.mi, .go svg.mi, .wsv-cap svg.mi { transform: scale(1.3); }
