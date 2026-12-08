@@ -64,12 +64,22 @@ html.ps-open { overflow: hidden; overscroll-behavior: none; }
 .ps-toolbar .ps-tb span { display: none; }
 .ps-right { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
 .ps-right .ps-hist { padding: 3px; }
-.ps-dl { display: flex; align-items: stretch; border-radius: 791px; corner-shape: superellipse(1.5); box-shadow: var(--blue-glow); }
-.ps-dl .btn { min-height: 38px; border-radius: 0; box-shadow: none; corner-shape: round; }
-.ps-dl .btn:hover { transform: none; }
-.ps-dl .btn:first-child { padding: 0 14px 0 16px; gap: 8px; border-start-start-radius: 791px; border-end-start-radius: 791px; }
-.ps-dl .btn:last-child { padding: 0 10px 0 8px; border-start-end-radius: 791px; border-end-end-radius: 791px; box-shadow: inset 1px 0 0 rgba(255, 255, 255, .25); }
+/* One pill cut into two buttons: the outer shape, glow and edge light belong to the pill, the halves are
+   clipped to it, so the corners, the light and the divider never show seams of their own */
+.ps-dl { position: relative; display: flex; align-items: stretch; overflow: hidden; border-radius: 791px; corner-shape: superellipse(1.5); box-shadow: var(--blue-glow); transition: box-shadow .2s; }
+.ps-dl:has(.btn:hover) { box-shadow: var(--blue-glow-hover); }
+.ps-dl::after { content: ""; position: absolute; inset: 0; z-index: 2; padding: .5px; border-radius: inherit; corner-shape: inherit; pointer-events: none;
+  background: var(--blue-edge);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
+.ps-dl .btn { min-height: 38px; border: 0; border-radius: 0; corner-shape: round; box-shadow: none; }
+.ps-dl .btn.btn-dark::after { content: none; }
+.ps-dl .btn:hover { transform: none; box-shadow: none; }
+.ps-dl .btn:first-child { padding: 0 15px 0 17px; gap: 8px; }
+.ps-dl .btn:last-child { padding: 0 11px 0 9px; box-shadow: inset 1px 0 0 rgba(255, 255, 255, .25); }
 [dir="rtl"] .ps-dl .btn:last-child { box-shadow: inset -1px 0 0 rgba(255, 255, 255, .25); }
+.ps-dl .btn:last-child:hover { box-shadow: inset 1px 0 0 rgba(255, 255, 255, .25); }
+[dir="rtl"] .ps-dl .btn:last-child:hover { box-shadow: inset -1px 0 0 rgba(255, 255, 255, .25); }
 .ps-dl .btn svg { width: 16px; height: 16px; }
 .ps-dl .btn:last-child svg { width: 12px; height: 12px; }
 .ps-dl .btn.is-busy { pointer-events: none; opacity: .8; }
