@@ -1357,7 +1357,8 @@ html.qv-lock { overflow: hidden; }
 /* settled (open and still): the page behind is hidden under a plain dim of the same tone, so scrolling the
    sheet doesn't make the browser redraw the whole page behind it every frame */
 html.qv-settled .qv-backdrop { background-color: color-mix(in srgb, #0f0f0f 42%, var(--side-bg)); }
-html.qv-settled body > :not(.qv) { visibility: hidden; }
+/* …but not the layers that open on top of it: bottom sheets, the file menu, the shortcuts list and toasts */
+html.qv-settled body > :not(.qv):not(.sh-host):not(.cm):not(.keys):not(.toast) { visibility: hidden; }
 .qv-panel {
   position: relative; display: flex; flex-direction: column; width: 100%; height: 100%;  /* a big sheet that runs off the bottom edge */
   background: var(--surface); border-radius: 25px 25px 0 0; box-shadow: 0 -18px 72px -27px rgba(15, 15, 15, .5); outline: none; overflow: hidden;
