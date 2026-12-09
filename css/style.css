@@ -1081,7 +1081,7 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 .5px rgb
   .fx-row[aria-selected="true"] { background: var(--fg); }
   .fx-row[aria-selected="true"] .ext { color: var(--on-fg); }
   .fx-row .meta, .fx-row .bar { display: none; }
-  .item { grid-template-columns: 1fr; }
+  .item { grid-template-columns: minmax(0, 1fr); }
   .item-media { position: relative; top: auto; }
 }
 @media (max-width: 640px) {
@@ -5616,9 +5616,6 @@ html.pg-full body[data-page="canvas"] .shell { height: 100vh; height: 100dvh; }
 .cxh-empty .cxh-shape { flex: none; width: 70px; height: 70px; padding: 12px; }
 .cxh-empty p { margin: 0; }
 .cxh-note { margin: 28px 0 0; font-size: 12px; color: var(--x-mute); }
-.cxh-in-field { position: relative; }
-.cxh-in-field input { width: 100%; }
-.cxh-in-field em { position: absolute; right: 10px; bottom: 9px; font-style: normal; font-size: 11.5px; color: var(--x-mute); pointer-events: none; }
 @media (max-width: 899.98px) {
   .cxh-top { height: 52px; padding: 0 10px 0 8px; gap: 8px; }
   .cxh-btn { height: 34px; padding: 0 12px; }
@@ -5669,3 +5666,37 @@ html.pg-full body[data-page="canvas"] .shell { height: 100vh; height: 100dvh; }
 .qs-export .sel-toggle:hover, .qs-export .sel.is-open .sel-toggle { background: var(--fill); }
 :root[data-theme="dark"] .qs-export .sel-btn { background: var(--fill-2); box-shadow: none; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .qs-export .sel-btn { background: var(--fill-2); box-shadow: none; } }
+
+/* ---------- Selected tool options wear the signature colour (blue, orange… from Settings) ---------- */
+.qs-type[aria-pressed="true"], .qs-type[aria-pressed="true"]:hover,
+.qs-seg-btn[aria-pressed="true"],
+.qs-tile[aria-pressed="true"], .qs-tile[aria-pressed="true"]:hover,
+.qs-ico[aria-pressed="true"], .qs-ico[aria-pressed="true"]:hover {
+  position: relative; background: var(--blue-fill); color: #fff;
+  box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--ac) 80%, transparent);
+}
+.qs-tile[aria-pressed="true"] small, .qs-tile[aria-pressed="true"] .qs-tile-art { color: #fff; }
+.qs-seg-btn[aria-pressed="true"]:hover { color: #fff; }
+:is(.qs-type, .qs-seg-btn, .qs-tile, .qs-ico)[aria-pressed="true"]::after {
+  content: ""; position: absolute; inset: 0; padding: .5px; border-radius: inherit; corner-shape: inherit; pointer-events: none;
+  background: var(--blue-edge);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+}
+.seg-thumb { background: var(--blue-fill); box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--ac) 80%, transparent); }
+.seg button[aria-pressed="true"] { color: #fff; }
+.seg button[aria-pressed="true"] .n { background: rgba(255, 255, 255, .22); color: #fff; }
+.wm-look[aria-pressed="true"] > span, .wm-look[aria-pressed="true"]:hover > span { box-shadow: 0 0 0 2px var(--ac); }
+.wm-look[aria-pressed="true"] small, .wm-look[aria-pressed="true"] b { color: var(--ac); }
+.wm-thumb.is-on .wm-pick { box-shadow: 0 0 0 2px var(--ac); }
+
+/* ---------- The preview backdrop: faint contour lines instead of a dot grid ---------- */
+:root { --topo: url("../assets/topo-light.svg"); }
+:root[data-theme="dark"] { --topo: url("../assets/topo-dark.svg"); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --topo: url("../assets/topo-dark.svg"); } }
+.qs-preview { background: var(--surface) var(--topo) center / 520px 520px; }
+
+/* Playground number fields: a clear ring while typing */
+.cx-num:focus-within, .cx-num:focus-within:hover { background-color: var(--x-field); box-shadow: inset 0 0 0 1.5px var(--x-blue); }
+.cx-dialog .cx-num, .cx-dialog .cx-text { height: 34px; border-radius: 8px; padding: 0 10px; }
+.cx-dialog .cx-num input, .cx-dialog .cx-text { font-size: 13px; }

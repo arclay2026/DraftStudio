@@ -4121,13 +4121,14 @@ window.DSCanvas = function (kit) {
   }
   function customSizeDialog() {
     openDialog("Custom size", `<div class="cx-form"><div class="cx-g2">
-      <label class="cx-field cxh-in-field"><span>${tr("Width")}</span><input type="number" inputmode="numeric" data-cw value="1080" min="1" max="10000"><em>px</em></label>
-      <label class="cx-field cxh-in-field"><span>${tr("Height")}</span><input type="number" inputmode="numeric" data-ch value="1080" min="1" max="10000"><em>px</em></label></div></div>`,
+      <label class="cx-field"><span>${tr("Width")}</span><span class="cx-num"><input type="number" inputmode="numeric" data-cw value="1080" min="1" max="10000" step="1"><em>px</em></span></label>
+      <label class="cx-field"><span>${tr("Height")}</span><span class="cx-num"><input type="number" inputmode="numeric" data-ch value="1080" min="1" max="10000" step="1"><em>px</em></span></label></div></div>`,
       [["Cancel", "close-dialog"], ["Create", "do-home-custom", true]]);
+    setTimeout(() => { const i = $("[data-cw]", dialog); if (i) { i.focus(); i.select(); } }, 40);
   }
   function renameDialog(id) {
     const e = entry(id); if (!e) return;
-    openDialog("Rename design", `<div class="cx-form"><label class="cx-field cxh-in-field is-wide"><span>${tr("Name")}</span><input data-rn value="${escH(e.name)}" maxlength="60" spellcheck="false"></label></div>`,
+    openDialog("Rename design", `<div class="cx-form"><label class="cx-field"><span>${tr("Name")}</span><input class="cx-text" data-rn value="${escH(e.name)}" maxlength="60" spellcheck="false"></label></div>`,
       [["Cancel", "close-dialog"], ["Rename", "do-home-rename:" + id, true]]);
     setTimeout(() => { const i = $("[data-rn]", dialog); if (i) i.select(); }, 40);
   }

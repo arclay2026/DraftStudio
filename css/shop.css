@@ -617,7 +617,7 @@ body.sp-focus { padding-inline-start: 0; background: var(--bg); }
   .au-show { height: 300px; }
   .au-copy h2 { font-size: 30px; }
   .au-stats { display: none; }
-  .co { grid-template-columns: 1fr; }
+  .co { grid-template-columns: minmax(0, 1fr); }
   .co-rail { order: -1; border-left: 0; border-bottom: 1px solid var(--border); }
   .co-rail-in { padding: 0 20px; }
   .co-toggle { display: flex; align-items: center; gap: 8px; width: 100%; height: 58px; font-size: 13.5px; font-weight: 500; }

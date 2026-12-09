@@ -33,7 +33,7 @@ html.ps-open { overflow: hidden; overscroll-behavior: none; }
 .ps-open #main { padding-top: 0; }
 .ps-open .footer, .ps-open [data-footer] { display: none; }
 .ps-ed { --ps-blue: #1f6bff; position: relative; height: calc(100dvh - var(--ps-top, 84px)); min-height: 360px; overflow: hidden; user-select: none; -webkit-user-select: none;
-  background: var(--bg-2) radial-gradient(circle, var(--dot) 1.1px, transparent 1.5px) 0 0 / 20px 20px; }
+  background: var(--bg-2) var(--topo) center / 520px 520px; }
 .ps-ed[hidden] { display: none; }
 .ps-ed svg { display: block; }
 
