@@ -94,6 +94,7 @@
     ? `<svg class="${cls}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${UI_ICONS[id]}</svg>`
     : libIcon(id, cls));
   const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const MOD = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl"; // the shortcut key, as this computer labels it
   const catOf = name => CATS.find(c => c.name === name || c.slug === slug(name));
 
   // Newest first; catalogue numbers follow the order things were added (oldest = DS-001)
@@ -754,12 +755,13 @@
     const actions = () => [
       { t: dark() ? "Switch to light mode" : "Switch to dark mode", s: "Appearance", ic: icon(dark() ? "sun" : "moon"), act: "theme", k: "theme dark light mode appearance night" },
       $("[data-side-fold]") && matchMedia("(min-width: 900px)").matches
-        ? { t: root.hasAttribute("data-rail") ? "Expand the side menu" : "Collapse the side menu", s: "Layout", ic: sideIcon("fold"), act: "fold", k: "sidebar side menu collapse expand fold" } : null,
+        ? { t: root.hasAttribute("data-rail") ? "Expand the side menu" : "Collapse the side menu", s: "Layout", ic: sideIcon("fold"), act: "fold", key: [MOD, "\\"], k: "sidebar side menu collapse expand fold" } : null,
       { t: "Chat on WhatsApp", s: "Ask me anything", ic: `<img class="jw" src="assets/brand/whatsapp.svg?v=wa1" alt="" width="18" height="18">`, h: waLink("Hi Drafty Labs, "), ext: 1, k: "whatsapp chat contact message" },
       { t: "Book a website", s: "Chat on WhatsApp", ic: sideIcon("websites"), h: waLink("Hi Drafty Labs, I'd like to book a website."), ext: 1, k: "book website hire quote" },
       { t: "Get a custom logo", s: "Chat on WhatsApp", ic: sideIcon("logos"), h: waLink("Hi Drafty Labs, I'd like a custom logo designed."), ext: 1, k: "custom logo design hire" },
       { t: "Copy link to this page", s: "Share", ic: icon("link"), act: "copy", k: "copy link share url" },
-      { t: "Open settings", s: "Language, text size, downloads", ic: icon("settings"), act: "settings", k: "settings preferences language text size" }
+      { t: "Open settings", s: "Language, text size, downloads", ic: icon("settings"), act: "settings", k: "settings preferences language text size" },
+      matchMedia("(hover: hover)").matches ? { t: "Keyboard shortcuts", s: "Every key the site knows", ic: icon("command"), act: "keys", key: ["?"], k: "keyboard shortcuts keys hotkeys help" } : null
     ].filter(Boolean).map(a => Object.assign(a, { group: "Actions" }));
     const recent = () => {
       let list = [];
@@ -794,7 +796,7 @@
       rows.forEach((r, i) => {
         if (r.group !== g) { g = r.group; html += `<div class="group" role="presentation">${g}</div>`; }
         html += `<a href="${esc(r.h || "#")}" data-i="${i}" role="option" id="jump-${i}"${r.ext ? ' target="_blank" rel="noopener"' : ""}${r.act ? ` data-act="${r.act}"` : ""}>
-          <span class="thumb">${r.ic}</span><span class="jt"><span class="t">${esc(r.t)}</span><span class="s">${esc(r.s)}</span></span>${r.ext ? `<span class="jk">${icon("arrow-up-right")}</span>` : ""}</a>`;
+          <span class="thumb">${r.ic}</span><span class="jt"><span class="t">${esc(r.t)}</span><span class="s">${esc(r.s)}</span></span>${r.ext ? `<span class="jk">${icon("arrow-up-right")}</span>` : ""}${r.key ? `<span class="jk jk-keys">${r.key.map(k => `<kbd>${esc(k)}</kbd>`).join("")}</span>` : ""}</a>`;
       });
       results.innerHTML = html;
       mark();
@@ -816,6 +818,7 @@
       } else if (act === "fold") { const f = $("[data-side-fold]"); if (f) f.click(); }
       else if (act === "copy") copy(location.href, "Link copied");
       else if (act === "settings") { const b = $("[data-open-settings]"); if (b) b.click(); }
+      else if (act === "keys" && window.DSKeys) window.DSKeys();
     };
     const open_ = h => window.open(h, "_blank", "noopener");
     const open = () => { const mm = $("#mobile-menu.is-open"); if (mm) $(".menu-btn").click(); wrap.classList.add("is-open"); document.body.style.overflow = "hidden"; input.value = ""; render(); results.scrollTop = 0; input.focus(); };
@@ -865,6 +868,10 @@
     el.innerHTML = `
       <div class="tnav-l">
         <button class="tnav-icon" type="button" data-tnav-fold aria-label="Collapse menu">${sideIcon("fold")}</button>
+        <span class="tnav-hist">
+          <button class="tnav-icon" type="button" data-tnav-back aria-label="Back" data-tip="Back  ${mac ? "⌘[" : "Alt ←"}">${icon("chevron-left")}</button>
+          <button class="tnav-icon" type="button" data-tnav-fwd aria-label="Forward" data-tip="Forward  ${mac ? "⌘]" : "Alt →"}">${icon("chevron-right")}</button>
+        </span>
         <span class="tnav-page">${esc(name || "Drafty Labs")}</span>
       </div>
       <button class="tnav-search" type="button" data-tnav-search>
@@ -890,7 +897,24 @@
     if (ask) ask.addEventListener("click", () => { const f = $(".ch-fab"); if (f) f.click(); });
     const onScroll = () => el.classList.toggle("is-scrolled", scrollY > 4);
     addEventListener("scroll", onScroll, { passive: true }); onScroll();
+    // Back and forward, like an app window. Browsers with the Navigation API say whether each way is
+    // open; elsewhere Back is on when you came from another page of the site, and Forward stays on.
+    const back = $("[data-tnav-back]", el), fwd = $("[data-tnav-fwd]", el);
+    const nav = window.navigation;
+    const paintHist = () => {
+      const canBack = nav && "canGoBack" in nav ? nav.canGoBack : history.length > 1 && sameSiteReferrer();
+      back.disabled = !canBack;
+      fwd.disabled = nav && "canGoForward" in nav ? !nav.canGoForward : false;
+    };
+    back.addEventListener("click", () => history.back());
+    fwd.addEventListener("click", () => history.forward());
+    if (nav && nav.addEventListener) nav.addEventListener("currententrychange", paintHist);
+    addEventListener("pageshow", paintHist);
+    paintHist();
+    tf.dataset.tip = `${tf.getAttribute("aria-label")}  ${mac ? "⌘" : "Ctrl "}\\`;
+    new MutationObserver(() => { tf.dataset.tip = `${tf.getAttribute("aria-label")}  ${mac ? "⌘" : "Ctrl "}\\`; }).observe(tf, { attributes: true, attributeFilter: ["aria-label"] });
   }
+  const sameSiteReferrer = () => { try { return !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) { return false; } };
 
 
   /* ---------- Skeleton loading for pictures ----------
@@ -2705,6 +2729,7 @@
     };
     const close = () => { if (history.state && history.state.qv) history.back(); else hide(); };
     const step = d => { if (list.length < 2) return; const n = list.indexOf(cur); show(list[(n + d + list.length) % list.length], "replace"); };
+    window.DSQuickLook = id => show(id, cur ? "replace" : "push");
 
     document.addEventListener("click", e => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -3889,25 +3914,166 @@
       setTimeout(() => b.classList.remove("is-launch"), 900);
     });
   }
-
-  /* Images in cards and previews shimmer while they load, then fade in,
-     the way an app fills its grid instead of a page popping images in. */
+  /* ---------- App shortcuts ----------
+     Ctrl/⌘ + \ folds the side menu, and ? lists every shortcut the site knows. */
   {
-    const SEL = ".card-media > img, .drop-media > img, .drop-tile > img, .item-media .frame > img";
-    const watch = img => {
-      if (img.dataset.shim) return;
-      img.dataset.shim = "1";
-      if (img.complete && img.naturalWidth) return;
-      const box = img.parentElement;
-      box.classList.add("img-wait");
-      const done = () => { box.classList.remove("img-wait"); box.classList.add("img-in"); };
-      img.addEventListener("load", done, { once: true });
-      img.addEventListener("error", () => box.classList.remove("img-wait"), { once: true });
+    const typing = () => /input|textarea|select/i.test(document.activeElement.tagName) || document.activeElement.isContentEditable;
+    let box = null;
+    const keysList = () => [
+      [[MOD, "K"], "Jump to a page, tool or file"],
+      [["/"], "Search files"],
+      [[MOD, "\\"], "Collapse or expand the side menu"],
+      [MOD === "⌘" ? ["⌘", "["] : ["Alt", "←"], "Back"],
+      [MOD === "⌘" ? ["⌘", "]"] : ["Alt", "→"], "Forward"],
+      [["←", "→"], "Previous or next file in a preview"],
+      [["Esc"], "Close a menu, sheet or preview"],
+      [["?"], "Show this list"]
+    ];
+    window.DSKeys = () => {
+      if (!box) {
+        box = document.createElement("div");
+        box.className = "keys"; box.hidden = true;
+        box.innerHTML = `<div class="keys-back" data-keys-close></div>
+          <div class="keys-card" role="dialog" aria-modal="true" aria-labelledby="keys-title" tabindex="-1">
+            <div class="keys-head"><b id="keys-title">Keyboard shortcuts</b><button class="keys-x" type="button" aria-label="Close" data-keys-close>${icon("close")}</button></div>
+            <dl class="keys-list">${keysList().map(([k, t]) => `<div><dt>${t}</dt><dd>${k.map(x => `<kbd>${esc(x)}</kbd>`).join("")}</dd></div>`).join("")}</dl>
+          </div>`;
+        document.body.append(box);
+        box.addEventListener("click", e => { if (e.target.closest("[data-keys-close]")) close(); });
+      }
+      box.hidden = false; void box.offsetWidth; box.classList.add("is-open");
+      $(".keys-card", box).focus({ preventScroll: true });
     };
-    const scan = root => root.querySelectorAll && root.querySelectorAll(SEL).forEach(watch);
-    scan(document);
-    new MutationObserver(list => {
-      for (const m of list) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches(SEL)) watch(n); else scan(n); }
-    }).observe(document.body, { childList: true, subtree: true });
+    const close = () => { if (!box || box.hidden) return; box.classList.remove("is-open"); setTimeout(() => { if (!box.classList.contains("is-open")) box.hidden = true; }, 200); };
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") close();
+      if ((e.ctrlKey || e.metaKey) && e.key === "\\" && !/canvas\.html/.test(location.pathname)) {
+        const f = $("[data-side-fold]"); if (f && matchMedia("(min-width: 900px)").matches) { e.preventDefault(); f.click(); }
+      }
+      if (e.key === "?" && !e.ctrlKey && !e.metaKey && !typing() && !/canvas\.html/.test(location.pathname)) { e.preventDefault(); box && !box.hidden ? close() : window.DSKeys(); }
+    });
+  }
+
+  /* ---------- Right-click (and long-press) menu on files ----------
+     Right-click a file card on a computer, or press and hold it on a phone, for the things you'd
+     want from an app's file grid: open it, preview it, save it, copy its link or share it. */
+  {
+    const SEL = "article.card, a.drop-tile";
+    const idOfEl = el => {
+      const sv = $("[data-save]", el); if (sv) return sv.dataset.save;
+      const a = el.matches("a[href]") ? el : $("a[href]", el);
+      try { const u = new URL(a.href, location.href); return u.searchParams.get("id") || (u.pathname.match(/\/d\/([^/]+)\.html$/) || [])[1] || null; } catch (e) { return null; }
+    };
+    const menu = document.createElement("div");
+    menu.className = "cm"; menu.setAttribute("role", "menu"); menu.setAttribute("aria-label", "File");
+    menu.hidden = true;
+    document.body.append(menu);
+    const own = document.createElement("span"); // stands in as the sheet's owner on phones
+    let it = null, onPhone = false, from = null;
+    const row = (act, ic, label, key = "") => `<button type="button" role="menuitem" data-cm="${act}">${icon(ic)}<span>${label}</span>${key ? `<kbd>${key}</kbd>` : ""}</button>`;
+    const paint = () => {
+      const on = isSaved(it.id);
+      menu.innerHTML = `${onPhone ? "" : `<div class="cm-head">${esc(it.title)}</div>`}
+        ${row("open", "arrow-right", "Open")}
+        ${onPhone ? "" : row("tab", "external-link", "Open in a new tab")}
+        ${window.DSQuickLook ? row("look", "eye", "Quick look") : ""}
+        <i class="cm-sep" role="separator"></i>
+        ${row("save", on ? "saved" : "bookmark", on ? "Remove from saved" : "Save")}
+        ${row("copy", "link", "Copy link")}
+        ${navigator.share ? row("share", "share", "Share…") : ""}`;
+    };
+    const hide = () => {
+      if (onPhone) { if (sheet.owner === own) sheet.hide(); }
+      else if (!menu.hidden) { menu.classList.remove("is-open"); menu.hidden = true; }
+      it = null;
+    };
+    const show = (el, x, y) => {
+      const id = idOfEl(el), found = id && items.find(i => i.id === id);
+      if (!found) return false;
+      hide();
+      it = found; from = el; onPhone = PHONE.matches;
+      paint();
+      if (onPhone) { menu.hidden = false; sheet.show(own, menu, it.title); return true; }
+      menu.hidden = false;
+      const w = menu.offsetWidth, h = menu.offsetHeight;
+      menu.style.left = Math.min(x, innerWidth - w - 8) + "px";
+      menu.style.top = Math.min(y, innerHeight - h - 8) + "px";
+      menu.classList.add("is-open");
+      const first = $("button", menu); if (first) first.focus({ preventScroll: true });
+      return true;
+    };
+    menu.addEventListener("click", e => {
+      const b = e.target.closest("[data-cm]"); if (!b || !it) return;
+      const cur = it, act = b.dataset.cm;
+      hide();
+      if (act === "open") location.href = itemUrl(cur);
+      else if (act === "tab") window.open(itemUrl(cur), "_blank", "noopener");
+      else if (act === "look") window.DSQuickLook(cur.id);
+      else if (act === "save") { const sv = $(`[data-save="${cur.id}"]`); if (sv) sv.click(); else { toast(toggleSaved(cur.id) ? "Saved" : "Removed from saved"); } }
+      else if (act === "copy") copy(new URL(itemUrl(cur), location.href).href, "Link copied");
+      else if (act === "share") navigator.share({ title: cur.title, url: new URL(itemUrl(cur), location.href).href }).catch(() => {});
+    });
+    menu.addEventListener("keydown", e => {
+      const bs = $$("button", menu), i = bs.indexOf(document.activeElement);
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); bs[(i + (e.key === "ArrowDown" ? 1 : -1) + bs.length) % bs.length].focus(); }
+      if (e.key === "Escape") { e.stopPropagation(); hide(); if (from) { const a = $("a[href]", from) || from; a.focus && a.focus({ preventScroll: true }); } }
+    });
+    let lastShow = 0;
+    document.addEventListener("contextmenu", e => {
+      const el = e.target.closest && e.target.closest(SEL);
+      if (!el || e.shiftKey) return; // Shift + right-click still gives the browser's own menu
+      clearTimeout(t);
+      if (performance.now() - lastShow < 800) { e.preventDefault(); return; } // the long-press below already opened it
+      if (show(el, e.clientX, e.clientY)) e.preventDefault();
+    });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && it && !onPhone) hide(); });
+    document.addEventListener("pointerdown", e => { if (!menu.hidden && !onPhone && !menu.contains(e.target)) hide(); }, true);
+    addEventListener("scroll", () => { if (!onPhone && !menu.hidden) hide(); }, { passive: true });
+    addEventListener("blur", () => { if (!onPhone) hide(); });
+    // Phones: press and hold (iPhones don't send a contextmenu event for this)
+    let t = 0, sx = 0, sy = 0, held = false;
+    document.addEventListener("touchstart", e => {
+      const el = e.target.closest && e.target.closest(SEL);
+      if (!el || e.touches.length > 1 || e.target.closest("[data-save]")) return;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; held = false;
+      clearTimeout(t);
+      t = setTimeout(() => {
+        if (show(el, sx, sy)) { held = true; lastShow = performance.now(); if (navigator.vibrate) navigator.vibrate(8); }
+      }, 480);
+    }, { passive: true });
+    document.addEventListener("touchmove", e => { if (Math.hypot(e.touches[0].clientX - sx, e.touches[0].clientY - sy) > 10) clearTimeout(t); }, { passive: true });
+    document.addEventListener("touchend", () => clearTimeout(t), { passive: true });
+    document.addEventListener("touchcancel", () => clearTimeout(t), { passive: true });
+    // the tap that ends a long-press doesn't also open the file
+    document.addEventListener("click", e => { if (held && e.target.closest && e.target.closest(SEL)) { e.preventDefault(); e.stopPropagation(); held = false; } }, true);
+  }
+
+  /* ---------- Phone title bar ----------
+     On a phone the page's big heading scrolls away under the top bar, and the bar picks up the page
+     name, the way an app's large title tucks into its navigation bar. Inner pages get a Back button
+     when you arrived from another page of the site. */
+  {
+    const bar = $(".topbar"), h1 = $("main h1");
+    const kind = document.body.dataset.page;
+    if (bar && kind !== "canvas") {
+      const name = () => (h1 && h1.textContent.trim()) || document.title.split(" · ")[0];
+      bar.insertAdjacentHTML("afterbegin", `<button class="tb-back" type="button" aria-label="Back" hidden>${icon("chevron-left")}</button>`);
+      bar.insertAdjacentHTML("beforeend", `<span class="tb-title" aria-hidden="true"></span>`);
+      const back = $(".tb-back", bar), title = $(".tb-title", bar);
+      const nav = window.navigation;
+      const canBack = () => kind !== "home" && (nav && "canGoBack" in nav ? nav.canGoBack : history.length > 1 && sameSiteReferrer());
+      const paintBack = () => { back.hidden = !canBack(); bar.classList.toggle("has-back", !back.hidden); };
+      back.addEventListener("click", () => history.back());
+      if (nav && nav.addEventListener) nav.addEventListener("currententrychange", paintBack);
+      addEventListener("pageshow", paintBack);
+      paintBack();
+      if (h1 && kind !== "home") {
+        new IntersectionObserver(([en]) => {
+          const off = !en.isIntersecting && en.boundingClientRect.top < 0;
+          if (off) title.textContent = name();
+          bar.classList.toggle("is-titled", off);
+        }, { rootMargin: "-56px 0px 0px 0px" }).observe(h1);
+      }
+    }
   }
 })();
