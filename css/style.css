@@ -938,13 +938,11 @@ svg.mi .mi-on { display: none; }
 .item-thumbs button[aria-pressed="true"] { opacity: 1; box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--ac); }
 @media (max-width: 600px) { .item-media:has(.item-thumbs) { gap: 9px; } .item-thumbs { gap: 7px; } .item-thumbs button { width: 46px; border-radius: 10px; } }
 .item-thumbs img { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* Phones: the thumbnails sit on the bottom-left corner of the main preview instead of beside it */
+/* Phones: the thumbnails sit in a row under the main preview, on its left, instead of beside it */
 @media (max-width: 900px) {
   .item-media:has(.item-thumbs) { display: block; }
-  .item-thumbs { position: absolute; z-index: 2; left: 12px; bottom: 12px; flex-direction: row; gap: 8px; }
-  [dir="rtl"] .item-thumbs { left: auto; right: 12px; }
-  .item-thumbs button { width: 46px; border-radius: 12px; corner-shape: squircle; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .9), 0 4px 12px -4px rgba(0, 0, 0, .35); }
-  .item-thumbs button[aria-pressed="true"] { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ac), 0 4px 12px -4px rgba(0, 0, 0, .35); }
+  .item-thumbs { flex-direction: row; gap: 8px; margin-top: 10px; }
+  .item-thumbs button { width: 54px; border-radius: 12px; }
 }
 .item-info h1 { font-size: clamp(30.5px, 3.5vw, 52px); font-weight: 600; letter-spacing: var(--tight); margin: 0 0 14.5px; }
 .item-info .desc { font-size: calc(15px * var(--ts)); color: var(--mute); }

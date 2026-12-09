@@ -17,7 +17,7 @@ vm.runInNewContext(fs.readFileSync(path.join(root, "js", "data.js"), "utf8"), sa
 const DS = sandbox.window.DS;
 const SITE = DS.site.url.replace(/\/?$/, "/");
 const LANGS = ["en", "fr", "es", "pt", "ar", "zh"];
-const SHARE_IMAGE = "assets/og.jpg";  // 1200 × 630, the default preview picture (tools/og/)
+const SHARE_IMAGE = "assets/og.jpg?v=2";  // 1200 × 630, the default preview picture (tools/og/); bump ?v when it changes so WhatsApp and others fetch it again
 
 const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const read = f => fs.readFileSync(path.join(root, f), "utf8");
