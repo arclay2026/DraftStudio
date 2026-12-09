@@ -387,6 +387,139 @@ window.DSAcademy = function (kit) {
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") fill(cur + (e.key === "ArrowRight" ? 1 : -1));
   });
 
+  /* ---------- Figures full screen ----------
+     Tap a figure to open it on its own, as big as the screen allows. Pinch or double-tap to zoom
+     (up to 5×), drag to look around, tap the dim area or the close button to go back. The figures
+     are drawings, not pictures, so they stay sharp at every zoom. */
+  const FZ = (() => {
+    let box = null, stage, img, cap, from = null, s = 1, x = 0, y = 0, w = 0, h = 0, ar = 4 / 3;
+    const pts = new Map();
+    let pinch = null, pan = null, moved = false, multi = false, lastTap = 0, tapT = 0;
+    const build = () => {
+      box = document.createElement("div");
+      box.className = "fz"; box.hidden = true;
+      box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Figure");
+      box.innerHTML = `<div class="fz-stage"><div class="fz-img"></div></div>
+        <div class="fz-top"><span class="fz-hint">Pinch or double-tap to zoom</span><button class="fz-x" type="button" aria-label="Close">${icon("close")}</button></div>
+        <p class="fz-cap"></p>`;
+      document.body.appendChild(box);
+      stage = $(".fz-stage", box); img = $(".fz-img", box); cap = $(".fz-cap", box);
+      $(".fz-x", box).addEventListener("click", close);
+      stage.addEventListener("pointerdown", down);
+      stage.addEventListener("pointermove", move);
+      stage.addEventListener("pointerup", up);
+      stage.addEventListener("pointercancel", up);
+      stage.addEventListener("wheel", e => { e.preventDefault(); zoomAt(s * Math.exp(-e.deltaY * .0025), e.clientX, e.clientY); clamp(); paint(); }, { passive: false });
+      addEventListener("resize", () => { if (!box.hidden) { fit(); s = 1; x = y = 0; paint(); } });
+      // Escape and the arrow keys belong to the figure while it's open, not the lesson behind it
+      addEventListener("keydown", e => {
+        if (box.hidden) return;
+        if (e.key === "Escape" || e.key.startsWith("Arrow")) { e.stopPropagation(); e.preventDefault(); }
+        if (e.key === "Escape") close();
+      }, true);
+    };
+    // the figure's size at 1×: as big as fits between the top bar and the caption
+    const fit = () => {
+      const W = innerWidth - 24, H = innerHeight - (innerWidth < 600 ? 150 : 170);
+      w = Math.min(W, H * ar, 1600); h = w / ar;
+      const sv = $("svg", img); if (sv) { sv.style.width = w + "px"; sv.style.height = h + "px"; }
+    };
+    const paint = anim => {
+      img.style.transition = anim ? "transform .32s cubic-bezier(.2, .8, .2, 1)" : "none";
+      img.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${s})`;
+      box.classList.toggle("is-zoomed", s > 1.02);
+    };
+    // zoom to s2 keeping the point under (px, py) still
+    const zoomAt = (s2, px, py) => {
+      s2 = Math.min(5, Math.max(1, s2));
+      const cx = innerWidth / 2, cy = innerHeight / 2, qx = (px - cx - x) / s, qy = (py - cy - y) / s;
+      x = px - cx - s2 * qx; y = py - cy - s2 * qy; s = s2;
+    };
+    // keep the drawing on screen: no dragging it away past its edges
+    const clamp = () => {
+      if (s <= 1.001) { s = 1; x = y = 0; return; }
+      const mx = Math.max(0, (w * s - innerWidth) / 2 + 12), my = Math.max(0, (h * s - innerHeight) / 2 + 12);
+      x = Math.min(mx, Math.max(-mx, x)); y = Math.min(my, Math.max(-my, y));
+    };
+    const mid = () => { const [a, b] = [...pts.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; };
+    function down(e) {
+      stage.setPointerCapture(e.pointerId);
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
+      if (pts.size === 2) { const m = mid(); pinch = { d: m.d, s: s, mx: m.x, my: m.y }; multi = true; pan = null; }
+      else if (pts.size === 1) { pan = { x: e.clientX - x, y: e.clientY - y }; moved = false; multi = false; }
+    }
+    function move(e) {
+      const p = pts.get(e.pointerId); if (!p) return;
+      p.x = e.clientX; p.y = e.clientY;
+      if (Math.hypot(p.x - p.x0, p.y - p.y0) > 8) moved = true;
+      if (pts.size === 2 && pinch) {
+        const m = mid();
+        zoomAt(pinch.s * m.d / pinch.d, m.x, m.y);
+        x += m.x - pinch.mx; y += m.y - pinch.my; pinch.mx = m.x; pinch.my = m.y;
+        paint();
+      } else if (pts.size === 1 && pan && s > 1) { x = e.clientX - pan.x; y = e.clientY - pan.y; paint(); }
+    }
+    function up(e) {
+      if (!pts.has(e.pointerId)) return;
+      pts.delete(e.pointerId);
+      if (pts.size === 1) { const [p] = pts.values(); pan = { x: p.x - x, y: p.y - y }; pinch = null; return; }
+      if (pts.size) return;
+      pinch = null;
+      const wasTap = !moved && !multi && e.type === "pointerup";
+      clamp(); paint(true);
+      if (!wasTap) return;
+      const now = Date.now(), onDrawing = !!e.target.closest(".fz-img svg");
+      clearTimeout(tapT);
+      if (now - lastTap < 320) {       // double tap: zoom in where tapped, or back out
+        lastTap = 0;
+        if (s > 1.02) { s = 1; x = y = 0; } else { zoomAt(2.5, e.clientX, e.clientY); clamp(); }
+        paint(true);
+        return;
+      }
+      lastTap = now;
+      // a single tap on the dim area (not the drawing) closes, once it's clear it wasn't a double tap
+      if (!onDrawing && s <= 1.02) tapT = setTimeout(close, 330);
+    }
+    function open(fig) {
+      const sv = $(":scope > svg", fig); if (!sv) return;
+      if (!box) build();
+      from = document.activeElement;
+      const vb = (sv.getAttribute("viewBox") || "0 0 4 3").split(/[\s,]+/).map(Number);
+      ar = vb[2] / vb[3] || 4 / 3;
+      const copy = sv.cloneNode(true);
+      copy.removeAttribute("width"); copy.removeAttribute("height");
+      img.replaceChildren(copy);
+      const fc = $("figcaption", fig); cap.innerHTML = fc ? fc.innerHTML : "";
+      s = 1; x = y = 0; pts.clear(); fit(); paint();
+      box.hidden = false;
+      requestAnimationFrame(() => box.classList.add("is-open"));
+      document.documentElement.classList.add("fz-lock");
+      $(".fz-x", box).focus({ preventScroll: true });
+    }
+    function close() {
+      if (!box || box.hidden) return;
+      clearTimeout(tapT);
+      box.classList.remove("is-open");
+      document.documentElement.classList.remove("fz-lock");
+      setTimeout(() => { box.hidden = true; img.replaceChildren(); }, 260);
+      if (from && from.focus) from.focus({ preventScroll: true });
+    }
+    return { open };
+  })();
+  // every figure in a lesson gets a small "open" badge; the figure itself opens too
+  reader.addEventListener("click", e => {
+    const f = e.target.closest(".ac-fig");
+    if (!f || !doc.contains(f) || e.target.closest("figcaption")) return;
+    e.preventDefault();
+    FZ.open(f);
+  });
+  new MutationObserver(() => {
+    $$(".ac-fig:not(.has-fz)", doc).forEach(f => {
+      f.classList.add("has-fz");
+      f.insertAdjacentHTML("beforeend", `<button class="ac-fig-open" type="button" aria-label="Open the figure full screen">${icon("expand")}</button>`);
+    });
+  }).observe(doc, { childList: true, subtree: true });
+
   // Open a lesson from its address (learn.html#lesson-colour)
   const fromHash = () => { const k = (/^#lesson-(\w+)/.exec(location.hash) || [])[1], i = LESSONS.findIndex(l => l.key === k); if (i > -1) open(i); };
   fromHash();

@@ -4048,6 +4048,30 @@
     document.addEventListener("click", e => { if (held && e.target.closest && e.target.closest(SEL)) { e.preventDefault(); e.stopPropagation(); held = false; } }, true);
   }
 
+  /* ---------- Free tools row: dots that follow the swipe (phones) ---------- */
+  {
+    const row = $(".ht-row");
+    if (row) {
+      const n = row.querySelectorAll(":scope > .ht").length;
+      row.insertAdjacentHTML("afterend", `<div class="ht-dots" role="group" aria-label="Free tools">${Array.from({ length: n }, (_, k) =>
+        `<button type="button" aria-label="Show tool ${k + 1} of ${n}"></button>`).join("")}</div>`);
+      const dots = $$(".ht-dots button");
+      // the row can't scroll far enough to put the last cards first, so the dots follow how far along it is
+      const paint = () => {
+        const max = row.scrollWidth - row.clientWidth;
+        const on = max > 0 ? Math.round(Math.abs(row.scrollLeft) / max * (n - 1)) : 0;
+        dots.forEach((d, k) => d.classList.toggle("is-on", k === on));
+      };
+      row.addEventListener("scroll", paint, { passive: true });
+      addEventListener("resize", paint);
+      dots.forEach((d, k) => d.addEventListener("click", () => {
+        const max = row.scrollWidth - row.clientWidth;
+        row.scrollTo({ left: (document.dir === "rtl" ? -1 : 1) * max * k / (n - 1), behavior: "smooth" });
+      }));
+      paint();
+    }
+  }
+
   /* ---------- Phone title bar ----------
      On a phone the page's big heading scrolls away under the top bar, and the bar picks up the page
      name, the way an app's large title tucks into its navigation bar. Inner pages get a Back button
