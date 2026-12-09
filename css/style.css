@@ -5661,6 +5661,10 @@ html.pg-full body[data-page="canvas"] .shell { height: 100vh; height: 100dvh; }
 
 /* Grey dropdowns: a clearer divider before the arrow, and a darker arrow */
 .sel-toggle, .dd-toggle { border-left-color: var(--border-2); color: var(--fg); }
+/* light mode: the grey a touch deeper (5%) so it reads against the page */
+:root:not([data-theme="dark"]) :is(.dd-btn, .sel-btn) { background: color-mix(in srgb, var(--fill) 95%, #000); }
+:root:not([data-theme="dark"]) :is(.dd-btn:hover, .dd.is-open .dd-btn, .sel-btn:hover, .sel.is-open .sel-btn) { background: color-mix(in srgb, var(--fill-2) 95%, #000); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) :is(.dd-btn, .sel-btn), :root:not([data-theme]) :is(.dd-btn:hover, .dd.is-open .dd-btn, .sel-btn:hover, .sel.is-open .sel-btn) { background: var(--fill); } :root:not([data-theme]) :is(.dd-btn:hover, .dd.is-open .dd-btn, .sel-btn:hover, .sel.is-open .sel-btn) { background: var(--fill-2); } }
 
 /* ---------- Selected tool options wear the signature colour (blue, orange… from Settings) ---------- */
 .qs-type[aria-pressed="true"], .qs-type[aria-pressed="true"]:hover,
