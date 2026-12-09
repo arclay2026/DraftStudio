@@ -188,7 +188,7 @@ window.DSCanvas = function (kit) {
      ===================================================================== */
   // [label, shortcut, action, check?] · "-" separator · [label, [submenu]]
   const MENUS = [
-    ["File", [["New Design", "mod+N", "new"], ["Open Project…", "mod+O", "open"], "-", ["Save", "mod+S", "save"], ["Save Project File…", "mod+shift+S", "save-file"], "-",
+    ["File", [["New Design", "mod+N", "new"], ["Your Designs", "", "home"], ["Open Project…", "mod+O", "open"], "-", ["Save", "mod+S", "save"], ["Save Project File…", "mod+shift+S", "save-file"], "-",
       ["Place Image…", "mod+shift+P", "place"], ["Insert QR Code…", "", "qr"], "-",
       ["Export…", "mod+shift+E", "export"], ["Export All Artboards (PNG)", "", "export-all"], ["Copy as PNG", "mod+shift+C", "copy-png"], ["Copy SVG Code", "", "copy-svg"], "-",
       ["Document Setup…", "mod+alt+P", "doc-setup"]]],
@@ -388,6 +388,9 @@ window.DSCanvas = function (kit) {
   const applyViewClasses = () => {
     root.classList.toggle("has-rulers", !!view.rulers);
     root.classList.toggle("is-light", !!view.light);
+    // the browser's own bar (and an installed app's status bar) matches the editor's top bar
+    document.documentElement.classList.toggle("pg-light", !!view.light);
+    const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute("content", view.light ? "#ececec" : "#252525");
     root.classList.toggle("no-mini", !view.mini);
     root.classList.toggle("hide-ui", !!view.hideUI);
     root.classList.toggle("is-present", present);
@@ -552,6 +555,74 @@ window.DSCanvas = function (kit) {
     });
   });
   stage.addEventListener("pointerleave", () => { xyEl.textContent = ""; });
+  /* Touch: two fingers pinch to zoom and drag to look around; press and hold a shape for its menu.
+     Both listen before Fabric does (capture on window), so while two fingers are down Fabric sees
+     nothing, and anything the first finger had started is put back when the gesture ends. */
+  {
+    let g = null, hold = 0, held = false, start = null;
+    const at = (t, r) => ({ x: t.clientX - r.left, y: t.clientY - r.top });
+    const two = e => { const r = stage.getBoundingClientRect(), a = at(e.touches[0], r), b = at(e.touches[1], r); return { m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; };
+    const stopHold = () => { clearTimeout(hold); hold = 0; };
+    // undo whatever a finger's drag had begun (moving a shape, a marquee) before a gesture took over
+    const dropDrag = () => {
+      const t = cv._currentTransform;
+      if (t && t.target && t.original) { t.target.set({ left: t.original.left, top: t.original.top, scaleX: t.original.scaleX, scaleY: t.original.scaleY, angle: t.original.angle, skewX: t.original.skewX, skewY: t.original.skewY }); t.target.setCoords(); }
+      cv._currentTransform = null; cv._groupSelector = null;
+    };
+    addEventListener("touchstart", e => {
+      if (!stage.contains(e.target) || present || (homeEl && !homeEl.hidden)) return;
+      if (e.touches.length === 1) {
+        held = false; start = { x: e.touches[0].clientX, y: e.touches[0].clientY, ev: e };
+        stopHold();
+        if (tool === "select") hold = setTimeout(() => {
+          hold = 0;
+          const target = cv.findTarget(start.ev);
+          if (!target) return;
+          held = true;
+          dropDrag(); cv.requestRenderAll();
+          if (navigator.vibrate) navigator.vibrate(8);
+          openContext({ clientX: start.x, clientY: start.y }, target, true);
+        }, 480);
+        return;
+      }
+      stopHold();
+      e.preventDefault(); e.stopPropagation();
+      const t = two(e);
+      g = { d: t.d, z: zoom(), m: t.m };
+      if (!root.classList.contains("is-pinching")) { dropDrag(); root.classList.add("is-pinching"); }
+    }, { capture: true, passive: false });
+    addEventListener("touchmove", e => {
+      if (start && hold && Math.hypot(e.touches[0].clientX - start.x, e.touches[0].clientY - start.y) > 9) stopHold();
+      if (held) { e.preventDefault(); e.stopPropagation(); return; }
+      if (!g) return;
+      e.preventDefault(); e.stopPropagation();
+      if (e.touches.length < 2) return;
+      const t = two(e);
+      // zoom about the point between the fingers, then follow it as it moves
+      cv.zoomToPoint(new F.Point(t.m.x, t.m.y), clamp(g.z * t.d / g.d, .02, 64));
+      const v = cv.viewportTransform; v[4] += t.m.x - g.m.x; v[5] += t.m.y - g.m.y;
+      cv.setViewportTransform(v);
+      g.m = t.m;
+      pingNav();
+    }, { capture: true, passive: false });
+    const end = e => {
+      stopHold();
+      if (held && e.touches.length === 0) { held = false; cv._currentTransform = null; cv._groupSelector = null; return; }
+      if (!g) return;
+      if (e.touches.length >= 2) { const t = two(e); g = { d: t.d, z: zoom(), m: t.m }; e.stopPropagation(); return; }
+      if (e.touches.length === 1) { e.stopPropagation(); return; }  // wait for the last finger
+      // the last finger is up: Fabric gets this one so it can finish, then anything it did is undone
+      g = null; root.classList.remove("is-pinching");
+      cv._currentTransform = null; cv._groupSelector = null;
+      afterView(); saveView();
+      setTimeout(() => {
+        clearTimeout(commitT); pending = "";
+        if (hist.stack[hist.i] && snapshot() !== hist.stack[hist.i]) restore(hist.stack[hist.i]);
+      }, 0);
+    };
+    addEventListener("touchend", end, { capture: true, passive: false });
+    addEventListener("touchcancel", end, { capture: true, passive: false });
+  }
   stage.addEventListener("wheel", e => {
     e.preventDefault();
     if (e.ctrlKey || e.metaKey || e.altKey) {
@@ -835,8 +906,15 @@ window.DSCanvas = function (kit) {
       const tx = db.transaction("d", mode), req = fn(tx.objectStore("d"));
       tx.oncomplete = () => res(req && req.result); tx.onerror = () => rej(tx.error);
     }));
-    return { get: k => run("readonly", s => s.get(k)), set: (k, v) => run("readwrite", s => s.put(v, k)) };
+    return { get: k => run("readonly", s => s.get(k)), set: (k, v) => run("readwrite", s => s.put(v, k)), del: k => run("readwrite", s => s.delete(k)) };
   })();
+  // Every design has its own id and is stored as "doc:<id>"; "index" lists them (name, size, when, a thumbnail)
+  // for the Your designs screen. The open design's id is remembered so a reload reopens it.
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  let curId = null, index = [], homeEl = null;
+  const entry = id => index.find(e => e.id === id);
+  const saveIndex = () => store.set("index", index);
+  const remember = () => { try { if (curId) localStorage.setItem("ds-canvas-cur", curId); } catch (e) { /* private mode */ } };
   const hist = { stack: [], meta: [], i: -1, busy: 0 };
   let pending = "";
   // the label the next history step gets (the first one set wins)
@@ -859,12 +937,40 @@ window.DSCanvas = function (kit) {
     refreshUI();
   }
   const setSaved = (state, text) => { savedEl.dataset.state = state; $("em", savedEl).textContent = tr(text); };
+  let saveFn = null;
   const persist = s => {
     clearTimeout(saveT);
     setSaved("busy", "Saving…");
-    saveT = setTimeout(() => store.set("current", s).then(() => setSaved("ok", "Saved"))
-      .catch(() => setSaved("err", "Not saved: download a project file")), 450);
+    saveFn = () => { saveFn = null; return saveDesign(s).then(() => setSaved("ok", "Saved")).catch(() => setSaved("err", "Not saved: download a project file")); };
+    saveT = setTimeout(() => saveFn && saveFn(), 450);
   };
+  // write any change that's still waiting, now (before switching designs or showing Your designs)
+  const flushSave = () => { clearTimeout(commitT); if (!hist.busy) commit(); clearTimeout(saveT); return saveFn ? saveFn() : Promise.resolve(); };
+  function saveDesign(s) {
+    if (!curId) curId = newId();
+    const id = curId;
+    return store.set("doc:" + id, s).then(() => {
+      let e = entry(id);
+      if (!e) { e = { id }; index.unshift(e); }
+      const a = doc.artboards[0] || {};
+      Object.assign(e, { name: doc.name, updated: Date.now(), w: a.w, h: a.h, n: doc.artboards.length });
+      if (id === curId) { const t = thumbNow(); if (t) e.thumb = t; }
+      index.sort((p, q) => q.updated - p.updated);
+      remember();
+      return saveIndex();
+    });
+  }
+  // a small picture of the artboard you're on, for the Your designs screen
+  function thumbNow() {
+    try {
+      const a = ab(); if (!a) return "";
+      const wasPresent = present; present = false;
+      const v = cv.viewportTransform, z = v[0];
+      const url = cv.toDataURL({ format: "jpeg", quality: .82, multiplier: 420 / Math.max(a.w, a.h) / z, left: v[4] + a.x * z, top: v[5] + a.y * z, width: a.w * z, height: a.h * z });
+      present = wasPresent;
+      return url;
+    } catch (e) { return ""; }
+  }
   function restore(s, { keepHistory = true, refit = false } = {}) {
     let d;
     try { d = typeof s === "string" ? JSON.parse(s) : s; } catch (e) { return Promise.reject(e); }
@@ -2775,6 +2881,7 @@ window.DSCanvas = function (kit) {
     const a = ab();
     $("[data-abchip]", root).innerHTML = `<b>${esc(a.name)}</b><em>${a.w} × ${a.h}</em>`;
     if (document.activeElement !== nameIn) nameIn.value = doc.name;
+    setTitle();
     $("[data-act=undo]", root).disabled = hist.i <= 0;
     $("[data-act=redo]", root).disabled = hist.i >= hist.stack.length - 1;
     $("[data-presentlabel]", root).textContent = `${doc.active + 1} / ${doc.artboards.length} · ${a.name}`;
@@ -3004,6 +3111,7 @@ window.DSCanvas = function (kit) {
     return `<button type="button" data-mact="${c}"${enabled(c) ? "" : " disabled"} class="${checked(flag) ? "is-checked" : ""}"><i>${checked(flag) ? ui("check") : ""}</i><span>${label}</span><kbd>${keyLabel(b)}</kbd></button>`;
   }).join("");
   function openMenuAt(anchor, html, mode) {
+    menuPop.classList.remove("is-sheet");
     menuPop.innerHTML = html;
     menuPop.dataset.mode = mode;
     menuPop.hidden = false;
@@ -3011,7 +3119,7 @@ window.DSCanvas = function (kit) {
     menuPop.style.left = clamp(r.left - R.left, 8, R.width - menuPop.offsetWidth - 8) + "px";
     menuPop.style.top = (r.bottom - R.top + 8) + "px";
   }
-  function openContext(e, target) {
+  function openContext(e, target, touch) {
     if (target && tool === "select" && !active().includes(target)) cv.setActiveObject(target);
     const o = cv.getActiveObject();
     const items = o ? [["Cut", "mod+X", "cut"], ["Copy", "mod+C", "copy"], ["Paste", "mod+V", "paste"], ["Duplicate", "mod+D", "duplicate"], ["Delete", "Del", "delete"], "-",
@@ -3022,6 +3130,10 @@ window.DSCanvas = function (kit) {
       : [["Paste", "mod+V", "paste"], ["Select All", "mod+A", "select-all"], "-", ["Zoom to Fit", "shift+1", "fit-all"], ["Rulers", "shift+R", "toggle:rulers", "rulers"], ["Grid", "mod+'", "toggle:grid", "grid"], "-", ["Command Palette", "mod+K", "palette"]];
     menuPop.innerHTML = menuItems(items);
     menuPop.dataset.mode = "ctx"; menuPop.hidden = false;
+    // held down on a phone: the menu rises from the bottom as a sheet
+    const sheet = !!touch && innerWidth < 900;
+    menuPop.classList.toggle("is-sheet", sheet);
+    if (sheet) { menuPop.style.left = menuPop.style.top = ""; return; }
     const R = root.getBoundingClientRect();
     menuPop.style.left = clamp(e.clientX - R.left, 6, R.width - menuPop.offsetWidth - 6) + "px";
     menuPop.style.top = clamp(e.clientY - R.top, 6, R.height - menuPop.offsetHeight - 6) + "px";
@@ -3250,7 +3362,16 @@ window.DSCanvas = function (kit) {
   fileJson.addEventListener("change", () => {
     const f = fileJson.files[0];
     fileJson.value = "";
-    if (f) f.text().then(s => restore(s, { refit: true }).then(() => { note("Open Project"); changed(); toast(tr("Project opened")); })).catch(() => toast(tr("That file isn't a Drafty Labs design.")));
+    if (!f) return;
+    // a project file opens as a design of its own; the one you were on stays in Your designs
+    f.text().then(async s => {
+      JSON.parse(s);
+      await flushSave();
+      curId = newId();
+      await restore(s, { keepHistory: false, refit: true });
+      persist(snapshot());
+      hideHome(); toast(tr("Project opened"));
+    }).catch(() => toast(tr("That file isn't a Drafty Labs design.")));
   });
   let dragDepth = 0;
   body.addEventListener("dragenter", e => { if ([...(e.dataTransfer.types || [])].includes("Files")) { dragDepth++; root.classList.add("is-dropping"); } });
@@ -3624,15 +3745,27 @@ window.DSCanvas = function (kit) {
       case "main-menu": {
         if (!menuPop.hidden && menuPop.dataset.mode === "main") { closeMenus(); break; }
         $(".cx-brand", root).classList.add("is-open");
-        openMenuAt(el, menuItems(MENUS) + `<hr>${menuItems([["Command Palette", "mod+K", "palette"], ["Keyboard Shortcuts", "mod+/", "shortcuts"]])}<hr><a class="cx-menu-home" href="index.html">${icon("arrow-left") || ""}<span>Back to Drafty Labs</span></a>`, "main");
+        openMenuAt(el, menuItems([["Your Designs", "", "home"]]) + "<hr>" + menuItems(MENUS) + `<hr>${menuItems([["Command Palette", "mod+K", "palette"], ["Keyboard Shortcuts", "mod+/", "shortcuts"]])}<hr><a class="cx-menu-home" href="index.html">${icon("arrow-left") || ""}<span>Back to Drafty Labs</span></a>`, "main");
         break;
       }
-      case "new":
-        (isEmpty() ? Promise.resolve(true) : ask("Start a new design?", "What's on the canvas now will be cleared. You can undo it.", "Start new"))
-          .then(ok => { if (ok) { brief = null; freshDoc(1080, 1350); note("New Design"); changed(); refreshUI(); } });
-        break;
+      case "new": newDesign(1080, 1350).then(() => toast(tr("New design. Your others are in Your designs."))); break;
+      case "home": showHome(); break;
+      case "home-close": hideHome(); break;
+      case "home-open": openDesign(arg); break;
+      case "home-new": { const z = HOME_SIZES[+arg]; if (z) newDesign(z[1], z[2]); break; }
+      case "home-tpl": newDesign(0, 0, +arg); break;
+      case "home-custom": customSizeDialog(); break;
+      case "do-home-custom": {
+        const w = clamp(Math.round(+$("[data-cw]", dialog).value || 0), 1, 10000), h = clamp(Math.round(+$("[data-ch]", dialog).value || 0), 1, 10000);
+        closeDialog(); newDesign(w, h); break;
+      }
+      case "home-more": openMenuAt(el, menuItems([["Open", "", "home-open:" + arg], ["Rename…", "", "home-rename:" + arg], ["Duplicate", "", "home-dup:" + arg], "-", ["Delete", "", "home-del:" + arg]]), "home"); break;
+      case "home-rename": renameDialog(arg); break;
+      case "do-home-rename": renameDesign(arg, $("[data-rn]", dialog).value); break;
+      case "home-dup": dupDesign(arg); break;
+      case "home-del": delDesign(arg); break;
       case "open": fileJson.click(); break;
-      case "save": clearTimeout(commitT); commit(); store.set("current", snapshot()).then(() => { setSaved("ok", "Saved"); toast(tr("Saved on this device")); }).catch(() => toast(tr("Not saved: download a project file"))); break;
+      case "save": clearTimeout(commitT); commit(); clearTimeout(saveT); saveFn = null; saveDesign(snapshot()).then(() => { setSaved("ok", "Saved"); toast(tr("Saved on this device")); }).catch(() => toast(tr("Not saved: download a project file"))); break;
       case "save-file": saveBlob(new Blob([snapshot()], { type: "application/json" }), slug(doc.name) + ".design.json"); break;
       case "place": fileImg.click(); break;
       case "replace-image": fileReplace.click(); break;
@@ -3794,7 +3927,13 @@ window.DSCanvas = function (kit) {
     c: "scissors", r: "rotate", o: "reflect", s: "scale", i: "eyedropper", g: "gradient", h: "hand", z: "zoom" };
   document.addEventListener("keydown", e => {
     if (!paletteEl.hidden) return;
-    if (!modal.hidden) { if (e.key === "Escape") closeDialog(); if (e.key === "Enter" && !isTyping(e.target)) { const p = $("footer .is-blue", dialog); if (p) p.click(); } return; }
+    if (!modal.hidden) { if (e.key === "Escape") closeDialog(); if (e.key === "Enter" && (!isTyping(e.target) || e.target.matches("[data-rn], [data-cw], [data-ch]"))) { const p = $("footer .is-blue", dialog); if (p) { e.preventDefault(); p.click(); } } return; }
+    if (homeEl && !homeEl.hidden) {
+      if (e.key === "Escape" && hasDesign()) hideHome();
+      else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "o") { e.preventDefault(); act("open"); }
+      else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "n") { e.preventDefault(); act("new"); }
+      return;
+    }
     const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
     if (mod && k === "k") { e.preventDefault(); openPalette(); return; }
     if (isTyping(e.target)) return;
@@ -3879,6 +4018,157 @@ window.DSCanvas = function (kit) {
   addEventListener("resize", () => { if (innerWidth >= 900) root.classList.remove("show-left", "show-right"); refreshUI(); });
 
   /* =====================================================================
+     Your designs: the start screen. New designs by size or template,
+     and every design saved on this device, newest first.
+     ===================================================================== */
+  const escH = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const HOME_SIZES = ["Instagram post", "Instagram portrait", "Story", "Poster", "Presentation", "YouTube thumbnail", "Logo"].map(n => SIZES.find(z => z[0] === n)).filter(Boolean);
+  const hasDesign = () => !!(curId && entry(curId)) || !isEmpty();
+  // the browser tab shows the design you are on, the way an app names its window
+  function setTitle() { try { document.title = `${homeEl && !homeEl.hidden ? tr("Your designs") : doc.name} · ${tr("Playground")}`; } catch (e) { /* before startup */ } }
+  const editedAgo = t => {
+    const m = Math.round((Date.now() - t) / 60000);
+    if (m < 1) return tr("Edited just now");
+    if (m < 60) return tr("Edited") + ` ${m} min ` + tr("ago");
+    const h = Math.round(m / 60);
+    if (h < 24) return tr("Edited") + ` ${h} h ` + tr("ago");
+    const d = Math.round(h / 24);
+    if (d === 1) return tr("Edited yesterday");
+    if (d < 7) return tr("Edited") + ` ${d} ` + tr("days ago");
+    return tr("Edited") + " " + new Date(t).toLocaleDateString(undefined, { day: "numeric", month: "short", year: d > 300 ? "numeric" : undefined });
+  };
+  homeEl = document.createElement("section");
+  homeEl.className = "cx-home"; homeEl.hidden = true;
+  homeEl.setAttribute("aria-label", tr("Your designs"));
+  root.appendChild(homeEl);
+  homeEl.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b) act(b.dataset.act, b, e); });
+  const shape = (w, h) => `<span class="cxh-shape"><i style="aspect-ratio:${w} / ${h};${w / h >= 1.5 ? "width:100%" : "height:100%"}"></i></span>`;  // the box is about 3:2
+  const card = e => `<div class="cxh-card${e.id === curId ? " is-cur" : ""}">
+      <button type="button" class="cxh-thumb" data-act="home-open:${e.id}" aria-label="${escH(tr("Open") + " " + e.name)}">${e.thumb
+        ? `<img src="${e.thumb}" alt="" style="aspect-ratio:${e.w || 1} / ${e.h || 1}">` : `<i style="aspect-ratio:${e.w || 1} / ${e.h || 1}"></i>`}</button>
+      <div class="cxh-meta"><span><b>${escH(e.name)}</b><small>${editedAgo(e.updated)}${e.w ? ` · ${e.w} × ${e.h}` : ""}</small></span>
+        <button type="button" class="cxh-more" data-act="home-more:${e.id}" aria-label="${escH(tr("More options for") + " " + e.name)}">${ui("more")}</button></div>
+    </div>`;
+  function renderHome() {
+    homeEl.innerHTML = `
+      <header class="cxh-top">
+        <a class="cxh-brand" href="index.html" aria-label="${tr("Back to Drafty Labs")}" data-tip="${tr("Back to Drafty Labs")}">${MARK_SVG}</a>
+        <strong class="cxh-title">${tr("Your designs")}</strong>
+        <span class="cxh-sp"></span>
+        <button type="button" class="cxh-btn" data-act="open">${ui("upload")}<span>${tr("Open file")}</span></button>
+        ${hasDesign() ? `<button type="button" class="cxh-btn is-blue" data-act="home-close"><span>${tr("Back to design")}</span></button>` : ""}
+      </header>
+      <div class="cxh-scroll"><div class="cxh-in">
+        <h2 class="cxh-h">${tr("Start something new")}</h2>
+        <div class="cxh-row cxh-sizes">${HOME_SIZES.map(([n, w, h], i) => `<button type="button" class="cxh-size" data-act="home-new:${i}">${shape(w, h)}<b>${tr(n)}</b><small>${w} × ${h}</small></button>`).join("")}
+          <button type="button" class="cxh-size is-custom" data-act="home-custom"><span class="cxh-shape">${ui("plus")}</span><b>${tr("Custom size")}</b><small>${tr("Any width and height")}</small></button></div>
+        <h2 class="cxh-h">${tr("Start from a template")}</h2>
+        <div class="cxh-row cxh-tpls">${TEMPLATES.map((t, i) => `<button type="button" class="cxh-tpl" data-act="home-tpl:${i}"><span class="cxh-tpl-img" style="aspect-ratio:${t.w} / ${t.h}"><img data-tpl-img="${i}" alt=""></span><b>${tr(t.name)}</b><small>${t.w} × ${t.h}</small></button>`).join("")}</div>
+        <div class="cxh-hrow"><h2 class="cxh-h">${tr("Recent designs")}</h2>${index.length ? `<span>${index.length}</span>` : ""}</div>
+        ${index.length ? `<div class="cxh-grid">${index.map(card).join("")}</div>`
+          : `<div class="cxh-empty">${shape(4, 5)}<p>${tr("Designs you make are saved on this device and show up here.")}</p></div>`}
+        <p class="cxh-note">${tr("Saved in this browser only. Use File › Save Project File to keep a copy or move it to another device.")}</p>
+      </div></div>`;
+    thumbs();
+  }
+  async function showHome() {
+    closeMenus();
+    if (hasDesign()) await flushSave().catch(() => {});
+    renderHome();
+    homeEl.hidden = false;
+    root.classList.add("is-home");
+    setTitle();
+    const f = $(".cxh-thumb, .cxh-size", homeEl); if (f && matchMedia("(hover: hover)").matches) f.focus({ preventScroll: true });
+  }
+  function hideHome() {
+    if (homeEl.hidden) return;
+    homeEl.hidden = true;
+    root.classList.remove("is-home");
+    setTitle();
+    requestAnimationFrame(() => { resize(); refreshUI(); });
+  }
+  const freshHistory = label => { hist.stack = [snapshot()]; hist.meta = [{ label, time: Date.now() }]; hist.i = 0; };
+  async function openDesign(id) {
+    if (id === curId && entry(id)) { hideHome(); return; }
+    await flushSave().catch(() => {});
+    const s = await store.get("doc:" + id).catch(() => null);
+    if (!s) { toast(tr("That design couldn't be opened.")); return; }
+    curId = id; remember();
+    await restore(s, { keepHistory: false, refit: true });
+    setSaved("ok", "Saved");
+    hideHome();
+  }
+  // a new design gets its own id; it joins Your designs with its first change (a template straight away)
+  async function newDesign(w, h, tpl) {
+    await flushSave().catch(() => {});
+    curId = newId(); brief = null;
+    if (tpl != null && TEMPLATES[tpl]) {
+      const t = TEMPLATES[tpl];
+      await tplFonts(t);
+      freshDoc(t.w, t.h, t.bg, tr(t.name));
+      hist.busy++;
+      t.make().forEach(o => { applyToolState(o); o.strokeUniform = true; cv.add(o); });
+      hist.busy--;
+      refreshText();
+    } else freshDoc(w, h);
+    setTool("select");
+    freshHistory(tpl != null ? tr("Template") : "New Design");
+    if (tpl != null) persist(hist.stack[0]);
+    setSaved("ok", "Saved");
+    refreshUI();
+    hideHome();
+    if (innerWidth < 900) root.classList.remove("show-left", "show-right");
+  }
+  function customSizeDialog() {
+    openDialog("Custom size", `<div class="cx-form"><div class="cx-g2">
+      <label class="cx-field cxh-in-field"><span>${tr("Width")}</span><input type="number" inputmode="numeric" data-cw value="1080" min="1" max="10000"><em>px</em></label>
+      <label class="cx-field cxh-in-field"><span>${tr("Height")}</span><input type="number" inputmode="numeric" data-ch value="1080" min="1" max="10000"><em>px</em></label></div></div>`,
+      [["Cancel", "close-dialog"], ["Create", "do-home-custom", true]]);
+  }
+  function renameDialog(id) {
+    const e = entry(id); if (!e) return;
+    openDialog("Rename design", `<div class="cx-form"><label class="cx-field cxh-in-field is-wide"><span>${tr("Name")}</span><input data-rn value="${escH(e.name)}" maxlength="60" spellcheck="false"></label></div>`,
+      [["Cancel", "close-dialog"], ["Rename", "do-home-rename:" + id, true]]);
+    setTimeout(() => { const i = $("[data-rn]", dialog); if (i) i.select(); }, 40);
+  }
+  async function renameDesign(id, name) {
+    const e = entry(id); closeDialog(); if (!e) return;
+    name = String(name || "").trim() || tr("Untitled design");
+    e.name = name;
+    if (id === curId) { doc.name = name; nameIn.value = name; }
+    try { const s = await store.get("doc:" + id); if (s) { const d = JSON.parse(s); d.name = name; await store.set("doc:" + id, JSON.stringify(d)); } } catch (er) { /* keep the index name */ }
+    await saveIndex().catch(() => {});
+    renderHome();
+  }
+  async function dupDesign(id) {
+    if (id === curId) await flushSave().catch(() => {});
+    const e = entry(id), s = await store.get("doc:" + id).catch(() => null);
+    if (!e || !s) return;
+    const d = JSON.parse(s), nid = newId();
+    d.name = `${e.name} ${tr("copy")}`;
+    await store.set("doc:" + nid, JSON.stringify(d));
+    index.unshift(Object.assign({}, e, { id: nid, name: d.name, updated: Date.now() }));
+    await saveIndex().catch(() => {});
+    renderHome();
+    toast(tr("Duplicated"));
+  }
+  async function delDesign(id) {
+    const e = entry(id); if (!e) return;
+    if (!(await ask("Delete this design?", `${tr("“")}${escH(e.name)}${tr("”")} ${tr("will be removed from this device. This can't be undone.")}`, "Delete"))) return;
+    await store.del("doc:" + id).catch(() => {});
+    index = index.filter(x => x.id !== id);
+    await saveIndex().catch(() => {});
+    if (id === curId) {
+      // the open design is gone: the editor starts over with a blank one
+      clearTimeout(saveT); saveFn = null;
+      curId = null; brief = null;
+      freshDoc(1080, 1350); freshHistory("New Design"); refreshUI();
+      try { localStorage.removeItem("ds-canvas-cur"); } catch (er) { /* private mode */ }
+    }
+    renderHome();
+  }
+
+  /* =====================================================================
      Start: reopen the last design, or begin with a brief
      ===================================================================== */
   doc.artboards = [newArtboard(1080, 1350)];
@@ -3888,12 +4178,36 @@ window.DSCanvas = function (kit) {
   resize();
   const qBrief = new URLSearchParams(location.search).get("brief");
   if (qBrief != null && BRIEFS[+qBrief]) { briefPick = +qBrief; ltab = "assets"; assetTab = "brief"; }
-  store.get("current").then(s => (s ? restore(s, { keepHistory: false, refit: true }) : Promise.reject()))
-    .then(() => setSaved("ok", "Saved"))
-    .catch(() => {
-      fitArtboard();
-      hist.stack = [snapshot()]; hist.meta = [{ label: "New Design", time: Date.now() }]; hist.i = 0;
-      refreshUI();
-    });
+  const blank = () => { fitArtboard(); freshHistory("New Design"); refreshUI(); };
+  (async () => {
+    index = await store.get("index").catch(() => null);
+    if (!Array.isArray(index)) {
+      index = [];
+      // designs saved before Your designs existed lived under "current": it becomes the first entry
+      const old = await store.get("current").catch(() => null);
+      if (old) {
+        let d = {}; try { d = JSON.parse(old); } catch (e) { /* unreadable */ }
+        if (d && d.canvas) {
+          const id = newId(), a = (d.artboards && d.artboards[0]) || {};
+          await store.set("doc:" + id, old);
+          index.push({ id, name: d.name || tr("Untitled design"), updated: Date.now(), w: a.w || d.W || 1080, h: a.h || d.H || 1080, n: (d.artboards || []).length || 1 });
+          try { localStorage.setItem("ds-canvas-cur", id); } catch (e) { /* private mode */ }
+        }
+      }
+      await saveIndex().catch(() => {});
+    }
+    let want = null; try { want = localStorage.getItem("ds-canvas-cur"); } catch (e) { /* private mode */ }
+    const id = entry(want) ? want : index[0] && index[0].id;
+    const s = id ? await store.get("doc:" + id).catch(() => null) : null;
+    if (s) {
+      curId = id;
+      try { await restore(s, { keepHistory: false, refit: true }); setSaved("ok", "Saved"); }
+      catch (e) { curId = null; blank(); }
+      // the first time it's opened here, the design gets its thumbnail
+      if (curId && entry(curId) && !entry(curId).thumb) setTimeout(() => { const t = thumbNow(), e = entry(curId); if (t && e) { e.thumb = t; saveIndex().catch(() => {}); if (!homeEl.hidden) renderHome(); } }, 900);
+    } else blank();
+    // the editor opens on Your designs, except when a brief was asked for
+    if (qBrief == null) showHome();
+  })().catch(blank);
   refreshUI();
 };
