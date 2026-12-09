@@ -4048,6 +4048,56 @@
     document.addEventListener("click", e => { if (held && e.target.closest && e.target.closest(SEL)) { e.preventDefault(); e.stopPropagation(); held = false; } }, true);
   }
 
+  /* ---------- Tools: the live preview follows you down (phones and tablets) ----------
+     On QR Code Studio, Barcode Studio and Watermark Studio the settings sit under the preview on
+     small screens. Once the preview scrolls away, a copy of it stays pinned under the top bar and
+     updates as you change things. Tap it to make it bigger; the arrow jumps back to the full one. */
+  {
+    const tool = $(".qs"), stage = tool && $(".qs-stage", tool), panel = tool && $(".qs-panel", tool);
+    const src = stage && ($("[data-qs-preview], [data-bs-preview]", stage) || $("canvas[data-wm-canvas]", stage));
+    if (src && panel) {
+      const STACKED = matchMedia("(max-width: 1100px)");
+      const isCanvas = src.tagName === "CANVAS";
+      document.body.insertAdjacentHTML("beforeend", `<div class="qs-peek${isCanvas ? " is-photo" : ""}" hidden>
+        <button class="qs-peek-view" type="button" aria-label="Make the preview bigger"></button>
+        <button class="qs-peek-up" type="button" aria-label="Back to the full preview">${icon("up")}</button></div>`);
+      const peek = $(".qs-peek"), view = $(".qs-peek-view", peek);
+      let shot = null, timer = 0, raf = 0, stageVis = true, panelVis = false;
+      if (isCanvas) { shot = document.createElement("canvas"); view.appendChild(shot); }
+      const copy = () => {
+        raf = 0;
+        if (isCanvas) {
+          const w = src.width, h = src.height; if (!w || !h) return;
+          const k = Math.min(1, 1000 / Math.max(w, h)), W = Math.round(w * k), H = Math.round(h * k);
+          if (shot.width !== W || shot.height !== H) { shot.width = W; shot.height = H; }
+          shot.getContext("2d").drawImage(src, 0, 0, W, H);
+        } else view.innerHTML = src.innerHTML;
+      };
+      const queue = () => { if (!raf && !peek.hidden) raf = requestAnimationFrame(copy); };
+      if (!isCanvas) new MutationObserver(queue).observe(src, { childList: true, subtree: true, attributes: true, characterData: true });
+      const bar = () => { const b = $(".topbar") || $(".tnav"); const r = b && b.getBoundingClientRect(); return r && r.bottom > 0 && getComputedStyle(b).display !== "none" ? r.bottom : 0; };
+      const paint = () => {
+        const on = STACKED.matches && !stageVis && panelVis;
+        if (on === !peek.hidden) return;
+        clearInterval(timer);
+        if (on) {
+          peek.style.setProperty("--peek-top", bar() + "px");
+          peek.hidden = false; copy();
+          if (isCanvas) timer = setInterval(copy, 250);   // a canvas can't be watched, so it's copied a few times a second
+          requestAnimationFrame(() => requestAnimationFrame(() => peek.classList.add("is-in")));
+        } else { peek.hidden = true; peek.classList.remove("is-in", "is-big"); }
+      };
+      new IntersectionObserver(([e]) => { stageVis = e.isIntersecting; paint(); }, { rootMargin: "-64px 0px 0px 0px" }).observe(src);
+      new IntersectionObserver(([e]) => { panelVis = e.isIntersecting; paint(); }).observe(panel);
+      STACKED.addEventListener("change", paint);
+      view.addEventListener("click", () => {
+        const big = peek.classList.toggle("is-big");
+        view.setAttribute("aria-label", big ? "Make the preview smaller" : "Make the preview bigger");
+      });
+      $(".qs-peek-up", peek).addEventListener("click", () => src.scrollIntoView({ behavior: "smooth", block: "center" }));
+    }
+  }
+
   /* ---------- Free tools row: dots that follow the swipe (phones) ---------- */
   {
     const row = $(".ht-row");
