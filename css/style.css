@@ -4768,9 +4768,12 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 .lp-go:hover .lp-go-ic { transform: translateX(3px); }
 @media (max-width: 899.98px) {
   .lp { grid-template-columns: 1fr; gap: 28px; }
-  .lp-panel { position: relative; top: 0; height: min(118vw, 520px); }
-  .lp-fig { inset: 16px 16px 112px; }
-  .lp-cap { left: 22px; right: 22px; bottom: 24px; flex-direction: column; align-items: flex-start; gap: 8px; }
+  /* on phones the caption sits under the picture in the flow, so long titles and lines never crowd it */
+  .lp-panel { position: relative; top: 0; height: auto; padding: 14px 14px 22px; }
+  .lp-fig { position: relative; inset: auto; display: block; width: 100%; aspect-ratio: 16 / 15; max-height: 400px; }
+  .lp-cap { position: static; padding: 20px 8px 0; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .lp-cap b { font-size: calc(24px * var(--ts)); }
+  .lp-cap small { margin-top: 6px; line-height: 1.4; }
 }
 @media (prefers-reduced-motion: reduce) { .lp-panel, .lp-node, .lp-more { transition: none; } }
 
