@@ -130,10 +130,10 @@ body.pv-body { display: flex; flex-direction: column; height: 100vh; height: 100
 .pv-start { min-height: 36px; font-size: 13px; }
 
 .pv-stage { position: relative; flex: 1; display: flex; justify-content: center; align-items: flex-start; min-height: 0; padding: 0; overflow: hidden; }
-.pv-device { position: relative; width: 100%; height: 100%; background: #fff; transition: width .55s var(--ease), height .55s var(--ease), margin .55s var(--ease), border-radius .55s var(--ease), box-shadow .55s; }
+.pv-device { position: relative; width: 100%; height: 100%; overflow: hidden; background: #fff; transition: width .55s var(--ease), height .55s var(--ease), margin .55s var(--ease), border-radius .55s var(--ease), box-shadow .55s; }
 .pv-device iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; opacity: 0; transition: opacity .4s; }
 .pv-stage.is-loaded iframe { opacity: 1; }
-.pv-stage[data-device="tablet"] .pv-device { width: 834px; height: calc(100% - 48px); margin-top: 24px; border-radius: 26px; box-shadow: 0 0 0 10px #0b0b0c, 0 40px 80px -30px rgba(0, 0, 0, .6); overflow: hidden; corner-shape: superellipse(1.5); }
+.pv-stage[data-device="tablet"] .pv-device { width: min(834px, calc(100% - 52px)); height: calc(100% - 48px); margin-top: 24px; border-radius: 26px; box-shadow: 0 0 0 10px #0b0b0c, 0 40px 80px -30px rgba(0, 0, 0, .6); overflow: hidden; corner-shape: superellipse(1.5); }
 .pv-stage[data-device="phone"] .pv-device { width: 390px; height: min(calc(100% - 48px), 844px); margin-top: 24px; border-radius: 40px; box-shadow: 0 0 0 10px #0b0b0c, 0 40px 80px -30px rgba(0, 0, 0, .6); overflow: hidden; corner-shape: superellipse(1.5); }
 .pv-loading { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 .pv-loading span { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #e4e4e4; border-top-color: var(--ac); animation: pv-spin .8s linear infinite; }
@@ -148,10 +148,13 @@ body.pv-body { display: flex; flex-direction: column; height: 100vh; height: 100
   .pv-bar { grid-template-columns: auto 1fr auto; padding: 0 10px; gap: 8px; }
   .pv-name { display: none; }
   .pv-seg { justify-self: center; }
-  .pv-seg button[data-device="tablet"] { display: none; }
   .pv-start { display: none; }
   .pv-stage[data-device="phone"] .pv-device { width: 100%; height: 100%; margin: 0; border-radius: 0; box-shadow: none; }
+  .pv-stage[data-device="tablet"] .pv-device { height: calc(100% - 32px); margin-top: 16px; border-radius: 20px; box-shadow: 0 0 0 6px #0b0b0c, 0 30px 60px -30px rgba(0, 0, 0, .6); }
 }
+/* Desktop and tablet on a screen smaller than they are: the site is drawn at its real width and scaled down
+   to fit (js/sites.js sets the size), so you see the actual desktop or tablet layout, not the phone one */
+.pv-device iframe.is-scaled { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
 @media (prefers-reduced-motion: reduce) { .sb-view img { transition: none !important; } }
 
 /* Preview bar buttons: soft squircle pills and circles, like the rest of the site */

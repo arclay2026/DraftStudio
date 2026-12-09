@@ -291,6 +291,24 @@
     let ready = null;
     const readyKey = () => JSON.stringify(S) + "|" + files.map(f => f.id).join(",");
     const fresh = () => !!ready && ready.key === readyKey() && ready.mask === mask;
+    // Phones: the share sheet only opens straight from a tap, and making the photos can take longer than the
+    // phone allows. So the photos are made in the background as soon as things settle, and a tap on Save hands
+    // them over at once. (Up to 12 photos; more than that are made on the tap as before.)
+    let warmT = 0, warmGen = 0;
+    const warm = () => {
+      if (!PHONE) return;
+      clearTimeout(warmT); const gen = ++warmGen;
+      if (fresh() || busy || !files.length || files.length > 12 || (S.mode === "logo" ? !mask : !S.text.trim())) return;
+      warmT = setTimeout(async () => {
+        const key = readyKey(), m = mask, list = files.slice(), out = [];
+        for (const f of list) {
+          if (gen !== warmGen || busy) return;
+          try { out.push(await makeOne(f)); } catch (e) { return; }
+          await tick();
+        }
+        if (gen === warmGen && !busy && key === readyKey() && m === mask) ready = { out, key, mask: m };
+      }, 700);
+    };
     let sample = null, logo = null, mask = null;   // logo: the pixels read from the file; mask: the white mark made from them
 
     /* -- the logo: read, keyed, kept for next time -- */
@@ -366,7 +384,7 @@
       if (looksToo) { clearTimeout(looksWait); looksWait = setTimeout(renderLooks, 140); }
       paintUI();
     };
-    const changed = (looksToo = true) => { store(); refresh(looksToo); if (ready) drawStrip(); };
+    const changed = (looksToo = true) => { store(); refresh(looksToo); if (ready) drawStrip(); warm(); };
 
     root.addEventListener("click", e => {
       const s = e.target.closest("[data-set]");
@@ -420,9 +438,12 @@
       dl.disabled = busy;
       if (ready && !fresh()) ready = null;
       const arrow = $(".arr path", dl); if (arrow) arrow.setAttribute("d", files.length ? "M12 4v12M6 11l6 6 6-6M5 20h14" : "M12 5v14M5 12h14");
+      dl.classList.toggle("is-again", !!(ready && ready.again && fresh()));
       dlLabel.textContent = !files.length ? "Add images"
+        : PHONE && ready && ready.again && fresh() ? "Tap again to save"
         : PHONE ? (files.length > 1 ? `Save ${files.length} photos` : "Save photo")
         : files.length > 1 ? "Download all (.zip)" : "Download";
+      warm();
     }
     function add(fl) {
       const pick = [...fl].filter(imageish), skipped = fl.length - pick.length, room = MAX_FILES - files.length;
@@ -556,10 +577,10 @@
     async function share(out) {
       const list = asFiles(out);
       if (!navigator.canShare({ files: list })) return false;
-      try { await navigator.share({ files: list }); }
+      try { await navigator.share({ files: list }); if (ready) ready.again = false; }
       catch (e) {
         if (e.name === "AbortError") return true;             // the sheet was closed: the photos stay ready
-        if (e.name === "NotAllowedError") { toast(out.length > 1 ? "Ready. Tap Save once more to keep them." : "Ready. Tap Save once more to keep it."); return true; }
+        if (e.name === "NotAllowedError") { if (ready) ready.again = true; toast(out.length > 1 ? "Your photos are ready. Tap the button again to save them." : "Your photo is ready. Tap the button again to save it."); return true; }
         return false;
       }
       return true;
@@ -577,7 +598,7 @@
       if (!files.length) return input.click();
       if (S.mode === "logo" ? !mask : !S.text.trim()) return toast(S.mode === "logo" ? "Add your logo first" : "Type your watermark first");
       // photos already made with these settings: straight to the share sheet, inside this tap
-      if (fresh()) { if (!(await share(ready.out))) await download(ready.out); return; }
+      if (fresh()) { if (!(await share(ready.out))) await download(ready.out); drawStrip(); return; }
       busy = true; dl.disabled = true; dl.classList.add("is-busy");
       const out = [], fails = [];
       for (let i = 0; i < files.length; i++) {

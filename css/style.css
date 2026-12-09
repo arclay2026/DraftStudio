@@ -5308,3 +5308,8 @@ main:has(> .pl-sky) + .footer { margin-top: 0; }
   .ch-panel { bottom: calc(var(--dock-space) + 66px); height: min(640px, calc(100vh - var(--dock-space) - 96px)); }
 }
 @media print { .tabbar { display: none; } }
+
+/* Watermark Studio on phones: when the phone wants a second tap to open the save sheet, the button says so and pulses */
+[data-wm-dl].is-again { animation: wm-again 1.6s var(--ease) infinite; }
+@keyframes wm-again { 0%, 100% { box-shadow: var(--blue-glow), 0 0 0 0 color-mix(in srgb, var(--ac) 45%, transparent); } 60% { box-shadow: var(--blue-glow), 0 0 0 9px color-mix(in srgb, var(--ac) 0%, transparent); } }
+@media (prefers-reduced-motion: reduce) { [data-wm-dl].is-again { animation: none; } }

@@ -140,9 +140,25 @@
       const on = $(`[data-device="${d}"]`, seg), th = $(".pv-thumb", seg);
       th.style.width = on.offsetWidth + "px"; th.style.transform = `translateX(${on.offsetLeft - 4}px)`;
     };
-    seg.addEventListener("click", e => { const b = e.target.closest("[data-device]"); if (b) set(b.dataset.device); });
-    addEventListener("resize", () => set(stage.dataset.device));
-    set(matchMedia("(max-width: 700px)").matches ? "phone" : "desktop");
+    // Desktop and tablet on a smaller screen: draw the site at the real width (1280 or 834) and scale it down,
+    // so the preview shows the actual layout for that screen instead of the phone one
+    const dev = $(".pv-device", stage);
+    const fit = () => {
+      const d = stage.dataset.device, real = { desktop: 1280, tablet: 834 }[d];
+      const sw = stage.clientWidth, sh = stage.clientHeight, small = innerWidth <= 700;
+      const bw = d === "desktop" ? sw : Math.min(834, sw - 52);
+      const bh = d === "desktop" ? sh : sh - (small ? 32 : 48);
+      const k = real && bw < (d === "desktop" ? 1024 : real) ? bw / real : 0;
+      frame.classList.toggle("is-scaled", !!k);
+      frame.style.width = k ? real + "px" : "";
+      frame.style.height = k ? Math.ceil(bh / k) + "px" : "";
+      frame.style.transform = k ? `scale(${k})` : "";
+    };
+    const set0 = set;
+    seg.addEventListener("click", e => { const b = e.target.closest("[data-device]"); if (b) { set0(b.dataset.device); fit(); } });
+    addEventListener("resize", () => { set0(stage.dataset.device); fit(); });
+    dev.addEventListener("transitionend", e => { if (e.target === dev) fit(); });
+    set(matchMedia("(max-width: 700px)").matches ? "phone" : "desktop"); fit();
   }
 })();
 
