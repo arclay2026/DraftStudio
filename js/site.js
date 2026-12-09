@@ -599,37 +599,17 @@
     const waPretty = wa.length > 9 ? `+${wa.slice(0, 2)} ${wa.slice(2, 4)} ${wa.slice(4, 7)} ${wa.slice(7)}` : wa;
     el.outerHTML = `
       <footer class="footer">
-        <div class="wrap">
-          <div class="fgrid">
-            <div class="f-brand">
-              <a class="logo" href="index.html" aria-label="Drafty Labs home"><img class="f-logo-w" src="assets/logo-mono-dark.svg?v=m3" alt="Drafty Labs" width="137" height="32"><img class="f-logo-k" src="assets/logo-mono.svg?v=m3" alt="Drafty Labs" width="137" height="32"></a>
-              <p>${esc(s.tagline)}</p>
-              ${socialRow(s)}
-            </div>
-            <nav class="f-links" aria-label="Files">
-              <h2>Files</h2>
-              <ul>${CATS.map(c => `<li><a href="browse.html?cat=${c.slug}">${c.name}</a></li>`).join("")}<li><a href="palettes.html">Palettes</a></li><li><a href="qr.html">QR Code Studio</a></li><li><a href="barcode.html">Barcode Studio</a></li><li><a href="convert.html">Image Converter</a></li><li><a href="watermark.html">Watermark Studio</a></li><li><a href="pdf.html">PDF Studio</a></li><li><a href="canvas.html">Playground</a></li></ul>
-            </nav>
-            <nav class="f-links" aria-label="Studio">
-              <h2>Studio</h2>
-              <ul>
-                <li><a href="learn.html">Learn</a></li>
-                <li><a href="license.html">License</a></li>
-                <li><a href="license.html#faq">FAQ</a></li>
-                <li><a href="${waLink("Hi Drafty Labs, I'd like to request a design: ")}" target="_blank" rel="noopener">Request a design</a></li>
-              </ul>
-            </nav>
-            <div class="f-links">
-              <h2>Contact</h2>
-              <ul>
-                <li><a href="mailto:${esc(s.email)}">${esc(s.email)}</a></li>
-                ${wa ? `<li><a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">${esc(waPretty)}</a></li>` : ""}
-              </ul>
-            </div>
-          </div>
-          <div class="f-bottom">
-            <span>© ${new Date().getFullYear()} ${esc(s.name)}</span>
-          </div>
+        <div class="af">
+          <a class="logo af-logo" href="index.html" aria-label="Drafty Labs home"><img class="logo-l" src="assets/logo-mono-mark.svg?v=m1" alt="" width="20" height="20"><img class="logo-d" src="assets/logo-mono-mark-dark.svg?v=m1" alt="" width="20" height="20"></a>
+          <span class="af-c">© ${new Date().getFullYear()} ${esc(s.name)}</span>
+          <nav class="af-links" aria-label="More">
+            <a href="license.html">License</a>
+            <a href="license.html#faq">FAQ</a>
+            <a href="${waLink("Hi Drafty Labs, I'd like to request a design: ")}" target="_blank" rel="noopener">Request a design</a>
+            <a href="mailto:${esc(s.email)}">Email</a>
+            ${wa ? `<a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener" aria-label="WhatsApp ${esc(waPretty)}">WhatsApp</a>` : ""}
+          </nav>
+          ${socialRow(s)}
         </div>
       </footer>`;
   }
@@ -3705,5 +3685,26 @@
       scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       setTimeout(() => b.classList.remove("is-launch"), 900);
     });
+  }
+
+  /* Images in cards and previews shimmer while they load, then fade in,
+     the way an app fills its grid instead of a page popping images in. */
+  {
+    const SEL = ".card-media > img, .drop-media > img, .drop-tile > img, .item-media .frame > img";
+    const watch = img => {
+      if (img.dataset.shim) return;
+      img.dataset.shim = "1";
+      if (img.complete && img.naturalWidth) return;
+      const box = img.parentElement;
+      box.classList.add("img-wait");
+      const done = () => { box.classList.remove("img-wait"); box.classList.add("img-in"); };
+      img.addEventListener("load", done, { once: true });
+      img.addEventListener("error", () => box.classList.remove("img-wait"), { once: true });
+    };
+    const scan = root => root.querySelectorAll && root.querySelectorAll(SEL).forEach(watch);
+    scan(document);
+    new MutationObserver(list => {
+      for (const m of list) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches(SEL)) watch(n); else scan(n); }
+    }).observe(document.body, { childList: true, subtree: true });
   }
 })();

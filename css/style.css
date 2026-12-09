@@ -762,36 +762,21 @@ svg.mi .mi-on { display: none; }
 .lx-uses button[data-tone="but"] i { background: var(--fill-2); color: var(--fg); }
 .lx-uses button[aria-pressed="true"] { background: var(--fg); color: var(--on-fg); border-color: var(--fg); }
 
-/* ---------- Footer (dark) ---------- */
-.footer { margin-top: var(--section); padding: clamp(44px, 5vw, 69.5px) 0 22.5px; background: var(--forest); color: #fff; }
-.fgrid { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: 31.5px; padding-bottom: 38px; }
-.f-brand p { color: rgba(255, 255, 255, .55); max-width: 22em; margin-top: 12.5px; }
-.footer h2 { font-size: calc(11px * var(--ts)); font-weight: 500; color: rgba(255, 255, 255, .45); margin: 0 0 12.5px; }
-.f-links ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
-.f-links a { font-size: calc(12px * var(--ts)); color: rgba(255, 255, 255, .88); overflow-wrap: anywhere; transition: color .2s; }
-.f-links a:hover { color: #fff; }
-.f-bottom { display: flex; justify-content: space-between; gap: 12.5px; padding-top: 19px; border-top: 1px solid rgba(255, 255, 255, .12); font-size: calc(11px * var(--ts)); color: rgba(255, 255, 255, .45); }
-.f-bottom a:hover { color: #fff; }
-.footer .f-logo-k { display: none; }
-/* Dark mode: the footer turns light, so the page ends on a bright band */
-:root[data-theme="dark"] .footer { background: #f2f2f2; color: #0f0f0f; box-shadow: none; }
-:root[data-theme="dark"] .footer .f-brand p { color: rgba(15, 15, 15, .6); }
-:root[data-theme="dark"] .footer h2 { color: rgba(15, 15, 15, .5); }
-:root[data-theme="dark"] .footer .f-links a { color: rgba(15, 15, 15, .85); }
-:root[data-theme="dark"] .footer .f-links a:hover, :root[data-theme="dark"] .footer .f-bottom a:hover { color: #0f0f0f; }
-:root[data-theme="dark"] .footer .f-bottom { color: rgba(15, 15, 15, .5); border-top-color: rgba(15, 15, 15, .12); }
-:root[data-theme="dark"] .footer .f-logo-w { display: none; }
-:root[data-theme="dark"] .footer .f-logo-k { display: block; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .footer { background: #f2f2f2; color: #0f0f0f; box-shadow: none; }
-  :root:not([data-theme="light"]) .footer .f-brand p { color: rgba(15, 15, 15, .6); }
-  :root:not([data-theme="light"]) .footer h2 { color: rgba(15, 15, 15, .5); }
-  :root:not([data-theme="light"]) .footer .f-links a { color: rgba(15, 15, 15, .85); }
-  :root:not([data-theme="light"]) .footer .f-links a:hover, :root:not([data-theme="light"]) .footer .f-bottom a:hover { color: #0f0f0f; }
-  :root:not([data-theme="light"]) .footer .f-bottom { color: rgba(15, 15, 15, .5); border-top-color: rgba(15, 15, 15, .12); }
-  :root:not([data-theme="light"]) .footer .f-logo-w { display: none; }
-  :root:not([data-theme="light"]) .footer .f-logo-k { display: block; }
-}
+/* ---------- Footer: a thin status line, like the bottom of an app window ----------
+   Everything that used to live in the big footer is in the menu already; this keeps the legal,
+   contact and social links within reach without ending every page on a website-style block. */
+.footer { margin-top: clamp(40px, 5vw, 64px); padding: 14px var(--edge); border-top: 1px solid var(--border); color: var(--mute); font-size: calc(12px * var(--ts)); }
+.af { display: flex; align-items: center; gap: 14px; min-height: 34px; }
+.af-logo { display: grid; place-items: center; flex: none; }
+.af-logo img { width: 20px; height: 20px; }
+.af-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-inline-start: auto; }
+@media (min-width: 900px) { .af { padding-right: 64px; } } /* clear of the back-to-top button */
+.af-links a { color: var(--mute); transition: color .2s; }
+.af-links a:hover { color: var(--fg); }
+.footer .f-social { margin: 0; gap: 4px; }
+.footer .f-so { width: 32px; height: 32px; border-radius: 10px; }
+.footer .f-so img { width: 17px; height: 17px; }
+.footer .f-so img[width="22"] { width: 19px; height: 14px; }
 
 /* ---------- Search overlay ---------- */
 .search-modal {
@@ -1064,8 +1049,6 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 .5px rgb
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
-  .fgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .f-brand { grid-column: 1 / -1; }
   .lx { grid-template-columns: 1fr; }
   .menu-btn { display: inline-grid; }
 }
@@ -1102,8 +1085,6 @@ input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 .5px rgb
   .item-media { position: relative; top: auto; }
 }
 @media (max-width: 640px) {
-  .fgrid { grid-template-columns: 1fr 1fr; gap: 25px 16px; }
-  .fgrid > :last-child { grid-column: 1 / -1; }
   .lx-sum { grid-template-columns: 1fr; }
   .lx-sum div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--line-2); }
   .lx-ticket { height: auto; min-height: 261px; }
@@ -3683,18 +3664,12 @@ html.lr-lock { overflow: hidden; }
 .f-so:hover { transform: translateY(-2px); background: color-mix(in srgb, currentColor 12%, transparent); }
 .f-so img { display: block; width: 20px; height: 20px; object-fit: contain; }
 .f-so img[width="22"] { width: 22px; height: 16px; }
-.f-so .so-l { display: none; }
-:root[data-theme="dark"] .footer .f-so .so-d { display: none; }
-:root[data-theme="dark"] .footer .f-so .so-l { display: block; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .footer .f-so .so-d { display: none; } :root:not([data-theme="light"]) .footer .f-so .so-l { display: block; } }
-@supports (corner-shape: squircle) { .f-so { corner-shape: squircle; border-radius: 20px; } }
-/* on the light footer (dark mode): a much lighter tile, so the grey doesn't look heavy */
-:root[data-theme="dark"] .footer .f-so { background: rgba(255, 255, 255, .75); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .07); }
-:root[data-theme="dark"] .footer .f-so:hover { background: #fff; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .footer .f-so { background: rgba(255, 255, 255, .75); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .07); }
-  :root:not([data-theme="light"]) .footer .f-so:hover { background: #fff; }
-}
+/* the footer now follows the page colour: the dark TikTok mark on light pages, the light one on dark */
+.f-so .so-d { display: none; }
+:root[data-theme="dark"] .footer .f-so .so-l { display: none; }
+:root[data-theme="dark"] .footer .f-so .so-d { display: block; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .footer .f-so .so-l { display: none; } :root:not([data-theme="light"]) .footer .f-so .so-d { display: block; } }
+@supports (corner-shape: squircle) { .f-so { corner-shape: squircle; border-radius: 20px; } .footer .f-so { border-radius: 12px; } }
 
 /* ---------- Image Converter (convert.html): reuses the studio layout ---------- */
 [data-ic] div[data-when] { display: contents; }
@@ -5311,3 +5286,38 @@ main:has(> .pl-sky) + .footer { margin-top: 0; }
 [data-wm-dl].is-again { animation: wm-again 1.6s var(--ease) infinite; }
 @keyframes wm-again { 0%, 100% { box-shadow: var(--blue-glow), 0 0 0 0 color-mix(in srgb, var(--ac) 45%, transparent); } 60% { box-shadow: var(--blue-glow), 0 0 0 9px color-mix(in srgb, var(--ac) 0%, transparent); } }
 @media (prefers-reduced-motion: reduce) { [data-wm-dl].is-again { animation: none; } }
+
+/* Phones: the status line stacks into a quiet, centred block at the end of the page */
+@media (max-width: 899.98px) {
+  .footer { padding: 22px var(--edge) 18px; text-align: center; }
+  .af { flex-direction: column; gap: 12px; }
+  .af-links { justify-content: center; margin: 0; gap: 6px 18px; }
+  .af-c { order: 9; }
+}
+
+/* ---------- App manners: behave like an app, not a page ---------- */
+/* No pull-to-refresh or rubber-band flash past the top and bottom. */
+html { overscroll-behavior-y: none; }
+/* Controls and navigation don't select as text or pop the long-press callout;
+   page content (titles, descriptions, prices, inputs) still selects normally. */
+.btn, .chip, .icon-btn, .glass-btn, .seg, .tab, .tabbar, .topbar, .side, .drawer, .tb-web,
+.card-media, .item-thumbs, .footer .f-so, .menu-btn, [role="button"], button {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+/* A short press-down so taps and clicks feel physical. `scale` stacks with any transform. */
+.btn, .chip, .icon-btn, .glass-btn, .tab, .tb-web, .seg button, .footer .f-so {
+  transition-property: scale, background-color, border-color, color, box-shadow, opacity, transform;
+}
+.btn:active, .chip:active, .icon-btn:active, .glass-btn:active, .tab:active, .tb-web:active,
+.seg button:active, .footer .f-so:active { scale: .96; transition-duration: .08s; }
+/* Images arrive with a soft shimmer, then fade in instead of popping. */
+.img-wait { background-image: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--fg) 6%, transparent) 50%, transparent 70%); background-size: 220% 100%; animation: img-shim 1.3s linear infinite; }
+.img-wait img { opacity: 0; }
+.img-in img { animation: img-fade .45s var(--ease) both; }
+@keyframes img-shim { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@keyframes img-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .img-wait { animation: none; }
+  .img-in img { animation: none; }
+  .btn:active, .chip:active, .icon-btn:active, .glass-btn:active, .tab:active, .tb-web:active, .seg button:active { scale: 1; }
+}
