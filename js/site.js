@@ -1960,6 +1960,7 @@
       history.replaceState(null, "", location.pathname + (p.toString() ? "?" + p : ""));
     };
 
+    let paintBar = null; // the filter bar (built further down) repaints after every draw
     const draw = () => {
       const cat = catOf(state.cat);
       const mine = state.cat === "saved";
@@ -2009,6 +2010,7 @@
         : emptyState(state.q || state.fmt || state.lic || state.ori || state.color || state.letter || state.type ? null : cat);
       reveal(grid);
       sync();
+      if (paintBar) paintBar();
     };
 
     menu.addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (b) { state.cat = b.dataset.cat; setOpen(false); draw(); } });
@@ -2069,6 +2071,94 @@
     if (!TYPES.some(t => slug(t) === state.type)) state.type = "";
     typeSel.value = state.type;
     typeSel.addEventListener("change", () => { state.type = typeSel.value; draw(); });
+
+    /* One filter bar, like an app's: the category, an All / Free / Premium switch and a single
+       Filters button that holds everything else (orientation, colour, letter, type, format) with
+       a count of what's on. On a phone the categories become a row of chips, and Filters and
+       Sort open as bottom sheets. The old controls stay in the page, hidden, and keep in step. */
+    {
+      const tb = $(".toolbar"), left = $(".tb-left", tb);
+      tb.classList.add("is-fbar");
+      const LIC = [["", "All"], ["free", "Free"], ["premium", "Premium"]];
+      left.insertAdjacentHTML("beforeend", `
+        <div class="fseg" role="group" aria-label="License" data-fseg>${LIC.map(([v, t]) => `<button type="button" data-lic="${v}">${t}</button>`).join("")}</div>
+        <div class="fdd" data-fdd>
+          <button class="fbtn" type="button" aria-haspopup="dialog" aria-expanded="false" data-fbtn>${icon("tune")}<span class="fbtn-l">Filters</span><span class="fbtn-n" data-fbtn-n hidden></span></button>
+          <div class="f-menu" role="group" aria-label="Filters" data-fmenu></div>
+        </div>`);
+      tb.insertAdjacentHTML("beforeend", `<div class="fchips" role="group" aria-label="Category" data-fchips></div>`);
+      // on a phone Sort shrinks to an icon button (the custom dropdown may be built after this runs)
+      const sortIcon = () => { const w = sort.nextElementSibling; if (w && w.classList.contains("sel") && !$(".sel-ico", w)) $(".sel-btn", w).insertAdjacentHTML("afterbegin", icon("sort", "sel-ico")); };
+      const seg = $("[data-fseg]"), fdd = $("[data-fdd]"), fbtn = $("[data-fbtn]"), fmenu = $("[data-fmenu]"), chips = $("[data-fchips]");
+      const ORI = [["", "Any"], ["horizontal", "Horizontal"], ["vertical", "Vertical"], ["square", "Square"], ["panoramic", "Panoramic"]];
+      const FMTS = Array.from(fmts.options).map(o => [o.value, o.value ? o.text : "Any"]);
+      const chip = (k, v, label, on, more = "") => `<button type="button" class="fpill" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}"${more}>${label}</button>`;
+      const group = (title, inner, cls = "") => `<section class="fgroup${cls ? " " + cls : ""}"><h3>${title}</h3><div class="fgroup-c">${inner}</div></section>`;
+      // how many filters are on; on a phone the license switch lives in the sheet too, so it counts
+      const active = () => [state.ori, state.color, state.letter, state.type, state.fmt].filter(Boolean).length + (PHONE.matches && state.lic ? 1 : 0);
+      const paintMenu = () => {
+        const logos = state.cat === "logos";
+        const keep = document.activeElement && fmenu.contains(document.activeElement) && document.activeElement.dataset.k
+          ? `[data-k="${document.activeElement.dataset.k}"][data-v="${CSS.escape(document.activeElement.dataset.v)}"]` : "";
+        fmenu.innerHTML = [
+          group("License", LIC.map(([v, t]) => chip("lic", v, t, state.lic === v)).join(""), "f-phone"),
+          logos ? "" : group("Orientation", ORI.map(([v, t]) => chip("ori", v, t, state.ori === v)).join("")),
+          group("Colour", chip("color", "", "Any", !state.color) + `<span class="f-sw">${Object.entries(COLORS).map(([k, v]) =>
+            `<button type="button" class="sw" style="--sw:${v}" data-k="color" data-v="${esc(k)}" aria-pressed="${state.color === k}" aria-label="${esc(nice(k))}" data-tip="${esc(nice(k))}"></button>`).join("")}</span>`),
+          logos ? group("Letter", chip("letter", "", "Any", !state.letter) + `<span class="f-lt" data-no-i18n>${LETTERS.map(l =>
+            `<button type="button" class="lt" data-k="letter" data-v="${l}" aria-pressed="${state.letter === l}" aria-label="Letter ${l}"${hasLetter.has(l) ? "" : " disabled"}>${l}</button>`).join("")}</span>`) : "",
+          logos && TYPES.length ? group("Logo type", chip("type", "", "Any", !state.type) + TYPES.map(t => chip("type", slug(t), esc(t), state.type === slug(t))).join("")) : "",
+          group("Format", FMTS.map(([v, t]) => chip("fmt", v, t, state.fmt === v)).join(""))
+        ].join("") + `<div class="f-foot"><button type="button" class="btn" data-fclear${active() ? "" : " disabled"}>Clear</button><button type="button" class="btn btn-dark" data-fdone>Show ${esc(count.textContent)}</button></div>`;
+        if (keep) { const k = $(keep, fmenu); if (k) k.focus({ preventScroll: true }); }
+      };
+      paintBar = () => {
+        sortIcon();
+        $$("button", seg).forEach(b => b.setAttribute("aria-pressed", b.dataset.lic === state.lic));
+        const n = active(), badge = $("[data-fbtn-n]");
+        badge.textContent = n; badge.hidden = !n;
+        fbtn.classList.toggle("is-on", n > 0);
+        fbtn.setAttribute("aria-label", n ? `Filters, ${n} on` : "Filters");
+        chips.innerHTML = options.map(c => `<button type="button" class="fcat" data-cat="${c.slug}" aria-pressed="${state.cat === c.slug}">${esc(c.name)}${c.slug === "saved" ? `<span class="fcat-n">${countOf(c)}</span>` : ""}</button>`).join("");
+        paintMenu();
+      };
+      const set = (k, v) => {
+        if (k === "lic") { state.lic = v; lic.value = v; lic.dispatchEvent(new Event("sync")); }
+        else if (k === "ori") { state.ori = v; ori.value = v; ori.dispatchEvent(new Event("sync")); }
+        else if (k === "fmt") { state.fmt = v; fmts.value = v; fmts.dispatchEvent(new Event("sync")); }
+        else if (k === "type") { state.type = v; typeSel.value = v; typeSel.dispatchEvent(new Event("sync")); }
+        else if (k === "color") { state.color = v; paintColor(); }
+        else if (k === "letter") { state.letter = v; paintLetter(); }
+        draw();
+      };
+      seg.addEventListener("click", e => { const b = e.target.closest("[data-lic]"); if (b) set("lic", b.dataset.lic); });
+      fmenu.addEventListener("click", e => {
+        const b = e.target.closest("[data-k]");
+        if (b && !b.disabled) {
+          const k = b.dataset.k, cur = { lic: state.lic, ori: state.ori, fmt: state.fmt, type: state.type, color: state.color, letter: state.letter }[k];
+          // a second tap on a chosen chip turns it off again (the license is a switch, so it doesn't)
+          set(k, b.dataset.v && cur === b.dataset.v && k !== "lic" ? "" : b.dataset.v);
+        } else if (e.target.closest("[data-fclear]")) {
+          state.ori = state.color = state.letter = state.type = state.fmt = "";
+          if (PHONE.matches) state.lic = "";
+          [lic, ori, fmts, typeSel].forEach(x => { x.value = x === lic ? state.lic : ""; x.dispatchEvent(new Event("sync")); });
+          paintColor(); paintLetter(); draw();
+        } else if (e.target.closest("[data-fdone]")) setFOpen(false);
+      });
+      const setFOpen = on => { fdd.classList.toggle("is-open", on); fbtn.setAttribute("aria-expanded", on); if (!on && sheet.owner === fdd) sheet.hide(); };
+      fbtn.addEventListener("click", e => { e.stopPropagation(); const on = !fdd.classList.contains("is-open"); if (on) { closeDropdowns(); paintMenu(); } setFOpen(on); });
+      // the menu repaints on every pick, so "inside" is judged by the path the click took, not where its target is now
+      document.addEventListener("click", e => { if (fdd.classList.contains("is-open") && !e.composedPath().includes(fdd) && sheet.owner !== fdd) setFOpen(false); });
+      document.addEventListener("keydown", e => { if (e.key === "Escape" && fdd.classList.contains("is-open")) { setFOpen(false); fbtn.focus(); } });
+      chips.addEventListener("click", e => {
+        const b = e.target.closest("[data-cat]"); if (!b) return;
+        state.cat = b.dataset.cat; draw();
+        const on = $('[aria-pressed="true"]', chips);
+        if (on) on.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+      });
+      PHONE.addEventListener("change", () => paintBar());
+      setTimeout(sortIcon, 0); // after the page's selects get their custom dropdowns
+    }
 
     q.addEventListener("input", () => { state.q = q.value.trim(); draw(); });
     sort.addEventListener("change", () => { state.sort = sort.value; draw(); });
@@ -3078,11 +3168,122 @@
 
   // Only one dropdown may be open at a time
   function closeDropdowns() {
-    $$(".dd.is-open, .sel.is-open").forEach(d => {
+    $$(".dd.is-open, .sel.is-open, .fdd.is-open").forEach(d => {
       d.classList.remove("is-open");
       const t = $("[aria-expanded]", d); if (t) t.setAttribute("aria-expanded", "false");
     });
   }
+
+  /* ---------- Bottom sheets on phones ----------
+     On a phone, a dropdown (category, sort, the download picker, filters, any select) opens as a
+     sheet that rises from the bottom of the screen, the way apps do, instead of a small menu
+     under its button. The menu element itself moves into the sheet while it's open, so the
+     handlers already bound to it keep working; it moves back when the dropdown closes.
+     Drag the sheet down, tap the backdrop or press Escape to close it. */
+  const PHONE = matchMedia("(max-width: 899.98px)");
+  // Pull an element down to dismiss it: the handle follows the finger, then either springs back
+  // or, past a short distance or with a quick flick, calls dismiss().
+  function dragToClose(panel, isHandle, dismiss) {
+    let y0 = 0, t0 = 0, dy = 0, on = false, moved = false, id = null, eat = false;
+    panel.addEventListener("pointerdown", e => {
+      if (e.button !== 0 || !isHandle(e)) return;
+      on = true; moved = false; dy = 0; y0 = e.clientY; t0 = performance.now(); id = e.pointerId;
+    });
+    panel.addEventListener("pointermove", e => {
+      if (!on || e.pointerId !== id) return;
+      dy = Math.max(0, e.clientY - y0);
+      if (!moved && dy > 6) { moved = true; panel.setPointerCapture(id); panel.classList.add("is-dragging"); }
+      if (moved) panel.style.setProperty("--drag", dy + "px");
+    });
+    const end = e => {
+      if (!on || e.pointerId !== id) return;
+      on = false;
+      if (!moved) return;
+      panel.classList.remove("is-dragging");
+      const v = dy / Math.max(1, performance.now() - t0);
+      panel.style.removeProperty("--drag");
+      if (dy > Math.min(140, panel.offsetHeight * .3) || v > .7) dismiss();
+      // a drag that started on a button isn't a tap on it
+      eat = true; setTimeout(() => { eat = false; }, 80);
+    };
+    panel.addEventListener("click", ev => { if (eat) { eat = false; ev.stopPropagation(); ev.preventDefault(); } }, true);
+    panel.addEventListener("pointerup", end);
+    panel.addEventListener("pointercancel", end);
+  }
+  let kbd = false; // was the last input a key press (so focus should be shown)?
+  addEventListener("keydown", () => { kbd = true; }, true);
+  addEventListener("pointerdown", () => { kbd = false; }, true);
+  const sheet = (() => {
+    const host = document.createElement("div");
+    host.className = "sh-host";
+    host.hidden = true;
+    host.innerHTML = `<div class="sh-back" data-sh-back></div>
+      <div class="sh" role="dialog" aria-modal="true" aria-labelledby="sh-title" tabindex="-1">
+        <div class="sh-grab"><i class="sh-grip" aria-hidden="true"></i><b class="sh-title" id="sh-title"></b></div>
+        <div class="sh-body"></div>
+      </div>`;
+    const panel = $(".sh", host), body = $(".sh-body", host), title = $(".sh-title", host);
+    let owner = null, menu = null, mark = null, timer = 0, back = null;
+    const putBack = () => { clearTimeout(timer); if (mark) { mark.replaceWith(menu); mark = menu = null; } host.hidden = true; };
+    const api = {
+      get owner() { return owner; },
+      show(w, m, label) {
+        if (owner) api.hide(true);
+        putBack();
+        if (!host.isConnected) document.body.append(host);
+        owner = w; menu = m; back = document.activeElement;
+        mark = document.createComment("sheet");
+        m.before(mark);
+        body.append(m);
+        title.textContent = label || "";
+        host.classList.toggle("is-wide", m.classList.contains("f-menu"));
+        host.hidden = false;
+        document.documentElement.classList.add("sh-lock");
+        void host.offsetWidth;
+        host.classList.add("is-open");
+        // keyboard users land on the chosen option; a tap just focuses the sheet (no focus ring on a tap)
+        const first = kbd && $('[aria-selected="true"], [aria-pressed="true"], button:not(:disabled)', m);
+        (first || panel).focus({ preventScroll: true });
+      },
+      hide(now) {
+        if (!owner) return;
+        owner = null;
+        host.classList.remove("is-open");
+        document.documentElement.classList.remove("sh-lock");
+        if (now) putBack(); else timer = setTimeout(putBack, 320);
+        if (back && back.isConnected && !now) back.focus({ preventScroll: true });
+      },
+      // close from the sheet itself: tell the dropdown it's closed; the watcher below hides the sheet
+      dismiss() {
+        const w = owner; if (!w) return;
+        w.classList.remove("is-open");
+        const t = $("[aria-expanded]", w); if (t) t.setAttribute("aria-expanded", "false");
+        api.hide();
+      }
+    };
+    // taps inside the sheet stay inside it, so the page's "click outside closes the menu" handlers
+    // don't fire; the menu's own handlers (bound to the menu) still do
+    host.addEventListener("click", e => { e.stopPropagation(); if (e.target.hasAttribute("data-sh-back")) api.dismiss(); });
+    host.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); api.dismiss(); } });
+    dragToClose(panel, e => !!e.target.closest(".sh-grab"), () => api.dismiss());
+    return api;
+  })();
+  // Watch every dropdown: when one opens on a phone, show its menu in the sheet
+  const SHEETABLE = ".dd, .sel, .dlx, .fdd";
+  const menuOf = w => $(":scope > .dd-menu, :scope > .sel-menu, :scope > .f-menu, :scope .dlx-menu", w);
+  const titleOf = (w, m) => m.getAttribute("aria-label") ||
+    (w.previousElementSibling && w.previousElementSibling.dataset.label) ||
+    ($("[aria-label]", w) || {}).getAttribute?.("aria-label") || "";
+  new MutationObserver(list => {
+    for (const r of list) {
+      const w = r.target;
+      if (!w.matches(SHEETABLE) || w.closest(".cx, .ps-ed, .sh-host")) continue;
+      const open = w.classList.contains("is-open");
+      if (open && PHONE.matches && sheet.owner !== w) { const m = menuOf(w); if (m) sheet.show(w, m, titleOf(w, m)); }
+      else if (!open && sheet.owner === w) sheet.hide();
+    }
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["class"], subtree: true });
+  PHONE.addEventListener("change", () => { if (sheet.owner) sheet.dismiss(); });
 
   /* ---------- Custom dropdowns for every <select class="select"> ---------- */
   // The native select stays in the page (hidden) and keeps the value, so page code
@@ -3432,6 +3633,8 @@
       $$(".set-btn").forEach(b => b.setAttribute("aria-expanded", on));
     };
     const toRoot = () => { go("root"); $(".set-row", el).focus({ preventScroll: true }); };
+    // On a phone, Settings is a bottom sheet: pull it down by its top edge to close it
+    dragToClose(el, e => PHONE.matches && e.clientY - el.getBoundingClientRect().top < 64 && !e.target.closest("button"), () => open(false));
 
     $$("[data-open-settings]").forEach(b => b.addEventListener("click", e => {
       e.stopPropagation();
