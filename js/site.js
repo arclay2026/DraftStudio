@@ -509,6 +509,9 @@
   const sideIcon = id => id === "canvas-mark" ? CANVAS_MARK : T3[id] && document.getElementById("t3-defs") ? `<svg class="t3" viewBox="0 0 120 120" aria-hidden="true"><use href="#t3-i-${T3[id]}"/></svg>`
     : `<svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="${SIDE_ICONS[id]}"/></svg>`;
 
+  // the phone tab dock's menu button: three grey squares and one orange dot
+  const TAB_GRID = '<span class="tab-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+
   /* Side menu: a dashboard-style rail on the left. On phones it becomes a
      drawer behind a slim top bar. */
   function header(active) {
@@ -526,6 +529,9 @@
     // A fifth `true` marks a page as new: it gets a NEW badge (a dot when the menu is folded)
     const link = ([href, label, key, ic, fresh]) =>
       `<a class="side-link${fresh ? " has-new" : ""}" href="${href}" data-label="${label}"${active === key ? ' aria-current="page"' : ""}>${TOOL_TILE[ic] ? sideTile(ic) : sideIcon(ic)}<span>${label}</span>${fresh ? '<em class="side-new" data-no-i18n>New</em>' : ""}</a>`;
+    // Phones: a charcoal tab dock at the bottom. The page you're on opens into an orange tab with its name.
+    const TAB_ON = { home: "home", browse: "browse", mockups: "browse", logos: "browse", templates: "browse", canvas: "canvas" }[active];
+    const tab = ([key, href, label, ic]) => `<a class="tab${TAB_ON === key ? " is-on" : ""}" href="${href}" aria-label="${label}"${TAB_ON === key ? ' aria-current="page"' : ""}>${ic}<b class="tab-l">${label}</b></a>`;
     const el = $("[data-header]");
     if (!el) return;
     document.addEventListener("click", e => {
@@ -539,9 +545,17 @@
       <a class="skip" href="#main">Skip to content</a>
       <header class="topbar">
         <a class="logo" href="index.html" aria-label="Drafty Labs home"><img class="logo-l" src="assets/logo-mono.svg?v=m3" alt="Drafty Labs" width="120" height="28"><img class="logo-d" src="assets/logo-mono-dark.svg?v=m3" alt="Drafty Labs" width="120" height="28"></a>
-        <button class="icon-btn" type="button" aria-label="Search" data-open-search>${icon("search")}</button>
-        <button class="icon-btn menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side">${icon("menu")}</button>
+        ${active === "canvas" ? `<button class="icon-btn" type="button" aria-label="Search" data-open-search>${icon("search")}</button>
+        <button class="icon-btn menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side">${icon("menu")}</button>`
+          : /^(pricing|websites|checkout|portfolio)$/.test(active) ? "" : '<a class="tb-web" href="pricing.html"><i aria-hidden="true"></i>Need a website?</a>'}
       </header>
+      ${active === "canvas" ? "" : `<nav class="tabbar" aria-label="Quick links">
+        ${[["home", "index.html", "Home", sideIcon("home")], ["browse", "browse.html", "Browse", sideIcon("browse-all")]].map(tab).join("")}
+        <button class="tab" type="button" aria-label="Search" data-open-search>${icon("search")}</button>
+        ${tab(["canvas", "canvas.html", "Playground", sideIcon("canvas-mark")])}
+        <i class="tab-sep" aria-hidden="true"></i>
+        <button class="tab menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side">${TAB_GRID}</button>
+      </nav>`}
       <aside class="side" id="side" aria-label="Main">
         <div class="side-top">
           <a class="logo" href="index.html" aria-label="Drafty Labs home">
@@ -1151,7 +1165,8 @@
       side.classList.toggle("is-open", open);
       document.body.classList.toggle("side-open", open);
       mb.setAttribute("aria-expanded", open);
-      mb.innerHTML = icon(open ? "close" : "menu");
+      mb.innerHTML = open ? icon("close") : mb.classList.contains("tab") ? TAB_GRID : icon("menu");
+      mb.setAttribute("aria-label", open ? "Close menu" : "Open menu");
       document.body.style.overflow = open ? "hidden" : "";
     };
     window.DSCloseDrawer = () => side.classList.contains("is-open") && setDrawer(false);

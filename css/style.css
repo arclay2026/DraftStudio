@@ -5255,3 +5255,48 @@ main:has(> .pl-sky) + .footer { margin-top: 0; }
 .nf-mark { display: block; margin-top: 44px; color: var(--soft); transition: color .2s; }
 .nf-mark:hover { color: var(--mute); }
 .nf-mark svg { display: block; width: 30px; height: 30px; }
+
+/* Phones: a charcoal tab dock at the bottom, in thumb reach. The page you're on opens into an orange tab
+   with its name; the last button opens the full menu. The top bar keeps the logo and the website offer
+   (hidden while the website strip is showing, and on the pages that already sell websites). */
+.tabbar, .tb-web { display: none; }
+@media (max-width: 899.98px) {
+  :root { --dock-h: 60px; --dock-gap: max(14px, env(safe-area-inset-bottom)); --dock-space: calc(var(--dock-h) + var(--dock-gap) + 12px); }
+  body { padding-bottom: calc(var(--dock-h) + var(--dock-gap)); }
+  .topbar { height: var(--bar-h); }
+  .tb-web { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 13px 0 12px; border-radius: 999px; corner-shape: superellipse(1.5);
+    background: var(--surface); box-shadow: 0 0 0 1px var(--border); color: var(--fg); font-size: calc(12.5px * var(--ts)); font-weight: 600; white-space: nowrap; transition: box-shadow .2s; }
+  .tb-web:hover { box-shadow: 0 0 0 1px var(--fg); }
+  .tb-web i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ac-deep); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac-deep) 18%, transparent); }
+  :root.has-strip .tb-web { display: none; }
+  .tabbar { position: fixed; z-index: 84; left: 50%; bottom: var(--dock-gap); transform: translateX(-50%); display: flex; align-items: center; gap: 2px; height: var(--dock-h); padding: 0 6px;
+    border-radius: 999px; corner-shape: superellipse(1.5); background: rgba(21, 21, 21, .92); -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4);
+    box-shadow: 0 16px 34px -12px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(255, 255, 255, .07); transition: transform .35s var(--ease), opacity .25s; }
+  .tab { position: relative; height: 48px; min-width: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border-radius: 999px; corner-shape: superellipse(1.5);
+    color: #a3a3a3; font-size: calc(14px * var(--ts)); font-weight: 600; white-space: nowrap; transition: color .2s, background .2s; -webkit-tap-highlight-color: transparent; }
+  .tab:hover, .tab:focus-visible { color: #fff; }
+  .tab:not(.is-on):active { background: rgba(255, 255, 255, .08); }
+  .tab svg { flex: none; width: 22px; height: 22px; }
+  .tab .side-mark { width: 21px; height: 21px; }
+  .tab-l { display: none; font-weight: 600; }
+  .tab.is-on { color: #fff; padding: 0 17px 0 14px; background: var(--blue-fill); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25); }
+  .tab.is-on .tab-l { display: inline; }
+  .tab.is-on .side-mark path[fill="#1f7aff"] { fill: #fff; }
+  .tab-sep { flex: none; width: 1px; height: 24px; margin: 0 3px; background: rgba(255, 255, 255, .14); }
+  .tab-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5px; width: 19px; height: 19px; }
+  .tab-grid i { border-radius: 3px; background: #d6d6d6; }
+  .tab-grid i:last-child { border-radius: 50%; background: var(--ac); }
+  .tab.menu-btn svg { width: 19px; height: 19px; color: #fff; }
+  /* everything else that floats at the bottom sits above the dock */
+  .ch { bottom: var(--dock-space); }
+  .totop { bottom: var(--dock-space); }
+  .toast { bottom: var(--dock-space); }
+  html.ch-lock .tabbar { opacity: 0; pointer-events: none; transform: translate(-50%, 24px); }
+  /* the Playground has no dock (its own tools sit at the bottom), and the PDF editor hides it while open */
+  body[data-page="canvas"], body.ps-open { padding-bottom: 0; }
+  body.ps-open .tabbar { display: none; }
+}
+@media (min-width: 641px) and (max-width: 899.98px) {
+  .ch-panel { bottom: calc(var(--dock-space) + 66px); height: min(640px, calc(100vh - var(--dock-space) - 96px)); }
+}
+@media print { .tabbar { display: none; } }
