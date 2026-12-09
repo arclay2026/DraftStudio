@@ -4061,12 +4061,18 @@
       bar.insertAdjacentHTML("beforeend", `<span class="tb-title" aria-hidden="true"></span>`);
       const back = $(".tb-back", bar), title = $(".tb-title", bar);
       const nav = window.navigation;
-      const canBack = () => kind !== "home" && (nav && "canGoBack" in nav ? nav.canGoBack : history.length > 1 && sameSiteReferrer());
-      const paintBack = () => { back.hidden = !canBack(); bar.classList.toggle("has-back", !back.hidden); };
-      back.addEventListener("click", () => history.back());
-      if (nav && nav.addEventListener) nav.addEventListener("currententrychange", paintBack);
-      addEventListener("pageshow", paintBack);
-      paintBack();
+      // Tab pages (the dock's Home, Browse and Playground) are roots, like an app's tabs: no Back.
+      // Every other page always has one: it steps back through the visit when there is one,
+      // and otherwise goes up to the page above it (a file to its category, everything else to Home).
+      const root = ["home", "browse", "canvas"].includes(kind);
+      const hasHistory = () => (nav && "canGoBack" in nav ? nav.canGoBack : history.length > 1 && sameSiteReferrer());
+      const parent = () => {
+        const up = [...document.querySelectorAll(".crumbs a[href]")].pop();
+        return up ? up.href : new URL("index.html", document.baseURI).href;
+      };
+      back.hidden = root;
+      bar.classList.toggle("has-back", !root);
+      back.addEventListener("click", () => { if (hasHistory()) history.back(); else location.href = parent(); });
       if (h1 && kind !== "home") {
         new IntersectionObserver(([en]) => {
           const off = !en.isIntersecting && en.boundingClientRect.top < 0;
