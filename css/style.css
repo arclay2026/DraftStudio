@@ -5723,3 +5723,6 @@ html.ds-loaded::after { animation: ds-load-out .26s ease both; }
 .ds-navload.is-on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .22s ease; }
 /* phones: a smaller loader */
 @media (max-width: 899.98px) { html.ds-loading::after, html.ds-loaded::after, .ds-navload { background-size: 48px 48px; } }
+/* Dark mode: logo drops show on their own white artboard (multiplying them onto the dark card turned them black) */
+:root[data-theme="dark"] .drop-tile.is-logo img { mix-blend-mode: normal; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .drop-tile.is-logo img { mix-blend-mode: normal; } }
