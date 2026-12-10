@@ -455,7 +455,9 @@ window.DSCanvas = function (kit) {
     ctx.transform(v[0], v[1], v[2], v[3], v[4], v[5]);
     doc.artboards.forEach((a, i) => {
       const on = i === doc.active, sel = tool === "artboard" && i === abSelected;
-      if (sel) { ctx.lineWidth = 2 / z; ctx.strokeStyle = UIC; ctx.strokeRect(a.x, a.y, a.w, a.h); }
+      // a hairline round every artboard, on screen only: black for the one being edited, grey for the rest
+      ctx.lineWidth = 1 / z; ctx.strokeStyle = on || sel ? "#000000" : "#a1a1a6";
+      ctx.strokeRect(a.x - .5 / z, a.y - .5 / z, a.w + 1 / z, a.h + 1 / z);
       if (view.names) {
         ctx.font = `${on ? 600 : 500} ${11.5 / z}px Inter, system-ui, sans-serif`;
         ctx.fillStyle = sel ? UIC : on ? (view.light ? "#1d1d1f" : "#f2f2f7") : "#8e8e93";
@@ -1229,7 +1231,18 @@ window.DSCanvas = function (kit) {
     try { return "#" + new F.Color(c).toHex().toLowerCase(); } catch (e) { return null; }
   };
   const isGrad = c => c && typeof c === "object" && c.colorStops;
-  const paintCss = c => (isGrad(c) ? `linear-gradient(90deg, ${c.colorStops.map(s => `${s.color} ${round(s.offset * 100)}%`).join(", ")})` : toHex(c) || "transparent");
+  const alphaOf = c => { if (!c || typeof c !== "string") return 1; try { return Math.round(new F.Color(c).getAlpha() * 1000) / 1000; } catch (e) { return 1; } };
+  const solidCss = c => { if (!c || typeof c !== "string") return null; try { const x = new F.Color(c); return x.getAlpha() < 1 ? x.toRgba() : "#" + x.toHex().toLowerCase(); } catch (e) { return null; } };
+  const paintCss = c => (isGrad(c) ? `linear-gradient(90deg, ${c.colorStops.map(s => `${s.color} ${round(s.offset * 100)}%`).join(", ")})` : solidCss(c) || "transparent");
+  // the colour picker writes opacity next to the hex (data-alpha); turn that into the colour Fabric gets
+  const pickVal = el => { const a = el.dataset.alpha; if (a == null || a === "" || +a >= .999) return el.value; const x = new F.Color(el.value); x.setAlpha(+a); return x.toRgba(); };
+  // colours already in the design, for the picker's "In this design" row
+  window.DS_DOC_COLORS = () => {
+    const out = [], add = c => { if (typeof c !== "string") return; let k; try { const x = new F.Color(c); if (!x.getSource()) return; k = "#" + x.toHex().toLowerCase() + (x.getAlpha() < .999 ? Math.round(x.getAlpha() * 255).toString(16).padStart(2, "0") : ""); } catch (e) { return; } if (!out.includes(k)) out.push(k); };
+    flat(cv.getObjects()).forEach(o => { [o.fill, o.stroke].forEach(c => isGrad(c) ? c.colorStops.forEach(st => add(st.color)) : add(c)); });
+    doc.artboards.forEach(a => add(a.bg));
+    return out;
+  };
   const firstOf = (k, o = cv.getActiveObject()) => {
     if (!o) return paint[k];
     const t = o.type === "activeSelection" ? o.getObjects()[0] : o;
@@ -1259,6 +1272,8 @@ window.DSCanvas = function (kit) {
     s.style.setProperty("--c", paintCss(stroke)); s.classList.toggle("is-none", !stroke);
     $("[data-paintin=fill]", root).value = toHex(isGrad(fill) ? fill.colorStops[0].color : fill) || "#ffffff";
     $("[data-paintin=stroke]", root).value = toHex(isGrad(stroke) ? stroke.colorStops[0].color : stroke) || "#000000";
+    $("[data-paintin=fill]", root).dataset.alpha = isGrad(fill) ? 1 : alphaOf(fill);
+    $("[data-paintin=stroke]", root).dataset.alpha = isGrad(stroke) ? 1 : alphaOf(stroke);
     $("[data-paint]", root).dataset.focus = paint.focus;
   }
   // The swatches recolour the selection live (one undo step when the picker closes),
@@ -1267,8 +1282,9 @@ window.DSCanvas = function (kit) {
     const k = e.target.dataset.paintin;
     if (!k) return;
     paint.focus = k;
-    if (active().length) { setPaint(k, e.target.value, done); if (done) refreshUI(); return; }
-    paint[k] = e.target.value;
+    const pv = pickVal(e.target);
+    if (active().length) { setPaint(k, pv, done); if (done) refreshUI(); return; }
+    paint[k] = pv;
     if (k === "stroke" && !paint.strokeWidth) paint.strokeWidth = 2;
     syncPaint();
   };
@@ -2541,7 +2557,7 @@ window.DSCanvas = function (kit) {
      UI builders
      ===================================================================== */
   const num = (k, v, o = {}) => `<label class="cx-num${o.wide ? " is-wide" : ""}"${o.tip ? ` data-tip="${o.tip}"` : ""}>${o.label ? `<span>${o.label}</span>` : ""}<input type="number" inputmode="decimal" data-k="${k}" value="${v === "" ? "" : round(+v, o.d ?? 1)}" step="${o.step || 1}"${o.min != null ? ` min="${o.min}"` : ""}${o.max != null ? ` max="${o.max}"` : ""}>${o.unit ? `<em>${o.unit}</em>` : ""}</label>`;
-  const swatchIn = (k, c, big = false) => `<label class="cx-sw${big ? " is-big" : ""}${!c ? " is-none" : ""}" style="--c:${paintCss(c)}"><input type="color" data-k="${k}" value="${toHex(isGrad(c) ? c.colorStops[0].color : c) || "#000000"}" aria-label="Colour"></label>`;
+  const swatchIn = (k, c, big = false) => `<label class="cx-sw${big ? " is-big" : ""}${!c ? " is-none" : ""}" style="--c:${paintCss(c)}"><input type="color" data-k="${k}" value="${toHex(isGrad(c) ? c.colorStops[0].color : c) || "#000000"}" data-alpha="${isGrad(c) ? 1 : alphaOf(c)}" aria-label="Colour"></label>`;
   // A dropdown: the hidden select keeps the value (panels read it and listen for "change"), the button opens a designed list
   const sel = (k, val, opts, label = "") => {
     const cur = opts.find(([v]) => String(v) === String(val)) || opts[0];
@@ -2910,7 +2926,7 @@ window.DSCanvas = function (kit) {
     const k = el.dataset.k;
     if (/^(rc|rp|qr|ex|bl)-/.test(k)) return;
     if (el.type === "number" && el.value === "") return;
-    const v = el.type === "checkbox" ? el.checked : el.value;
+    const v = el.type === "checkbox" ? el.checked : el.type === "color" ? pickVal(el) : el.value;
     if (el.type === "color") { const lab = el.closest(".cx-sw"); if (lab) { lab.style.setProperty("--c", v); lab.classList.remove("is-none"); } }
     if (el.type === "range") {
       const out = el.closest(".cx-range") && el.closest(".cx-range").querySelector("output"); if (out) out.textContent = Math.round(v);
@@ -3388,43 +3404,131 @@ window.DSCanvas = function (kit) {
 
   /* ---------- Templates ---------- */
   const T = (str, o) => textbox(str, Object.assign({ charSpacing: 0 }, o));
+  /* shape helpers for the templates: everything stays an ordinary, editable layer */
+  const tR = (x, y, w, h, fill, o = {}) => new F.Rect(Object.assign({ left: x, top: y, width: w, height: h, fill, name: "Rectangle", kind: "shape" }, o));
+  const tC = (cx, cy, r, fill, o = {}) => new F.Circle(Object.assign({ radius: r, left: cx - r, top: cy - r, fill, name: "Circle", kind: "shape" }, o));
+  const tP = (d, o = {}) => new F.Path(d, Object.assign({ name: "Shape", kind: "shape" }, o));
+  const tL = (x1, y1, x2, y2, stroke, o = {}) => new F.Line([x1, y1, x2, y2], Object.assign({ stroke, strokeWidth: 2, name: "Line", kind: "shape" }, o));
+  const lg = (x1, y1, x2, y2, stops) => new F.Gradient({ type: "linear", coords: { x1, y1, x2, y2 }, colorStops: stops.map(([offset, color, opacity = 1]) => ({ offset, color, opacity })) });
+  const glow = (cx, cy, r, c, a = .6, name = "Glow") => tC(cx, cy, r, new F.Gradient({ type: "radial", coords: { x1: r, y1: r, r1: 0, x2: r, y2: r, r2: r },
+    colorStops: [{ offset: 0, color: c, opacity: a }, { offset: .55, color: c, opacity: a * .35 }, { offset: 1, color: c, opacity: 0 }] }), { name });
+  const shadow = (color, blur, x = 0, y = 0) => new F.Shadow({ color, blur, offsetX: x, offsetY: y });
+  const bars = (x, y, h, n, fill, seed = 7) => { let d = "", cx = x, r = seed; for (let i = 0; i < n; i++) { r = (r * 9301 + 49297) % 233280; const w = 2 + (r % 4) * 2; d += `M${cx} ${y}h${w}v${h}h-${w}z`; cx += w + 3 + (r % 3) * 2; } return tP(d, { fill, name: "Barcode" }); };
   const TEMPLATES = [
-    { name: "Bold poster", w: 1080, h: 1350, bg: "#0f0f0f", make: () => [
-      new F.Circle({ radius: 300, fill: "#1f7aff", left: 430, top: 80, name: "Circle", kind: "shape" }),
-      T("2026", { fontSize: 34, fontWeight: 600, fill: "#ffffff", left: 80, top: 80, width: 300, name: "Year" }),
-      T("MAKE IT BOLD.", { fontFamily: "Archivo Black", fontWeight: 400, fontSize: 168, lineHeight: .92, charSpacing: -30, fill: "#ffffff", left: 76, top: 720, width: 940, name: "Headline" }),
-      T("A poster template from Drafty Labs. Change every word.", { fontSize: 32, fontWeight: 400, fill: "#bdbdbd", left: 80, top: 1170, width: 700, lineHeight: 1.35, name: "Caption" })] },
-    { name: "Quote post", w: 1080, h: 1080, bg: "#f4f1de", make: () => [
-      T("“", { fontFamily: "Playfair Display", fontWeight: 700, fontSize: 320, fill: "#e07a5f", left: 84, top: 40, width: 300, lineHeight: 1, name: "Quote mark" }),
-      T("Design is thinking made visual.", { fontFamily: "Playfair Display", fontWeight: 600, fontSize: 96, lineHeight: 1.05, charSpacing: -10, fill: "#3d405b", left: 90, top: 330, width: 880, name: "Quote" }),
-      new F.Rect({ width: 90, height: 8, fill: "#e07a5f", left: 92, top: 800, name: "Line", kind: "shape" }),
-      T("Saul Bass", { fontSize: 34, fontWeight: 600, fill: "#3d405b", left: 90, top: 840, width: 500, name: "Author" })] },
-    { name: "Event flyer", w: 1080, h: 1350, bg: "#ffd23f", make: () => [
-      new F.Circle({ radius: 150, fill: "#ee4266", left: 740, top: 110, name: "Circle", kind: "shape" }),
-      T("JAZZ\nNIGHT", { fontFamily: "Bebas Neue", fontWeight: 400, fontSize: 330, lineHeight: .82, charSpacing: 10, fill: "#540d6e", left: 70, top: 110, width: 900, name: "Headline" }),
-      new F.Rect({ width: 1080, height: 560, fill: "#540d6e", left: 0, top: 790, name: "Panel", kind: "shape" }),
-      T("Thursday · 8 PM\nThe Blue Room", { fontSize: 52, fontWeight: 700, lineHeight: 1.25, charSpacing: -10, fill: "#ffd23f", left: 70, top: 880, width: 900, name: "Details" }),
-      T("FREE ENTRY", { fontSize: 30, fontWeight: 700, charSpacing: 300, fill: "#ffd23f", left: 70, top: 1210, width: 600, name: "Note" })] },
-    { name: "Business card", w: 1050, h: 600, bg: "#ffffff", make: () => [
-      new F.Rect({ width: 380, height: 600, fill: "#0f0f0f", left: 0, top: 0, name: "Side", kind: "shape" }),
-      T("AM", { fontFamily: "Syne", fontWeight: 800, fontSize: 130, charSpacing: -40, fill: "#ffffff", left: 70, top: 222, width: 260, name: "Monogram" }),
-      T("Alex Morgan", { fontSize: 56, fontWeight: 700, charSpacing: -20, fill: "#0f0f0f", left: 440, top: 160, width: 560, name: "Name" }),
-      T("Brand designer", { fontSize: 30, fontWeight: 400, fill: "#666666", left: 440, top: 232, width: 560, name: "Role" }),
-      new F.Rect({ width: 60, height: 6, fill: "#1f7aff", left: 442, top: 316, name: "Line", kind: "shape" }),
-      T("hello@alexmorgan.design\n+27 82 000 0000", { fontSize: 27, fontWeight: 400, lineHeight: 1.6, fill: "#0f0f0f", left: 440, top: 360, width: 560, name: "Contact" })] },
-    { name: "YouTube thumbnail", w: 1280, h: 720, bg: "#1f7aff", make: () => [
-      new F.Circle({ radius: 240, fill: "#ffffff", left: 760, top: 120, name: "Circle", kind: "shape" }),
-      T("Aa", { fontFamily: "Playfair Display", fontWeight: 700, fontSize: 240, fill: "#1f7aff", left: 838, top: 210, width: 400, lineHeight: 1, name: "Letters" }),
-      T("5 DESIGN\nTIPS", { fontFamily: "Archivo Black", fontWeight: 400, fontSize: 124, lineHeight: .95, charSpacing: -20, fill: "#ffffff", left: 70, top: 150, width: 900, name: "Headline" }),
-      new F.Rect({ width: 390, height: 96, rx: 48, ry: 48, fill: "#ffd23f", left: 70, top: 500, name: "Tag", kind: "shape" }),
-      T("for beginners", { fontSize: 44, fontWeight: 700, charSpacing: -10, fill: "#0f0f0f", left: 70, top: 521, width: 390, textAlign: "center", name: "Tag text" })] },
-    { name: "Story", w: 1080, h: 1920, bg: "#ee4266", make: () => [
-      new F.Rect({ width: 1080, height: 1920, left: 0, top: 0, name: "Background", kind: "shape",
-        fill: new F.Gradient({ type: "linear", coords: { x1: 0, y1: 0, x2: 1080, y2: 1920 }, colorStops: [{ offset: 0, color: "#ff6b35" }, { offset: 1, color: "#ee4266" }] }) }),
-      T("NEW\nDROP", { fontFamily: "Bebas Neue", fontWeight: 400, fontSize: 400, lineHeight: .82, charSpacing: 10, fill: "#ffffff", left: 80, top: 220, width: 920, name: "Headline" }),
-      new F.Rect({ width: 920, height: 760, rx: 44, ry: 44, fill: "rgba(255,255,255,0.18)", left: 80, top: 940, name: "Card", kind: "shape" }),
-      T("Limited edition", { fontSize: 46, fontWeight: 600, fill: "#ffffff", left: 140, top: 1000, width: 700, name: "Card title" }),
-      T("Swipe up to shop", { fontSize: 44, fontWeight: 700, fill: "#ffffff", left: 80, top: 1770, width: 920, textAlign: "center", name: "Call to action" })] }
+    { name: "After Dark poster", w: 1080, h: 1350, bg: "#07060b", make: () => [
+      glow(860, 260, 560, "#ff2bd6", .7), glow(160, 1080, 620, "#3b5bff", .75), glow(640, 760, 380, "#00e5ff", .35),
+      tP(Array.from({ length: 15 }, (_, i) => `M0 ${i * 90 + 45}H1080`).join("") + Array.from({ length: 12 }, (_, i) => `M${i * 90 + 45} 0V1350`).join(""), { fill: "", stroke: "rgba(255,255,255,0.07)", strokeWidth: 1, name: "Grid" }),
+      T("VOL.07", { fontFamily: "Space Mono", fontWeight: 700, fontSize: 26, charSpacing: 120, fill: "rgba(255,255,255,0.75)", left: 64, top: 64, width: 300, name: "Volume" }),
+      T("12·12·26", { fontFamily: "Space Mono", fontWeight: 700, fontSize: 26, charSpacing: 120, fill: "rgba(255,255,255,0.75)", left: 716, top: 64, width: 300, textAlign: "right", name: "Date" }),
+      T("AFTER", { fontFamily: "Unbounded", fontWeight: 900, fontSize: 228, lineHeight: .9, charSpacing: -50, fill: "#ffffff", left: 52, top: 560, width: 1000, name: "Headline" }),
+      T("DARK", { fontFamily: "Unbounded", fontWeight: 900, fontSize: 228, lineHeight: .9, charSpacing: -50, fill: lg(0, 0, 900, 0, [[0, "#ff2bd6"], [.55, "#8f6bff"], [1, "#00e5ff"]]), left: 52, top: 776, width: 1000, name: "Headline 2" }),
+      tC(880, 470, 112, "#ff2bd6", { name: "Sticker", shadow: shadow("rgba(255,43,214,0.6)", 60) }),
+      T("LIVE\nTILL 4AM", { fontFamily: "Unbounded", fontWeight: 800, fontSize: 30, lineHeight: 1.05, charSpacing: -20, fill: "#07060b", left: 880, top: 470, width: 200, textAlign: "center", originX: "center", originY: "center", angle: 12, name: "Sticker text" }),
+      tR(64, 1170, 952, 2, "rgba(255,255,255,0.35)", { name: "Rule" }),
+      T("THE WAREHOUSE — CAPE TOWN", { fontFamily: "Space Grotesk", fontWeight: 700, fontSize: 30, charSpacing: 40, fill: "#ffffff", left: 64, top: 1200, width: 700, name: "Venue" }),
+      T("DOORS 22:00", { fontFamily: "Space Mono", fontWeight: 400, fontSize: 24, charSpacing: 80, fill: "rgba(255,255,255,0.65)", left: 716, top: 1206, width: 300, textAlign: "right", name: "Time" })] },
+
+    { name: "Editorial cover", w: 1080, h: 1350, bg: "#eee8dd", make: () => [
+      tC(720, 690, 330, "#ff4b1f", { name: "Sun" }),
+      T("FORM", { fontFamily: "Bodoni Moda", fontWeight: 900, fontSize: 316, lineHeight: .86, charSpacing: -50, fill: "#111111", left: 44, top: 54, width: 1000, name: "Masthead" }),
+      T("№ 14 — WINTER 2026", { fontFamily: "Inter", fontWeight: 600, fontSize: 21, charSpacing: 160, fill: "#111111", left: 56, top: 374, width: 500, name: "Issue" }),
+      T("R95", { fontFamily: "Inter", fontWeight: 600, fontSize: 21, charSpacing: 160, fill: "#111111", left: 824, top: 374, width: 200, textAlign: "right", name: "Price" }),
+      tR(56, 412, 968, 2, "#111111", { name: "Rule" }),
+      T("01  The new minimalism\n02  Studio visit: Lagos\n03  Colour of the year\n04  Chairs worth keeping", { fontFamily: "Inter", fontWeight: 500, fontSize: 25, lineHeight: 1.7, fill: "#111111", left: 56, top: 452, width: 420, name: "Cover lines" }),
+      T("Objects\nof desire.", { fontFamily: "Instrument Serif", fontWeight: 400, fontSize: 150, lineHeight: .9, charSpacing: -20, fill: "#111111", left: 52, top: 930, width: 800, name: "Cover story" }),
+      tR(56, 1258, 968, 2, "#111111", { name: "Rule" }),
+      T("DESIGN · ARCHITECTURE · OBJECTS", { fontFamily: "Inter", fontWeight: 600, fontSize: 19, charSpacing: 220, fill: "#111111", left: 56, top: 1282, width: 700, name: "Section" }),
+      bars(872, 1176, 62, 22, "#111111"),
+      tR(700, 520, 230, 64, "#111111", { name: "Tag", originX: "center", originY: "center", angle: -8 }),
+      T("NEW ISSUE", { fontFamily: "Inter", fontWeight: 800, fontSize: 26, charSpacing: 160, fill: "#eee8dd", left: 700, top: 520, width: 230, textAlign: "center", originX: "center", originY: "center", angle: -8, name: "Tag text" })] },
+
+    { name: "Swiss poster", w: 1080, h: 1350, bg: "#ec3b1c", make: () => [
+      tC(540, 600, 372, "#111111", { name: "Circle" }),
+      tC(770, 352, 118, "#f2ede4", { name: "Dot" }),
+      tR(540, 640, 1080, 64, "#f2ede4", { originX: "center", originY: "center", angle: -28, name: "Bar" }),
+      tR(56, 56, 968, 2, "#111111", { name: "Rule" }),
+      T("Museum of Design\nCape Town", { fontFamily: "Inter", fontWeight: 600, fontSize: 24, lineHeight: 1.25, fill: "#111111", left: 56, top: 78, width: 400, name: "Venue" }),
+      T("04.03 —\n28.06.2026", { fontFamily: "Inter", fontWeight: 600, fontSize: 24, lineHeight: 1.25, fill: "#111111", left: 600, top: 78, width: 300, name: "Dates" }),
+      T("Bauhaus\nforever", { fontFamily: "Archivo", fontWeight: 900, fontSize: 178, lineHeight: .84, charSpacing: -70, fill: "#111111", left: 48, top: 948, width: 1000, name: "Headline" }),
+      T("EXHIBITION", { fontFamily: "Inter", fontWeight: 800, fontSize: 24, charSpacing: 420, fill: "#f2ede4", left: 1040, top: 900, width: 420, angle: -90, name: "Side text" })] },
+
+    { name: "Product launch", w: 1080, h: 1080, bg: "#09090c", make: () => [
+      glow(540, 640, 560, "#6a5cff", .6), glow(540, 690, 300, "#00d4ff", .4),
+      tC(540, 640, 212, "", { stroke: lg(0, 0, 424, 424, [[0, "#ffffff"], [.5, "#9d8cff"], [1, "#00d4ff"]]), strokeWidth: 34, name: "Halo", shadow: shadow("rgba(122,108,255,0.85)", 90) }),
+      tC(540, 640, 160, lg(0, 0, 0, 320, [[0, "#ffffff", .22], [1, "#ffffff", 0]]), { stroke: "rgba(255,255,255,0.25)", strokeWidth: 1.5, name: "Glass" }),
+      T("Meet Halo.", { fontFamily: "Geist", fontWeight: 600, fontSize: 104, charSpacing: -40, fill: "#ffffff", left: 0, top: 104, width: 1080, textAlign: "center", name: "Headline" }),
+      T("Sound you can see.", { fontFamily: "Geist", fontWeight: 400, fontSize: 36, fill: "rgba(255,255,255,0.62)", left: 0, top: 240, width: 1080, textAlign: "center", name: "Subhead" }),
+      T("40h battery   ·   Spatial audio   ·   USB-C", { fontFamily: "Geist", fontWeight: 400, fontSize: 24, fill: "rgba(255,255,255,0.5)", left: 0, top: 902, width: 1080, textAlign: "center", name: "Specs" }),
+      tR(540, 990, 330, 74, "#ffffff", { rx: 37, ry: 37, originX: "center", originY: "center", name: "Button" }),
+      T("Pre-order · R2,999", { fontFamily: "Geist", fontWeight: 600, fontSize: 27, fill: "#09090c", left: 540, top: 990, width: 330, textAlign: "center", originX: "center", originY: "center", name: "Button text" })] },
+
+    { name: "Festival story", w: 1080, h: 1920, bg: "#12062b", make: () => [
+      tR(0, 0, 1080, 1310, lg(0, 0, 0, 1310, [[0, "#14082f"], [.42, "#5b1a73"], [.74, "#e8456b"], [1, "#ff9a3c"]]), { name: "Sky" }),
+      tC(540, 990, 340, lg(0, 0, 0, 680, [[0, "#ffe66d"], [.6, "#ff7a59"], [1, "#ff3d71"]]), { name: "Sun", shadow: shadow("rgba(255,110,90,0.7)", 120) }),
+      ...[0, 1, 2, 3, 4, 5].map(i => tR(180, 1000 + i * 30 + i * i * 2, 720, 5 + i * 3, "#e8456b", { name: "Sun stripe" })),
+      tP("M0 1310 L0 1180 L150 1090 L260 1160 L400 1040 L560 1170 L700 1080 L860 1190 L960 1120 L1080 1180 L1080 1310 Z", { fill: "#3a1158", name: "Hills back" }),
+      tP("M0 1310 L0 1240 L210 1170 L380 1250 L520 1200 L700 1260 L880 1190 L1080 1250 L1080 1310 Z", { fill: "#22093f", name: "Hills front" }),
+      tR(0, 1310, 1080, 610, "#12062b", { name: "Ground" }),
+      tP(Array.from({ length: 17 }, (_, i) => `M540 1310L${(i - 8) * 260 + 540} 1920`).join("") + [0, 40, 100, 190, 320, 500].map(y => `M0 ${1330 + y}H1080`).join(""), { fill: "", stroke: "#ff3d71", strokeWidth: 2.5, opacity: .7, name: "Grid" }),
+      T("SUNSET\nSOUNDS", { fontFamily: "Monoton", fontWeight: 400, fontSize: 176, lineHeight: 1, fill: "#ffe9f2", left: 0, top: 170, width: 1080, textAlign: "center", name: "Headline", shadow: shadow("rgba(255,61,113,0.9)", 40) }),
+      T("FESTIVAL · 14–16 MARCH", { fontFamily: "Space Grotesk", fontWeight: 700, fontSize: 40, charSpacing: 180, fill: "#ffd2a8", left: 0, top: 590, width: 1080, textAlign: "center", name: "Dates" }),
+      T("NOVA KAI · LUNA RAE\nTHE MIDNIGHT CLUB\nDJ ORBIT · SAFARI SOUND", { fontFamily: "Space Grotesk", fontWeight: 700, fontSize: 54, lineHeight: 1.4, charSpacing: 20, fill: "#ffffff", left: 0, top: 1480, width: 1080, textAlign: "center", name: "Line-up" }),
+      T("Tickets at sunsetsounds.co.za", { fontFamily: "Space Mono", fontWeight: 400, fontSize: 30, fill: "rgba(255,255,255,0.7)", left: 0, top: 1790, width: 1080, textAlign: "center", name: "Tickets" })] },
+
+    { name: "Brutalist single", w: 1080, h: 1350, bg: "#d6ff2e", make: () => [
+      ...Array.from({ length: 10 }, (_, i) => T("NO RULES NO RULES NO RULES", { fontFamily: "Anton", fontWeight: 400, fontSize: 140, lineHeight: 1, fill: "", stroke: "#111111", strokeWidth: 2, opacity: .28, left: i % 2 ? -260 : -60, top: -20 + i * 140, width: 2400, name: "Pattern" })),
+      tR(540, 690, 1500, 380, "#111111", { originX: "center", originY: "center", angle: -7, name: "Band" }),
+      T("LOUD", { fontFamily: "Anton", fontWeight: 400, fontSize: 430, lineHeight: .9, charSpacing: -10, fill: "#d6ff2e", left: 540, top: 690, width: 1100, textAlign: "center", originX: "center", originY: "center", angle: -7, name: "Headline" }),
+      tC(870, 230, 128, "#ff3da5", { name: "Sticker", stroke: "#111111", strokeWidth: 5 }),
+      T("NEW\nSINGLE", { fontFamily: "Archivo Black", fontWeight: 400, fontSize: 46, lineHeight: .95, fill: "#111111", left: 870, top: 230, width: 240, textAlign: "center", originX: "center", originY: "center", angle: 14, name: "Sticker text" }),
+      tR(56, 1150, 600, 126, "#111111", { name: "Panel" }),
+      T("Out Friday —\nstream everywhere", { fontFamily: "Inter", fontWeight: 800, fontSize: 40, lineHeight: 1.05, charSpacing: -20, fill: "#d6ff2e", left: 84, top: 1170, width: 560, name: "Details" }),
+      T("©2026", { fontFamily: "Space Mono", fontWeight: 700, fontSize: 24, fill: "#111111", left: 864, top: 1240, width: 160, textAlign: "right", name: "Year" })] },
+
+    { name: "Café menu", w: 1080, h: 1350, bg: "#f3ead8", make: () => [
+      tP("M640 640 V300 A180 180 0 0 1 1000 300 V640 Z", { fill: "#c9542b", name: "Arch" }),
+      tC(820, 330, 92, "#f3c26b", { name: "Sun" }),
+      tP("M640 640 V520 A180 180 0 0 1 1000 520 V640 Z", { fill: "#a8401d", name: "Hill" }),
+      T("Slow\nmornings", { fontFamily: "Instrument Serif", fontWeight: 400, fontSize: 168, lineHeight: .86, charSpacing: -20, fill: "#2b1d14", left: 66, top: 96, width: 560, name: "Headline" }),
+      T("COFFEE & PASTRIES SINCE 2019", { fontFamily: "Inter", fontWeight: 600, fontSize: 21, charSpacing: 200, fill: "#8a6a55", left: 72, top: 450, width: 560, name: "Tagline" }),
+      ...[["Flat white", "38"], ["Cortado", "34"], ["Oat latte", "42"], ["Almond croissant", "36"], ["Banana bread", "32"]].flatMap(([n, pr], i) => {
+        const y = 760 + i * 92;
+        return [T(n, { fontFamily: "Fraunces", fontWeight: 500, fontSize: 42, charSpacing: -10, fill: "#2b1d14", left: 72, top: y, width: 520, name: "Item" }),
+          tL(n.length * 21 + 96, y + 38, 900, y + 38, "#2b1d14", { strokeDashArray: [2, 9], strokeWidth: 2.5, strokeLineCap: "round", opacity: .45, name: "Leader" }),
+          T("R" + pr, { fontFamily: "Inter", fontWeight: 600, fontSize: 34, fill: "#2b1d14", left: 808, top: y + 6, width: 200, textAlign: "right", name: "Price" })];
+      }),
+      tR(72, 1250, 936, 2, "#2b1d14", { opacity: .25, name: "Rule" }),
+      T("Open daily 7–15  ·  12 Kloof Street", { fontFamily: "Inter", fontWeight: 500, fontSize: 24, fill: "#6b5242", left: 72, top: 1272, width: 936, name: "Footer" })] },
+
+    { name: "Luxe business card", w: 1050, h: 600, bg: "#0c0c0c", make: () => {
+      const gold = (w, h) => lg(0, 0, w, h, [[0, "#f7e7a1"], [.45, "#c8963e"], [.7, "#f2d57e"], [1, "#a8772a"]]);
+      return [
+        tR(28, 28, 994, 544, "", { stroke: gold(994, 544), strokeWidth: 2, name: "Frame" }),
+        T("VR", { fontFamily: "Bodoni Moda", fontWeight: 400, fontSize: 230, charSpacing: -60, fill: gold(300, 230), left: 76, top: 150, width: 340, textAlign: "center", name: "Monogram", shadow: shadow("rgba(200,150,62,0.35)", 30) }),
+        tR(440, 150, 2, 300, gold(2, 300), { name: "Divider" }),
+        T("VALENTINA ROSSI", { fontFamily: "Cinzel", fontWeight: 600, fontSize: 40, charSpacing: 160, fill: gold(560, 50), left: 494, top: 172, width: 560, name: "Name" }),
+        T("CREATIVE DIRECTOR", { fontFamily: "Inter", fontWeight: 500, fontSize: 19, charSpacing: 380, fill: "#9a8f7a", left: 496, top: 236, width: 520, name: "Role" }),
+        T("valentina@rossi.studio\n+27 82 000 0000\nrossi.studio", { fontFamily: "Inter", fontWeight: 400, fontSize: 23, lineHeight: 1.75, fill: "#d8cfbd", left: 496, top: 316, width: 500, name: "Contact" })];
+    } },
+
+    { name: "YouTube thumbnail", w: 1280, h: 720, bg: "#0b0b10", make: () => [
+      tR(0, 0, 1280, 720, lg(0, 0, 1280, 720, [[0, "#0b0b10"], [1, "#22104a"]]), { name: "Background" }),
+      glow(1000, 380, 460, "#ff2e63", .75),
+      T("10", { fontFamily: "Anton", fontWeight: 400, fontSize: 560, lineHeight: .9, charSpacing: -30, fill: lg(0, 0, 0, 500, [[0, "#fff36b"], [1, "#ff7a00"]]), left: 800, top: 70, width: 460, textAlign: "center", name: "Number", shadow: shadow("rgba(0,0,0,0.55)", 40, 0, 24) }),
+      tR(52, 226, 470, 128, "#ff2e63", { angle: -2, name: "Highlight" }),
+      T("I TRIED\nEVERY\nDESIGN TOOL", { fontFamily: "Anton", fontWeight: 400, fontSize: 124, lineHeight: .95, charSpacing: 10, fill: "#ffffff", left: 66, top: 96, width: 720, name: "Headline", shadow: shadow("rgba(0,0,0,0.5)", 20, 0, 8) }),
+      tP("M560 610 C 660 640, 740 600, 790 520", { fill: "", stroke: "#fff36b", strokeWidth: 16, strokeLineCap: "round", name: "Arrow" }),
+      tP("M752 516 L800 500 L806 552", { fill: "", stroke: "#fff36b", strokeWidth: 16, strokeLineCap: "round", strokeLineJoin: "round", name: "Arrow head" }),
+      tR(66, 560, 440, 86, "#fff36b", { rx: 16, ry: 16, name: "Badge" }),
+      T("HONEST REVIEW", { fontFamily: "Archivo Black", fontWeight: 400, fontSize: 40, fill: "#0b0b10", left: 66, top: 580, width: 440, textAlign: "center", name: "Badge text" })] },
+
+    { name: "Aurora quote", w: 1080, h: 1080, bg: "#0a0f1f", make: () => [
+      glow(240, 240, 560, "#00e0b0", .7), glow(880, 300, 520, "#7a5cff", .75), glow(620, 920, 560, "#ff5c8a", .6),
+      T("DAILY QUOTE — 027", { fontFamily: "Space Mono", fontWeight: 700, fontSize: 22, charSpacing: 160, fill: "rgba(255,255,255,0.7)", left: 120, top: 150, width: 600, name: "Label" }),
+      tR(120, 236, 840, 612, "rgba(255,255,255,0.10)", { rx: 48, ry: 48, stroke: "rgba(255,255,255,0.38)", strokeWidth: 2, name: "Glass card", shadow: shadow("rgba(0,0,0,0.35)", 70, 0, 30) }),
+      T("“", { fontFamily: "Fraunces", fontWeight: 700, fontSize: 200, lineHeight: 1, fill: "#ffffff", left: 176, top: 262, width: 200, name: "Quote mark" }),
+      T("Good design is as little design as possible.", { fontFamily: "Fraunces", fontWeight: 400, fontSize: 78, lineHeight: 1.06, charSpacing: -20, fill: "#ffffff", left: 180, top: 420, width: 720, name: "Quote" }),
+      T("— Dieter Rams", { fontFamily: "Inter", fontWeight: 600, fontSize: 28, fill: "rgba(255,255,255,0.78)", left: 182, top: 744, width: 500, name: "Author" })] }
   ];
   const tplFonts = t => Promise.all(t.make().filter(isText).map(o => loadFont(o.fontFamily, o.fontWeight)));
   const thumbCache = {};

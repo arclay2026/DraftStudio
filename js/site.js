@@ -229,46 +229,74 @@ window.dsGo = (href) => { location.href = href; };
       const h = d ? 60 * (mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) : 0;
       return [(h + 360) % 360, mx ? d / mx : 0, mx];
     };
+    const hsvHsl = (h, s, v) => { const l = v * (1 - s / 2); return [h, l === 0 || l === 1 ? 0 : (v - l) / Math.min(l, 1 - l), l]; };
+    const hslHsv = (h, s, l) => { const v = l + s * Math.min(l, 1 - l); return [h, v ? 2 * (1 - l / v) : 0, v]; };
+    // The Playground's own picker: its dark look, opacity, four colour models, colours already in the design, swatches
+    const SWATCHES = ["#ffffff", "#e5e5ea", "#aeaeb2", "#636366", "#2c2c2e", "#000000", "#ff453a", "#ff9f0a", "#ffd60a", "#32d74b",
+      "#00c7be", "#64d2ff", "#1f7aff", "#5e5ce6", "#bf5af2", "#ff375f", "#ac8e68", "#f2ede4"];
+    const MODES = ["HEX", "RGB", "HSL", "HSB"];
     const pk = document.createElement("div");
     pk.className = "cpick"; pk.hidden = true;
     pk.setAttribute("role", "dialog"); pk.setAttribute("aria-label", "Pick a colour");
     pk.innerHTML = `
       <div class="cp-sv" data-sv><span class="cp-thumb" data-sv-thumb></span></div>
       <div class="cp-row">
-        ${"EyeDropper" in window ? `<button type="button" class="cp-drop" data-drop aria-label="Pick from screen">${icon("eyedropper")}</button>` : ""}
-        <span class="cp-now" data-now></span>
-        <div class="cp-hue" data-hue><span class="cp-thumb" data-hue-thumb></span></div>
+        ${"EyeDropper" in window ? `<button type="button" class="cp-drop" data-drop aria-label="Pick from screen" data-tip="Pick from screen">${icon("eyedropper")}</button>` : ""}
+        <span class="cp-now" data-now><i data-was title="Back to the colour you started with"></i><b></b></span>
+        <div class="cp-bars"><div class="cp-hue" data-hue><span class="cp-thumb" data-hue-thumb></span></div>
+        <div class="cp-alpha" data-alpha><span class="cp-thumb" data-alpha-thumb></span></div></div>
       </div>
-      <div class="cp-fields">
-        <label class="cp-hex"><span>#</span><input data-hex maxlength="7" spellcheck="false" autocomplete="off" aria-label="Hex"></label>
-        <label><input data-ch="0" inputmode="numeric" aria-label="Red"><small>R</small></label>
-        <label><input data-ch="1" inputmode="numeric" aria-label="Green"><small>G</small></label>
-        <label><input data-ch="2" inputmode="numeric" aria-label="Blue"><small>B</small></label>
-      </div>
-      <div class="cp-recent" data-recent></div>`;
+      <div class="cp-modes" role="tablist" aria-label="Colour model">${MODES.map(m => `<button type="button" role="tab" data-mode="${m}">${m}</button>`).join("")}</div>
+      <div class="cp-fields" data-fields></div>
+      <div class="cp-lists" data-lists></div>`;
     document.body.appendChild(pk);
-    const sv = $("[data-sv]", pk), hue = $("[data-hue]", pk), hexIn = $("[data-hex]", pk);
-    let target = null, hsv = [0, 0, 0], start = "";
+    const sv = $("[data-sv]", pk), hue = $("[data-hue]", pk), alpha = $("[data-alpha]", pk);
+    let target = null, hsv = [0, 0, 0], a = 1, start = "", startA = 1, pro = false, mode = "HEX";
+    try { mode = localStorage.getItem("ds-cp-mode") || "HEX"; } catch (e) {}
 
     const hex = () => rgbHex(...hsvRgb(...hsv));
-    const render = (skip) => {
-      const c = hex(), [r, g, b] = hexRgb(c);
+    const field = (k, label, v, w = "") => `<label class="${w}"><input data-f="${k}" value="${v}" spellcheck="false" autocomplete="off" inputmode="${k === "hex" ? "text" : "numeric"}" aria-label="${label}"><small>${label}</small></label>`;
+    const fieldsFor = () => {
+      const c = hex(), [r, g, b] = hexRgb(c), A = Math.round(a * 100);
+      if (!pro) return field("hex", "HEX", c.slice(1).toUpperCase(), "cp-hex") + field("r", "R", r) + field("g", "G", g) + field("b", "B", b);
+      const tail = field("a", "A %", A);
+      if (mode === "RGB") return field("r", "R", r) + field("g", "G", g) + field("b", "B", b) + tail;
+      if (mode === "HSL") { const [h, s2, l] = hsvHsl(...hsv); return field("h", "H", Math.round(h)) + field("s", "S", Math.round(s2 * 100)) + field("l", "L", Math.round(l * 100)) + tail; }
+      if (mode === "HSB") return field("h", "H", Math.round(hsv[0])) + field("s", "S", Math.round(hsv[1] * 100)) + field("v", "B", Math.round(hsv[2] * 100)) + tail;
+      return field("hex", "HEX", c.slice(1).toUpperCase(), "cp-hex") + tail;
+    };
+    const rgbaCss = (c, al) => { const [r, g, b] = hexRgb(c); return `rgba(${r}, ${g}, ${b}, ${al})`; };
+    const render = skipFields => {
+      const c = hex();
       sv.style.setProperty("--hue", `hsl(${hsv[0]}, 100%, 50%)`);
       $("[data-sv-thumb]", pk).style.cssText = `left:${hsv[1] * 100}%;top:${(1 - hsv[2]) * 100}%;background:${c}`;
       $("[data-hue-thumb]", pk).style.cssText = `left:${hsv[0] / 360 * 100}%;background:hsl(${hsv[0]}, 100%, 50%)`;
-      $("[data-now]", pk).style.background = c;
-      if (skip !== "hex") hexIn.value = c.slice(1).toUpperCase();
-      if (skip !== "rgb") $$("[data-ch]", pk).forEach((el, i) => { el.value = [r, g, b][i]; });
+      alpha.style.setProperty("--c", c);
+      $("[data-alpha-thumb]", pk).style.cssText = `left:${a * 100}%;--fill:${rgbaCss(c, a)}`;
+      $("[data-now] b", pk).style.background = pro ? rgbaCss(c, a) : c;
+      if (!skipFields) $("[data-fields]", pk).innerHTML = fieldsFor();
+      $$("[data-mode]", pk).forEach(m => m.setAttribute("aria-selected", m.dataset.mode === mode));
     };
     const emit = () => {
       if (!target) return;
       target.value = hex();
+      if (pro) target.dataset.alpha = Math.round(a * 1000) / 1000;
       target.dispatchEvent(new Event("input", { bubbles: true }));
     };
-    const set = (c, skip) => { hsv = rgbHsv(...hexRgb(c)); render(skip); emit(); };
-    const drawRecent = () => {
-      const list = loadRecent();
-      $("[data-recent]", pk).innerHTML = list.length ? `<small>Recent</small>` + list.map(c => `<button type="button" style="background:${c}" data-recent-c="${c}" aria-label="${c}"></button>`).join("") : "";
+    const parse = c => { const m = /^#?([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(c || ""); return m ? ["#" + m[1].toLowerCase(), m[2] ? parseInt(m[2], 16) / 255 : 1] : null; };
+    const set = (c, al, skipFields) => { const p = parse(c); if (!p) return; hsv = rgbHsv(...hexRgb(p[0])); a = al != null ? al : pro ? p[1] : 1; render(skipFields); emit(); };
+    const keyOf = () => hex() + (pro && a < .999 ? Math.round(a * 255).toString(16).padStart(2, "0") : "");
+    const chip = (c, attr) => { const p = parse(c); return p ? `<button type="button" ${attr}="${c}" style="--c:${rgbaCss(p[0], p[1])}" aria-label="${c}"></button>` : ""; };
+    const drawLists = () => {
+      const recent = loadRecent().filter(c => pro || c.length === 7);
+      let html = "";
+      if (pro) {
+        const doc = typeof window.DS_DOC_COLORS === "function" ? window.DS_DOC_COLORS().slice(0, 18) : [];
+        if (doc.length) html += `<div class="cp-list"><small>In this design</small><div>${doc.map(c => chip(c, "data-pick")).join("")}</div></div>`;
+      }
+      if (recent.length) html += `<div class="cp-list"><small>Recent</small><div>${recent.map(c => chip(c, "data-pick")).join("")}</div></div>`;
+      if (pro) html += `<div class="cp-list"><small>Swatches</small><div>${SWATCHES.map(c => chip(c, "data-pick")).join("")}</div></div>`;
+      $("[data-lists]", pk).innerHTML = html;
     };
     const place = () => {
       const r = target.getBoundingClientRect(), w = pk.offsetWidth, h = pk.offsetHeight;
@@ -280,14 +308,22 @@ window.dsGo = (href) => { location.href = href; };
       }
       const below = r.bottom + 10 + h < innerHeight || r.top - h - 10 < 0;
       pk.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + scrollX + "px";
-      pk.style.top = (below ? r.bottom + 10 : r.top - h - 10) + scrollY + "px";
+      pk.style.top = Math.max(8, below ? r.bottom + 10 : r.top - h - 10) + scrollY + "px";
     };
     const open = input => {
       if (target === input) return close();
       if (target) close();
       target = input; start = input.value;
+      const cx = input.closest(".cx");
+      pro = !!cx;
+      pk.classList.toggle("is-pro", pro);
+      // wear the editor's own colours (dark or light), since the picker lives outside it
+      pk.removeAttribute("style");
+      if (cx) { const cs = getComputedStyle(cx); ["--x-pop", "--x-field", "--x-fline", "--x-line2", "--x-txt", "--x-txt2", "--x-mute", "--x-hover", "--x-on", "--x-blue", "--x-shadow"].forEach(v => pk.style.setProperty(v, cs.getPropertyValue(v))); pk.style.colorScheme = cs.colorScheme; }
+      a = pro && input.dataset.alpha != null && input.dataset.alpha !== "" ? Math.max(0, Math.min(1, +input.dataset.alpha)) : 1; startA = a;
       hsv = rgbHsv(...hexRgb(/^#[0-9a-f]{6}$/i.test(input.value) ? input.value : "#0f0f0f"));
-      drawRecent(); render();
+      $("[data-was]", pk).style.background = pro ? rgbaCss(hex(), a) : hex();
+      drawLists(); render();
       pk.hidden = false; place();
       requestAnimationFrame(() => pk.classList.add("is-on"));
     };
@@ -296,8 +332,9 @@ window.dsGo = (href) => { location.href = href; };
       const t = target, c = hex();
       target = null;
       pk.classList.remove("is-on"); pk.hidden = true;
-      if (c !== start.toLowerCase()) {
-        try { localStorage.setItem(RECENT_KEY, JSON.stringify([c].concat(loadRecent().filter(x => x !== c)).slice(0, 9))); } catch (e) {}
+      if (c !== start.toLowerCase() || Math.abs(a - startA) > .001) {
+        const k = keyOf();
+        try { localStorage.setItem(RECENT_KEY, JSON.stringify([k].concat(loadRecent().filter(x => x !== k)).slice(0, 18))); } catch (e) {}
         if (t.isConnected) t.dispatchEvent(new Event("change", { bubbles: true }));
       }
     };
@@ -310,19 +347,39 @@ window.dsGo = (href) => { location.href = href; };
     });
     drag(sv, (x, y) => { hsv[1] = x; hsv[2] = 1 - y; });
     drag(hue, x => { hsv[0] = Math.min(359.9, x * 360); });
-    hexIn.addEventListener("input", () => {
-      const v = hexIn.value.replace(/[^0-9a-f]/gi, "");
-      const full = v.length === 3 ? v.split("").map(x => x + x).join("") : v;
-      if (full.length === 6) set("#" + full.toLowerCase(), "hex");
+    drag(alpha, x => { a = Math.round(x * 100) / 100; });
+    pk.addEventListener("input", e => {
+      const el = e.target.closest("[data-f]"); if (!el) return;
+      const f = el.dataset.f, val = k => { const x = $(`[data-f="${k}"]`, pk); return x ? parseFloat(x.value) : NaN; };
+      const cl = (v, hi) => Math.max(0, Math.min(hi, isNaN(v) ? 0 : v));
+      if (f === "hex") {
+        const v = el.value.replace(/[^0-9a-f]/gi, "");
+        const full = v.length === 3 ? v.split("").map(x => x + x).join("") : v;
+        if (full.length === 6) { hsv = rgbHsv(...hexRgb("#" + full.toLowerCase())); render(true); emit(); }
+        else if (full.length === 8 && pro) { hsv = rgbHsv(...hexRgb("#" + full.slice(0, 6).toLowerCase())); a = parseInt(full.slice(6), 16) / 255; render(true); emit(); }
+        return;
+      }
+      if (f === "a") { a = cl(val("a"), 100) / 100; render(true); emit(); return; }
+      if ("rgb".includes(f)) hsv = rgbHsv(cl(val("r"), 255), cl(val("g"), 255), cl(val("b"), 255));
+      else if (mode === "HSL") hsv = hslHsv(cl(val("h"), 359.9), cl(val("s"), 100) / 100, cl(val("l"), 100) / 100);
+      else hsv = [cl(val("h"), 359.9), cl(val("s"), 100) / 100, cl(val("v"), 100) / 100];
+      render(true); emit();
     });
-    $$("[data-ch]", pk).forEach(el => el.addEventListener("input", () => {
-      const rgb = $$("[data-ch]", pk).map(x => Math.max(0, Math.min(255, parseInt(x.value, 10) || 0)));
-      set(rgbHex(...rgb), "rgb");
-    }));
-    pk.addEventListener("keydown", e => { if (e.key === "Enter") close(); });
+    pk.addEventListener("focusout", e => { if (e.target.closest && e.target.closest("[data-f]") && !pk.contains(e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest("[data-f]") : null)) render(); });
+    pk.addEventListener("keydown", e => {
+      if (e.key === "Enter") return close();
+      // arrow keys nudge a number field; Shift for steps of ten
+      const el = e.target.closest && e.target.closest("[data-f]");
+      if (el && el.dataset.f !== "hex" && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+        e.preventDefault(); el.value = (parseFloat(el.value) || 0) + (e.key === "ArrowUp" ? 1 : -1) * (e.shiftKey ? 10 : 1);
+        el.dispatchEvent(new Event("input", { bubbles: true })); render(); const again = $(`[data-f="${el.dataset.f}"]`, pk); if (again) { again.focus(); again.select(); }
+      }
+    });
     pk.addEventListener("click", e => {
-      const rc = e.target.closest("[data-recent-c]"); if (rc) set(rc.dataset.recentC);
-      if (e.target.closest("[data-drop]")) new window.EyeDropper().open().then(r => set(r.sRGBHex.toLowerCase())).catch(() => {});
+      const m = e.target.closest("[data-mode]"); if (m) { mode = m.dataset.mode; try { localStorage.setItem("ds-cp-mode", mode); } catch (_) {} render(); return; }
+      const rc = e.target.closest("[data-pick]"); if (rc) { set(rc.dataset.pick); return; }
+      if (e.target.closest("[data-was]")) { hsv = rgbHsv(...hexRgb(/^#[0-9a-f]{6}$/i.test(start) ? start : "#0f0f0f")); a = startA; render(); emit(); return; }
+      if (e.target.closest("[data-drop]")) new window.EyeDropper().open().then(r => set(r.sRGBHex.toLowerCase(), a)).catch(() => {});
     });
     // Take over every colour input, now and in content drawn later
     document.addEventListener("click", e => {
@@ -331,7 +388,7 @@ window.dsGo = (href) => { location.href = href; };
       if (target && !pk.contains(e.target)) close();
     }, true);
     document.addEventListener("keydown", e => {
-      if (e.key === "Escape" && target) { set(start); close(); }
+      if (e.key === "Escape" && target) { hsv = rgbHsv(...hexRgb(/^#[0-9a-f]{6}$/i.test(start) ? start : "#0f0f0f")); a = startA; emit(); close(); }
       const input = e.target.closest && e.target.closest('input[type="color"]');
       if (input && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); open(input); }
     });
