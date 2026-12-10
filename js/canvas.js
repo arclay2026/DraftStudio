@@ -40,6 +40,7 @@ window.DSCanvas = function (kit) {
      ===================================================================== */
   // Custom glyphs Phosphor has no match for; everything else comes from js/ui-icons.js
   const UI = {
+    width: '<path d="M3 17c3-1 4-9 9-9s6 8 9 9"/><path d="M3 17c3 1 5 3 9 3s6-2 9-3" stroke-dasharray="0"/><circle cx="12" cy="8" r="1.6" fill="currentColor"/><circle cx="12" cy="20" r="1.6" fill="currentColor"/>',
     "pf-divide": '<rect x="3" y="3" width="12" height="12" rx="1.5"/><rect x="9" y="9" width="12" height="12" rx="1.5"/><path d="M9 9h6v6H9z" fill="currentColor" stroke="none"/>',
     "pf-minusback": '<rect x="3" y="3" width="12" height="12" rx="1.5" stroke-dasharray="2.2 2"/><path d="M15 9h6v12H9v-6h6z" fill="currentColor" stroke="none"/>',
     none: '<path d="M5 19 19 5" stroke="#ff453a" stroke-width="2.2"/>',
@@ -76,7 +77,7 @@ window.DSCanvas = function (kit) {
     [["eraser", "Eraser", "shift+E"], ["scissors", "Scissors", "C"], ["knife", "Knife", ""]],
     "|",
     [["rotate", "Rotate", "R"], ["reflect", "Reflect", "O"]],
-    [["scale", "Scale", "S"], ["shear", "Shear", ""], ["distort", "Free Distort", ""]],
+    [["scale", "Scale", "S"], ["shear", "Shear", ""], ["distort", "Free Distort", ""], ["width", "Width", "shift+W"]],
     [["shapebuilder", "Shape Builder", "shift+M"]],
     [["eyedropper", "Eyedropper", "I"], ["measure", "Measure", ""]],
     [["gradient", "Gradient", "G"]],
@@ -121,6 +122,7 @@ window.DSCanvas = function (kit) {
     reflect: "Select something, then click to flip it across a vertical axis, or drag to set the axis angle. Alt keeps the original.",
     shear: "Select something, then drag sideways or up and down to slant it.",
     distort: "Select a shape or path, then drag its corner handles to distort it.",
+    width: "Drag sideways on a stroke to make it wider or thinner at that point. Drag a dot again to change it.",
     shapebuilder: "Select overlapping shapes first. Click or drag across areas to merge them; Alt-click or Alt-drag removes areas.",
     measure: "Drag to measure the distance and angle between two points.",
     zoom: "Click to zoom in, Alt-click to zoom out."
@@ -203,9 +205,9 @@ window.DSCanvas = function (kit) {
       ["Arrange", [["Bring to Front", "mod+shift+]", "front"], ["Bring Forward", "mod+]", "forward"], ["Send Backward", "mod+[", "backward"], ["Send to Back", "mod+shift+[", "back"]]],
       ["Align", [["Left", "", "align:left"], ["Horizontal Centre", "", "align:center"], ["Right", "", "align:right"], ["Top", "", "align:top"], ["Vertical Centre", "", "align:middle"], ["Bottom", "", "align:bottom"], "-", ["Distribute Horizontally", "", "dist:h"], ["Distribute Vertically", "", "dist:v"], "-", ["Align to Artboard", "", "toggle:alignAB", "alignAB"]]],
       ["Combine Shapes", [["Union", "", "bool:unite"], ["Subtract", "", "bool:subtract"], ["Intersect", "", "bool:intersect"], ["Exclude", "", "bool:exclude"], "-", ["Divide", "", "divide"], ["Minus Back", "", "minus-back"]]],
-      ["Path", [["Join", "mod+J", "join"], ["Simplify", "", "simplify"], "-", ["Offset Path…", "", "offset-path"], ["Outline Stroke", "", "outline-stroke"], "-", ["Add Anchor Points", "", "tool:add-anchor"], ["Cut at Point", "", "tool:scissors"]]],
+      ["Path", [["Join", "mod+J", "join"], ["Simplify", "", "simplify"], "-", ["Offset Path…", "", "offset-path"], ["Outline Stroke", "", "outline-stroke"], ["Width Profile", [["Uniform", "", "profile:uniform"], ["Taper End", "", "profile:taper-end"], ["Taper Start", "", "profile:taper-start"], ["Taper Both Ends", "", "profile:taper-both"], ["Bulge", "", "profile:bulge"], ["Pinch", "", "profile:pinch"], ["Brush", "", "profile:brush"]]], "-", ["Add Anchor Points", "", "tool:add-anchor"], ["Cut at Point", "", "tool:scissors"]]],
       ["Blend", [["Make Blend…", "mod+alt+B", "blend"]]],
-      ["Crop Image", "", "crop-image"],
+      ["Crop Image", "", "crop-image"], ["Image Trace…", "", "trace"],
       "-", ["Group", "mod+G", "group"], ["Ungroup", "mod+shift+G", "ungroup"], ["Edit Inside Group", "", "iso"], ["Make Clipping Mask", "mod+7", "mask"], ["Release Clipping Mask", "mod+alt+7", "unmask"], "-",
       ["Text Wrap", [["Make", "", "wrap-make"], ["Release", "", "wrap-release"]]], ["Symbols", [["New Symbol", "F8", "sym-new"], ["Symbols Panel…", "", "symbols"], ["Edit Symbol", "", "iso"], ["Break Link to Symbol", "", "sym-break"]]], ["Repeat Grid…", "", "repeat"], ["Recolour Artwork…", "", "recolor"], ["Expand to Editable Path", "", "expand"], "-",
       ["Lock Selection", "mod+2", "lock"], ["Unlock All", "mod+alt+2", "unlock-all"], ["Hide Selection", "mod+3", "hide"], ["Show All", "mod+alt+3", "show-all"], "-",
@@ -359,7 +361,7 @@ window.DSCanvas = function (kit) {
     });
   })();
   if (F.Canvas2dFilterBackend) F.filterBackend = new F.Canvas2dFilterBackend();
-  const PROPS = ["name", "locked", "kind", "kindRadius", "anchors", "closed", "hasControls", "lockMovementX", "lockMovementY", "lockScalingX", "lockScalingY", "lockRotation", "maskShape", "lockRatio", "strokeAlign", "arrowStart", "arrowEnd", "textWrap", "wrapOffset", "fillSw", "strokeSw", "innerGlow", "outerGlow", "feather", "symbolId"];
+  const PROPS = ["name", "locked", "kind", "kindRadius", "anchors", "closed", "hasControls", "lockMovementX", "lockMovementY", "lockScalingX", "lockScalingY", "lockRotation", "maskShape", "lockRatio", "strokeAlign", "arrowStart", "arrowEnd", "textWrap", "wrapOffset", "fillSw", "strokeSw", "innerGlow", "outerGlow", "feather", "symbolId", "widthPts", "paints"];
   const cv = new F.Canvas($("canvas", stage), {
     preserveObjectStacking: true, stopContextMenu: true, fireRightClick: true, uniformScaling: false, uniScaleKey: "shiftKey",
     selectionColor: tint(UIC, .07), selectionBorderColor: UIC, selectionLineWidth: 1, targetFindTolerance: 4
@@ -395,7 +397,7 @@ window.DSCanvas = function (kit) {
   const UNITS = { px: 1, pt: 1, mm: 25.4 / 72, cm: 2.54 / 72, in: 1 / 72 };
   const UNIT_KEYS = new Set(["x", "y", "w", "h", "rx", "ab-w", "ab-h", "ab-x", "ab-y"]);
   const uf = () => UNITS[prefs.units] || 1;
-  let swLink = null, fxLive = null, fxGlow = null;
+  let swLink = null, fxLive = null, fxGlow = null, traceLive = null;
   const DEFAULT_PAINT = { fill: "#1f7aff", stroke: null, strokeWidth: 2 };
   const paint = Object.assign({ focus: "fill" }, DEFAULT_PAINT);
   const charState = { family: "Inter", weight: 600, size: 64 };
@@ -2473,6 +2475,8 @@ window.DSCanvas = function (kit) {
     fontSize: "Font Size", fontWeight: "Font Weight", leading: "Leading", charSpacing: "Tracking", textAlign: "Text Alignment", shadow: "Drop Shadow", imgRadius: "Corner Radius" };
   const targetAb = () => doc.artboards[abSelected > -1 && tool === "artboard" ? abSelected : doc.active];
   function apply(k, v, done = true) {
+    if (k.startsWith("ap-") && apSet(k, v)) { if (done) { note("Appearance"); changed(); } return; }
+    if (k === "widthProfile") { if (v !== "custom") g4Act("profile", v); return; }
     if (UNIT_KEYS.has(k) && uf() !== 1 && v !== "" && !isNaN(+v)) v = +v / uf();
     const list = active(), o = cv.getActiveObject(), a = ab();
     if (k.startsWith("ab-")) {
@@ -2807,8 +2811,10 @@ window.DSCanvas = function (kit) {
           ${k !== "icon" && k !== "multi" ? `<div class="cx-g2">${sel("cap", target.strokeLineCap || "butt", [["butt", "Butt cap"], ["round", "Round cap"], ["square", "Square cap"]], "Cap")}${sel("join", target.strokeLineJoin || "miter", [["miter", "Miter join"], ["round", "Round join"], ["bevel", "Bevel join"]], "Join")}</div>` : ""}
           ${k !== "icon" && k !== "text" && !isOpenPath(target) ? `<div class="cx-row"><span class="cx-lbl">${tr("Align stroke")}</span>${sel("strokeAlign", target.strokeAlign || "center", [["center", "Centre"], ["inside", "Inside"], ["outside", "Outside"]], "Align stroke")}</div>` : ""}
           ${k !== "icon" && target.strokeDashArray && target.strokeDashArray[0] >= .1 ? `<div class="cx-g2">${num("dash-len", target.strokeDashArray[0], { label: "Dash", unit: "px", min: .5 })}${num("gap-len", target.strokeDashArray[1] ?? target.strokeDashArray[0], { label: "Gap", unit: "px", min: .5 })}</div>` : ""}
+          ${k !== "multi" && isOpenPath(target) && (target.type === "path" || target.type === "line") ? `<div class="cx-row"><span class="cx-lbl">${tr("Width profile")}</span>${sel("widthProfile", profileOf(target), PROFILE_OPTS, "Width profile")}</div>` : ""}
           ${k !== "multi" && isOpenPath(target) ? `<div class="cx-g2">${sel("arrowStart", target.arrowStart || "none", ARROWS, "Start arrowhead")}${sel("arrowEnd", target.arrowEnd || "none", ARROWS, "End arrowhead")}</div>` : ""}` : ""}`);
     }
+    if (k !== "multi" && !isText(o) && o.type !== "image" && o.type !== "group" && k !== "icon") h += sec("appearance", "Appearance", appearanceHtml(o));
     h += sec("effects", "Effects", `
       <div class="cx-g2">${num("opacity", round((o.opacity ?? 1) * 100), { label: "Opacity", unit: "%", min: 0, max: 100, d: 0 })}${sel("blend", target.globalCompositeOperation || "source-over", BLENDS, "Blend mode")}</div>
       <label class="cx-switch"><input type="checkbox" data-k="shadow"${target.shadow ? " checked" : ""}><i></i><span>Drop shadow</span></label>
@@ -2981,7 +2987,8 @@ window.DSCanvas = function (kit) {
     if ((k === "group" || k === "multi") && !o.symbolId) c.push(chip("sym-new", "layers", "Make Symbol"));
     if (k === "masked") c.push(chip("unmask", "mask", "Release Mask"));
     if (k === "text") { c.push(chip("outline-text", "vector", "Create Outlines")); if (!o.path) c.push(o.type === "textbox" ? chip("point-type", "type", "Point Type") : chip("area-type", "rect", "Area Type")); }
-    if (k === "image") c.push(chip("crop-image", "crop", "Crop"), chip("replace-image", "replace", "Replace"), chip("chips:imagefx", "magic", "Effects"));
+    if (k === "image") c.push(chip("trace", "vector", "Image Trace"), chip("crop-image", "crop", "Crop"), chip("replace-image", "replace", "Replace"), chip("chips:imagefx", "magic", "Effects"));
+    if ((k === "path" || k === "shape") && isOpenPath(o) && o.stroke && o.strokeWidth > 0) c.push(chip("chips:profile", "width", "Width Profile"), chip("tool:width", "width", "Width Tool"));
     if (k === "shape" || k === "path") {
       c.push(chip("tool:direct", "direct", "Edit Points"), chip("offset-path", "expand", "Offset Path"));
       if (o.stroke && o.strokeWidth > 0) c.push(chip("outline-stroke", "pen-tool", "Outline Stroke"));
@@ -3005,6 +3012,7 @@ window.DSCanvas = function (kit) {
   const CHIP_MENUS = {
     combine: () => [...BOOLS.map(([op, , l]) => [l, "", "bool:" + op]), "-", ["Divide", "", "divide"], ["Minus Back", "", "minus-back"]],
     align: () => menuOf("Object", "Align"), arrange: () => menuOf("Object", "Arrange"),
+    profile: () => PROFILE_OPTS.filter(([v]) => v !== "custom").map(([v, l]) => [l, "", "profile:" + v]),
     fx: () => menuOf("Effect").filter(x => !(Array.isArray(x) && x[0] === "Image")).flatMap(x => (Array.isArray(x) && Array.isArray(x[1]) ? ["-", ...x[1]] : [x])).filter((x, i, a) => !(x === "-" && (i === 0 || a[i - 1] === "-"))),
     imagefx: () => [...menuOf("Effect", "Image"), "-", ["Outer Glow…", "", "glow:outerGlow"], ["Feather…", "", "glow:feather"]]
   };
@@ -3259,6 +3267,8 @@ window.DSCanvas = function (kit) {
     if (a.startsWith("warp") || a.startsWith("fxp:")) return active().some(x => editable(x) || isText(x));
     if (a.startsWith("glow:") || a === "fx-clear" || a === "sym-new") return n > 0;
     if (a === "sym-break") return active().some(x => x.symbolId);
+    if (a === "trace") return active().some(x => x.type === "image");
+    if (a.startsWith("profile:")) return active().some(x => isOpenPath(x));
     if (a === "fx:shadow" || a === "fx:noshadow") return n > 0;
     if (a.startsWith("fx:")) return active().some(x => x.type === "image");
     if (a === "join") return active().some(x => editable(x) && isOpenPath(x));
@@ -3896,14 +3906,14 @@ window.DSCanvas = function (kit) {
       <div class="cx-export">
         <div class="cx-exprev"><span style="aspect-ratio:${a.w} / ${a.h};--ar:${round(a.w / a.h, 4)};background:${a.bg}"><img data-exprev alt=""></span></div>
         <div class="cx-form">
-          <div class="cx-seg is-wide" data-exfmt>${["png", "jpg", "svg"].map(f => `<button type="button" data-v="${f}" class="${f === fmt ? "is-on" : ""}">${f.toUpperCase()}</button>`).join("")}</div>
+          <div class="cx-seg is-wide" data-exfmt>${["png", "jpg", "svg", "pdf"].map(f => `<button type="button" data-v="${f}" class="${f === fmt ? "is-on" : ""}">${f.toUpperCase()}</button>`).join("")}</div>
           <label class="cx-field"><span>Scale</span>${sel("ex-scale", 1, [[0.5, "0.5×"], [1, "1×"], [2, "2×"], [3, "3×"], [4, "4×"]], "Scale")}</label>
           <label class="cx-field"><span>Artboards</span>${sel("ex-which", "current", [["current", `${tr("Current")} · ${esc(a.name)}`], ["all", `${tr("All")} (${doc.artboards.length})`]], "Artboards")}</label>
           <label class="cx-switch"><input type="checkbox" data-ex-transp><i></i><span>Transparent background</span></label>
           <p class="cx-exsize" data-exsize></p>
         </div>
       </div>`, [["Copy PNG", "copy-png"], ["Cancel", "close-dialog"], ["Export", "do-export", true]], "is-wide");
-    const upd = () => { const s = +$("[data-k=ex-scale]", dialog).value; $("[data-exsize]", dialog).textContent = exFmt === "svg" ? tr("Vector file, any size.") : `${round(a.w * s)} × ${round(a.h * s)} px`; };
+    const upd = () => { const s = +$("[data-k=ex-scale]", dialog).value; $("[data-exsize]", dialog).textContent = exFmt === "pdf" ? tr("Print quality (300 ppi), one page per artboard.") : exFmt === "svg" ? tr("Vector file, any size.") : `${round(a.w * s)} × ${round(a.h * s)} px`; };
     upd();
     $("[data-k=ex-scale]", dialog).addEventListener("change", upd);
     $("[data-exfmt]", dialog).addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; exFmt = b.dataset.v; $$("[data-exfmt] button", dialog).forEach(x => x.classList.toggle("is-on", x === b)); upd(); });
@@ -3913,6 +3923,7 @@ window.DSCanvas = function (kit) {
     const scale = +$("[data-k=ex-scale]", dialog).value, which = $("[data-k=ex-which]", dialog).value, tp = $("[data-ex-transp]", dialog).checked;
     closeDialog();
     const list = which === "all" ? doc.artboards.map((_, i) => i) : [doc.active];
+    if (exFmt === "pdf") { await exportPdf(list); return; }
     for (const i of list) await exportArtboard(i, exFmt, scale, tp);
     toast(tr("Exported"));
   }
@@ -3933,7 +3944,7 @@ window.DSCanvas = function (kit) {
     const f = $(".cx-dialog-body input:not([type=color]):not([type=checkbox]), footer .is-blue", dialog);
     if (f) setTimeout(() => f.focus(), 30);
   }
-  const closeDialog = () => { if (fxLive) fxCancel(); if (fxGlow) { glowEnd("cancel"); return; } modal.hidden = true; dialog.innerHTML = ""; answer(false); };
+  const closeDialog = () => { if (traceLive) { traceEnd(false); return; } if (fxLive) fxCancel(); if (fxGlow) { glowEnd("cancel"); return; } modal.hidden = true; dialog.innerHTML = ""; answer(false); };
   // The site's own yes/no dialog, in place of the browser's confirm(); resolves true or false
   const ask = (title, text, yes) => new Promise(res => {
     openDialog(title, `<p class="cx-ask">${text}</p>`, [["Cancel", "close-dialog"], [yes, "ask-yes", true]], "is-ask");
@@ -4575,6 +4586,257 @@ window.DSCanvas = function (kit) {
   }
 
   /* =====================================================================
+     Image Trace, PDF export, the Width tool and Appearance (extra fills and strokes)
+     ===================================================================== */
+  // --- Width: a stroke can swell and taper along its length (width points are a share of the stroke weight)
+  const WIDTH_PROFILES = {
+    uniform: null,
+    "taper-end": [{ t: 0, w: 1 }, { t: 1, w: 0 }],
+    "taper-start": [{ t: 0, w: 0 }, { t: 1, w: 1 }],
+    "taper-both": [{ t: 0, w: 0 }, { t: .5, w: 1 }, { t: 1, w: 0 }],
+    bulge: [{ t: 0, w: .3 }, { t: .5, w: 1.7 }, { t: 1, w: .3 }],
+    pinch: [{ t: 0, w: 1.4 }, { t: .5, w: .25 }, { t: 1, w: 1.4 }],
+    brush: [{ t: 0, w: 0 }, { t: .12, w: 1.1 }, { t: .55, w: .75 }, { t: 1, w: 0 }]
+  };
+  const PROFILE_OPTS = [["uniform", "Uniform"], ["taper-end", "Taper End"], ["taper-start", "Taper Start"], ["taper-both", "Taper Both Ends"], ["bulge", "Bulge"], ["pinch", "Pinch"], ["brush", "Brush"], ["custom", "Custom"]];
+  const profileOf = o => { if (!o.widthPts) return "uniform"; const k = JSON.stringify(o.widthPts); return Object.keys(WIDTH_PROFILES).find(n => JSON.stringify(WIDTH_PROFILES[n]) === k) || "custom"; };
+  const widthAt = (pts, t) => {
+    if (t <= pts[0].t) return pts[0].w;
+    for (let i = 1; i < pts.length; i++) if (t <= pts[i].t) { const a = pts[i - 1], b = pts[i], u = (t - a.t) / ((b.t - a.t) || 1), s = (1 - Math.cos(u * Math.PI)) / 2; return a.w + (b.w - a.w) * s; }
+    return pts[pts.length - 1].w;
+  };
+  const localData = o => o.type === "line" ? (() => { const p = o.calcLinePoints(); return `M ${p.x1} ${p.y1} L ${p.x2} ${p.y2}`; })()
+    : o.path ? o.path.map(c => c.join(" ")).join(" ") : null;
+  function widthOutline(o) {
+    const P = window.paper, d = localData(o); if (!P || !d) return null;
+    const sx = o.strokeUniform ? Math.abs(o.scaleX) || 1 : 1, sy = o.strokeUniform ? Math.abs(o.scaleY) || 1 : 1;
+    const key = [d, o.strokeWidth, sx, sy, JSON.stringify(o.widthPts)].join("|");
+    if (o.__wpKey === key) return o.__wpOut;
+    const ox = o.type === "line" ? 0 : o.pathOffset.x, oy = o.type === "line" ? 0 : o.pathOffset.y;
+    const pth = new P.Path({ pathData: d, insert: false }); pth.scale(sx, sy, new P.Point(0, 0));
+    const L = pth.length; if (!L) return null;
+    const n = Math.max(40, Math.min(700, Math.round(L / 2.5))), left = [], right = [];
+    for (let i = 0; i <= n; i++) {
+      const loc = pth.getLocationAt(L * i / n); if (!loc) continue;
+      const hw = widthAt(o.widthPts, i / n) * o.strokeWidth / 2, nrm = loc.normal;
+      left.push([(loc.point.x + nrm.x * hw) / sx - ox, (loc.point.y + nrm.y * hw) / sy - oy]);
+      right.push([(loc.point.x - nrm.x * hw) / sx - ox, (loc.point.y - nrm.y * hw) / sy - oy]);
+    }
+    o.__wpKey = key; o.__wpOut = left.concat(right.reverse());
+    return o.__wpOut;
+  }
+  {
+    const rs = F.Object.prototype._renderStroke;
+    F.Object.prototype._renderStroke = function (ctx) {
+      if (!this.widthPts || !this.stroke || !this.strokeWidth || !isOpenPath(this) || (this.type !== "path" && this.type !== "line")) return rs.call(this, ctx);
+      if (!window.paper) { ensurePaper().then(() => { this.dirty = true; cv.requestRenderAll(); }); return rs.call(this, ctx); }
+      const pts = widthOutline(this); if (!pts) return rs.call(this, ctx);
+      ctx.save();
+      this._setStrokeStyles(ctx, this);
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath();
+      ctx.fill("nonzero");
+      ctx.restore();
+    };
+    const fd = F.Object.prototype._finalizeDimensions;
+    F.Object.prototype._finalizeDimensions = function (x, y) {
+      const d = fd.call(this, x, y);
+      let pad = 0;
+      if (this.widthPts && this.stroke && this.strokeWidth) pad = Math.max(0, Math.max(...this.widthPts.map(p => p.w)) - 1) * this.strokeWidth;
+      if (this.paints && this.paints.length) pad = Math.max(pad, ...this.paints.filter(q => q.k === "stroke").map(q => Math.max(0, (q.w || 0) - (this.stroke ? this.strokeWidth : 0))));
+      if (!pad) return d;
+      return this.strokeUniform ? { x: d.x + pad, y: d.y + pad } : { x: d.x + pad * Math.abs(this.scaleX), y: d.y + pad * Math.abs(this.scaleY) };
+    };
+  }
+  // the Width tool: drag on a stroke to make it wider or thinner at that point
+  TOOLS2.width = {
+    down: p => {
+      const h = segmentAt(p, 10 / zoom());
+      const o = h && h.o;
+      if (!o || !isOpenPath(o) || !o.stroke || !o.strokeWidth || (o.type !== "path" && o.type !== "line")) { t2 = null; toast(tr("Drag on an open path's stroke to change its width.")); return; }
+      ensurePaper().then(() => {
+        const P = window.paper, item = paperOf(o); if (!item) return;
+        const pth = item.children ? item.children[0] : item, loc = pth.getNearestLocation(new P.Point(p.x, p.y)), t = loc.offset / (pth.length || 1);
+        const pts = (o.widthPts || [{ t: 0, w: 1 }, { t: 1, w: 1 }]).map(q => Object.assign({}, q));
+        let idx = pts.findIndex(q => Math.abs(q.t - t) < .035);
+        if (idx < 0) { pts.push({ t, w: widthAt(pts, t) }); pts.sort((a, b) => a.t - b.t); idx = pts.findIndex(q => q.t === t); }
+        o.widthPts = pts; o.dirty = true;
+        const scale = o.strokeUniform ? 1 : (Math.abs(o.scaleX) + Math.abs(o.scaleY)) / 2;
+        t2 = { o, idx, at: loc.point, sw: o.strokeWidth * scale, normal: loc.normal };
+        cv.setActiveObject(o); cv.requestRenderAll();
+      });
+    },
+    move: p => {
+      if (!t2 || !t2.o) return;
+      const d = Math.abs((p.x - t2.at.x) * t2.normal.x + (p.y - t2.at.y) * t2.normal.y);
+      t2.o.widthPts[t2.idx].w = clamp((2 * d) / (t2.sw || 1), 0, 30);
+      t2.o.dirty = true; t2.o.setCoords(); cv.requestRenderAll();
+      hintEl.innerHTML = `<b>${tr("Width")}</b><span data-no-i18n>${round(t2.o.widthPts[t2.idx].w * t2.sw, 1)} px</span>`;
+    },
+    up: () => { if (t2 && t2.o) { t2.o.setCoords(); note("Width"); changed(); refreshUI(); } t2 = null; }
+  };
+
+  // --- Appearance: extra fills and strokes drawn below or above the main ones
+  {
+    const paintOrder = F.Object.prototype._renderPaintInOrder;
+    const extra = (o, ctx, pos) => {
+      (o.paints || []).forEach(q => {
+        if ((q.pos || "below") !== pos || q.hidden) return;
+        ctx.save();
+        ctx.globalAlpha *= q.a ?? 1;
+        if (q.k === "fill") { ctx.fillStyle = q.c; ctx.fill(o.fillRule === "evenodd" ? "evenodd" : "nonzero"); }
+        else if (q.w) {
+          if (o.strokeUniform) { const s = o.getObjectScaling(); ctx.scale(1 / s.scaleX, 1 / s.scaleY); }
+          ctx.lineWidth = q.w; ctx.strokeStyle = q.c; ctx.lineJoin = o.strokeLineJoin || "miter"; ctx.lineCap = o.strokeLineCap || "butt"; ctx.miterLimit = o.strokeMiterLimit || 4; ctx.setLineDash([]);
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+    };
+    F.Object.prototype._renderPaintInOrder = function (ctx) {
+      if (this.paints && this.paints.length) extra(this, ctx, "below");
+      paintOrder.call(this, ctx);
+      if (this.paints && this.paints.length) extra(this, ctx, "above");
+    };
+  }
+  ["widthPts", "paints"].forEach(k => { [F.Object, F.Rect, F.Ellipse, F.Circle, F.Triangle, F.Polygon, F.Polyline, F.Path, F.Line].forEach(C => { if (C && C.prototype.cacheProperties && !C.prototype.cacheProperties.includes(k)) C.prototype.cacheProperties = C.prototype.cacheProperties.concat(k); }); });
+  const appearanceHtml = o => {
+    const rows = (o.paints || []).map((q, i) => `<div class="cx-aprow">
+        ${swatchIn("ap-c-" + i, q.c)}
+        ${q.k === "stroke" ? num("ap-w-" + i, q.w, { tip: tr("Stroke weight"), unit: "px", min: 0, step: .5 }) : num("ap-a-" + i, round((q.a ?? 1) * 100), { tip: tr("Fill opacity"), unit: "%", min: 0, max: 100, d: 0 })}
+        ${sel("ap-p-" + i, q.pos || "below", [["below", "Below"], ["above", "Above"]], "Position")}
+        <button type="button" class="cx-ib" data-act="ap-del:${i}" aria-label="${tr("Remove")}" data-tip="${tr("Remove")}">${ui("trash")}</button></div>`).join("");
+    return `<p class="cx-note">${tr("Stack more fills and strokes on one shape, below or above the main ones.")}</p>${rows}
+      <div class="cx-g2"><button type="button" class="cx-btn" data-act="ap-add:stroke">${ui("plus")}<span>${tr("Add Stroke")}</span></button><button type="button" class="cx-btn" data-act="ap-add:fill">${ui("plus")}<span>${tr("Add Fill")}</span></button></div>`;
+  };
+  function apSet(k, v) {
+    const m = k.match(/^ap-([cwap])-(\d+)$/); if (!m) return false;
+    active().forEach(o => {
+      const q = o.paints && o.paints[+m[2]]; if (!q) return;
+      if (m[1] === "c") q.c = v; else if (m[1] === "w") q.w = Math.max(0, +v); else if (m[1] === "a") q.a = clamp(+v, 0, 100) / 100; else q.pos = v;
+      o.paints = o.paints.slice(); o.dirty = true; o.setCoords();
+    });
+    cv.requestRenderAll();
+    return true;
+  }
+
+  // --- Image Trace: turn a picture into editable vector shapes
+  const ensureTracer = () => (window.ImageTracer ? Promise.resolve() : loadScript("js/vendor/imagetracer.min.js"));
+  const TRACE_MODES = [["bw", "Black and White"], ["c3", "3 Colours"], ["c6", "6 Colours"], ["c16", "16 Colours"], ["gray", "Shades of Grey"], ["photo", "High Fidelity Photo"]];
+  async function traceOpen() {
+    const o = active().find(x => x.type === "image");
+    if (!o) { toast(tr("Select a picture to trace.")); return; }
+    try { await ensureTracer(); } catch (e) { toast(tr("Couldn't load Image Trace. Check your connection.")); return; }
+    traceLive = { o, i: cv.getObjects().indexOf(o), made: null, t: 0 };
+    const v = fxPrefs.trace || { mode: "c6", detail: 60, noise: 8, white: true, th: 50 };
+    openDialog(tr("Image Trace"), `<div class="cx-form">
+      <div class="cx-row"><span class="cx-lbl">${tr("Preset")}</span>${sel("tr-mode", v.mode, TRACE_MODES, "Preset")}</div>
+      ${num("tr-detail", v.detail, { label: tr("Detail"), unit: "%", min: 1, max: 100, wide: true, d: 0 })}
+      ${num("tr-noise", v.noise, { label: tr("Ignore specks under"), unit: "px", min: 0, max: 200, wide: true, d: 0 })}
+      ${num("tr-th", v.th, { label: tr("Threshold (black and white)"), unit: "%", min: 1, max: 99, wide: true, d: 0 })}
+      <label class="cx-switch"><input type="checkbox" data-k="tr-white"${v.white ? " checked" : ""}><i></i><span>${tr("Ignore white")}</span></label>
+      <p class="cx-note" data-trnote>${tr("Tracing…")}</p></div>`, [["Cancel", "trace-cancel"], ["Trace", "trace-ok", true]], "is-fx");
+    tracePreview();
+  }
+  const traceVals = () => {
+    const g = k => $(`[data-k="tr-${k}"]`, dialog);
+    return { mode: g("mode") ? g("mode").value : "c6", detail: clamp(+(g("detail") || {}).value || 60, 1, 100), noise: clamp(+(g("noise") || {}).value || 0, 0, 200), th: clamp(+(g("th") || {}).value || 50, 1, 99), white: !!(g("white") && g("white").checked) };
+  };
+  function traceRun(o, v) {
+    const el = o.getElement(), sw = o.width, sh = o.height, max = v.mode === "photo" ? 900 : 700, k = Math.min(1, max / Math.max(sw, sh));
+    const w = Math.max(1, Math.round(sw * k)), h = Math.max(1, Math.round(sh * k));
+    const cnv = document.createElement("canvas"); cnv.width = w; cnv.height = h;
+    const x = cnv.getContext("2d"); x.drawImage(el, o.cropX || 0, o.cropY || 0, sw, sh, 0, 0, w, h);
+    const id = x.getImageData(0, 0, w, h), d = id.data;
+    if (v.mode === "bw" || v.mode === "gray") for (let i = 0; i < d.length; i += 4) {
+      let l = .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2];
+      if (d[i + 3] < 128) l = 255;
+      if (v.mode === "bw") l = l < v.th * 2.55 ? 0 : 255;
+      d[i] = d[i + 1] = d[i + 2] = l; d[i + 3] = 255;
+    }
+    const q = 1.5 - (v.detail / 100) * 1.4;
+    const opts = { ltres: q, qtres: q, pathomit: Math.round(v.noise * k), rightangleenhance: true, colorsampling: v.mode === "bw" ? 0 : 2, numberofcolors: v.mode === "bw" ? 2 : v.mode === "c3" ? 3 : v.mode === "c6" ? 6 : v.mode === "gray" ? 6 : v.mode === "photo" ? 32 : 16, mincolorratio: 0, colorquantcycles: v.mode === "photo" ? 3 : 2, blurradius: v.mode === "photo" ? 1 : 0, strokewidth: 0, linefilter: true, scale: 1, roundcoords: 2, viewbox: true, desc: false };
+    if (v.mode === "bw") opts.pal = [{ r: 0, g: 0, b: 0, a: 255 }, { r: 255, g: 255, b: 255, a: 255 }];
+    const svg = window.ImageTracer.imagedataToSVG(id, opts);
+    return new Promise(res => F.loadSVGFromString(svg, objs => {
+      let list = (objs || []).filter(Boolean);
+      if (v.white) list = list.filter(p => { const c = toHex(p.fill); return !(c && parseInt(c.slice(1, 3), 16) > 240 && parseInt(c.slice(3, 5), 16) > 240 && parseInt(c.slice(5, 7), 16) > 240); });
+      list.forEach(p => { p.set({ stroke: null, strokeWidth: 0 }); p.name = tr("Traced shape"); });
+      if (!list.length) { res(null); return; }
+      const g = new F.Group(list, { name: tr("Image Trace") });
+      // where the traced shapes sit inside the picture, as a share of its size
+      const cx = (g.left + g.width / 2) / w - .5, cy = (g.top + g.height / 2) / h - .5;
+      g.set({ scaleX: o.getScaledWidth() / w, scaleY: o.getScaledHeight() / h, angle: o.angle });
+      const c = o.getCenterPoint(), rad = (o.angle || 0) * Math.PI / 180, dx = cx * o.getScaledWidth(), dy = cy * o.getScaledHeight();
+      g.setPositionByOrigin(new F.Point(c.x + dx * Math.cos(rad) - dy * Math.sin(rad), c.y + dx * Math.sin(rad) + dy * Math.cos(rad)), "center", "center");
+      res({ g, n: list.length });
+    }));
+  }
+  function tracePreview() {
+    if (!traceLive) return;
+    clearTimeout(traceLive.t);
+    const note1 = $("[data-trnote]", dialog); if (note1) note1.textContent = tr("Tracing…");
+    traceLive.t = setTimeout(async () => {
+      const st = traceLive; if (!st) return;
+      const v = traceVals(); fxPrefs.trace = v;
+      let r = null; try { r = await traceRun(st.o, v); } catch (e) { r = null; }
+      if (traceLive !== st) return;
+      hist.busy++;
+      if (st.made) cv.remove(st.made);
+      st.made = r ? r.g : null;
+      if (st.made) { applyToolState(st.made); cv.insertAt(st.made, st.i + 1); st.o.visible = false; } else st.o.visible = true;
+      hist.busy--;
+      cv.requestRenderAll();
+      const n2 = $("[data-trnote]", dialog); if (n2) n2.textContent = r ? `${r.n} ${tr("shapes")}` : tr("Nothing to trace with these settings.");
+    }, 250);
+  }
+  function traceEnd(ok) {
+    const st = traceLive; if (!st) return;
+    traceLive = null; clearTimeout(st.t);
+    hist.busy++;
+    st.o.visible = true;
+    if (ok && st.made) cv.remove(st.o); else if (st.made) cv.remove(st.made);
+    hist.busy--;
+    closeDialog();
+    if (ok && st.made) { cv.setActiveObject(st.made); note("Image Trace"); changed(); toast(tr("Traced. Double-click the result to edit its shapes.")); }
+    else reselect([st.o]);
+    cv.requestRenderAll(); refreshUI();
+  }
+  dialog.addEventListener("input", e => { if (traceLive && (e.target.dataset.k || "").startsWith("tr-")) tracePreview(); });
+  dialog.addEventListener("change", e => { if (traceLive && (e.target.dataset.k || "").startsWith("tr-")) tracePreview(); });
+
+  // --- PDF export: one page per artboard, sized in points like Illustrator (1 px = 1 pt)
+  const ensurePdf = () => (window.PDFLib ? Promise.resolve() : loadScript("js/vendor/pdf-lib.min.js"));
+  async function exportPdf(list) {
+    try { await ensurePdf(); } catch (e) { toast(tr("Couldn't load the PDF tools. Check your connection.")); return; }
+    toast(tr("Making your PDF…"));
+    const pdf = await window.PDFLib.PDFDocument.create();
+    pdf.setTitle(doc.name); pdf.setCreator("Drafty Labs Playground");
+    for (const i of list) {
+      const a = doc.artboards[i], s = Math.min(300 / 72, 9000 / Math.max(a.w, a.h));
+      const blob = await renderArtboard(i, "png", s, false);
+      const img = await pdf.embedPng(await blob.arrayBuffer());
+      const page = pdf.addPage([a.w, a.h]);
+      page.drawImage(img, { x: 0, y: 0, width: a.w, height: a.h });
+    }
+    const bytes = await pdf.save();
+    saveBlob(new Blob([bytes], { type: "application/pdf" }), `${slug(doc.name)}.pdf`);
+    toast(tr("Exported"));
+  }
+
+  function g4Act(name, arg) {
+    switch (name) {
+      case "trace": traceOpen(); return true;
+      case "trace-ok": traceEnd(true); return true;
+      case "trace-cancel": traceEnd(false); return true;
+      case "profile": active().forEach(o => { if (isOpenPath(o)) { o.widthPts = WIDTH_PROFILES[arg] ? WIDTH_PROFILES[arg].map(q => Object.assign({}, q)) : null; o.dirty = true; o.setCoords(); } }); cv.requestRenderAll(); note("Width Profile"); changed(); refreshUI(); return true;
+      case "ap-add": active().forEach(o => { if (isText(o) || o.type === "image" || o.type === "group") return; const q = arg === "fill" ? { k: "fill", c: "#1f7aff", a: .5, pos: "below" } : { k: "stroke", c: "#111111", w: Math.max(4, (o.strokeWidth || 0) + 6), pos: "below" }; o.paints = (o.paints || []).concat(q); o.dirty = true; o.setCoords(); }); cv.requestRenderAll(); note("Appearance"); changed(); refreshUI(); return true;
+      case "ap-del": active().forEach(o => { if (o.paints) { o.paints = o.paints.filter((_, i) => i !== +arg); if (!o.paints.length) o.paints = null; o.dirty = true; o.setCoords(); } }); cv.requestRenderAll(); note("Appearance"); changed(); refreshUI(); return true;
+      default: return false;
+    }
+  }
+
+  /* =====================================================================
      Illustrator commands: Transform Again and Each, Paste in Front and Back, Offset Path,
      Outline Stroke, Create Outlines, Divide, Minus Back, Align to a key object, editing inside groups
      ===================================================================== */
@@ -5170,7 +5432,7 @@ window.DSCanvas = function (kit) {
       case "default-paint": defaultPaint(); break;
       case "brief-start": startBrief(); break;
       case "brief-next": briefPick = (briefPick + 1 + Math.floor(Math.random() * (BRIEFS.length - 1))) % BRIEFS.length; renderLeft(); break;
-      default: if (!illoAct(name, arg) && !g2Act(name, arg) && !g3Act(name, arg)) phoneAct(name, arg); break;
+      default: if (!illoAct(name, arg) && !g2Act(name, arg) && !g3Act(name, arg) && !g4Act(name, arg)) phoneAct(name, arg); break;
     }
   }
   function toast(msg) {

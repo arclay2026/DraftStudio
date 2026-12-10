@@ -5974,3 +5974,8 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
   .cx-modal:has(> .cx-dialog.is-fx) { place-items: end center; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); }
   .cx-modal:has(> .cx-dialog.is-fx) > .cx-dialog { width: 100%; margin: 0; }
 }
+
+/* Playground Appearance rows: colour, name, weight or opacity, position, remove */
+.cx-aprow { display: grid; grid-template-columns: auto minmax(0, 1fr) 96px auto; gap: 6px; align-items: center; margin-bottom: 6px; }
+.cx-aprow .cx-num { min-width: 0; }
+.cx-aprow .cx-dd { min-width: 0; }
