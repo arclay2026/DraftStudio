@@ -4306,9 +4306,3 @@ window.dsGo = (href) => { location.href = href; };
   addEventListener("pointerdown", finish, true); addEventListener("keydown", finish, true);
   raf = requestAnimationFrame(tick);
 })();
-
-/* ---------- Phone dock glass: the zip's glass-button shadow ring sits under the dock ---------- */
-(function () {
-  const bar = document.querySelector(".tabbar"); if (!bar) return;
-  const sh = document.createElement("div"); sh.className = "button-shadow"; sh.setAttribute("aria-hidden", "true"); bar.prepend(sh);
-})();
