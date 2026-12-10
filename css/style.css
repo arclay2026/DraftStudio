@@ -5726,3 +5726,11 @@ html.ds-loaded::after { animation: ds-load-out .26s ease both; }
 /* Dark mode: logo drops show on their own white artboard (multiplying them onto the dark card turned them black) */
 :root[data-theme="dark"] .drop-tile.is-logo img { mix-blend-mode: normal; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .drop-tile.is-logo img { mix-blend-mode: normal; } }
+
+/* ---------- Logo intro (first visit): covered before the first paint, then the stage plays over the page ---------- */
+html.ds-intro::before { content: ""; position: fixed; inset: 0; z-index: 2147483001; background: var(--bg); }
+html.ds-intro::after, html.ds-intro-run::after { display: none !important; }
+html.ds-intro-run .ds-navload { display: none; }
+.ds-intro-stage { position: fixed; inset: 0; z-index: 2147483002; background: var(--bg); cursor: pointer; transition: opacity .3s ease; }
+.ds-intro-stage.is-out { opacity: 0; pointer-events: none; }
+.ds-intro-logo { position: fixed; overflow: visible; transform-origin: 0 0; will-change: transform; }

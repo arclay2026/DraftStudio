@@ -4194,3 +4194,115 @@ window.dsGo = (href) => { location.href = href; };
   addEventListener("pageshow", hide);
   addEventListener("pagehide", () => clearTimeout(timer));
 })();
+
+/* ---------- Logo intro, first visit only: the tile wave loader melts into the mark, the name appears,
+   and the logo lands exactly on the header logo. Tap or any key skips it. ---------- */
+(function () {
+  const root = document.documentElement;
+  if (!root.classList.contains("ds-intro")) return;
+  try { localStorage.setItem("ds-intro", "1"); } catch (_) {}
+  const NS = "http://www.w3.org/2000/svg";
+  const P = {
+    tl: "M486.9,62.5c0,145.52,0,241.12-17.09,303.96v.06c-7.87,28.78-19.26,50.68-35.94,67.36-16.68,16.68-38.58,28.07-67.36,35.94-62.84,17.09-158.44,17.09-304.02,17.09,0-10.92.41-21.79,1.23-32.53C79.53,245.96,245.96,79.53,454.37,63.73c10.75-.82,21.61-1.23,32.53-1.23Z",
+    tr: "M937.5,486.9c-145.58,0-241.18,0-304.02-17.09-28.77-7.87-50.68-19.26-67.36-35.94-16.68-16.68-28.13-38.64-35.94-67.42v-.06c-17.09-62.84-17.09-158.44-17.09-303.9,10.92,0,21.79.41,32.53,1.23,208.41,15.8,374.84,182.22,390.64,390.64.82,10.75,1.23,21.61,1.23,32.53Z",
+    br: "M937.5,513.1c0,10.92-.41,21.79-1.23,32.53-15.8,208.41-182.22,374.84-390.64,390.64-10.75.82-21.61,1.23-32.53,1.23,0-145.52,0-241.12,17.09-303.96,7.81-28.78,19.26-50.74,35.94-67.42,16.68-16.68,38.58-28.07,67.36-35.94,62.84-17.09,158.44-17.09,304.02-17.09Z",
+    bl: "M486.9,937.5c-10.92,0-21.79-.41-32.53-1.23-208.41-15.8-374.84-182.22-390.64-390.64-.82-10.75-1.23-21.61-1.23-32.53,145.58,0,241.18,0,304.02,17.09,28.77,7.87,50.68,19.26,67.36,35.94,16.68,16.68,28.07,38.58,35.94,67.36v.06c17.09,62.84,17.09,158.44,17.09,303.96Z"
+  };
+  const WM = "M361.74,452.72v74.77h26.37c22.28,0,35.39-13.89,35.39-37.51s-13.16-37.25-35.39-37.25h-26.37ZM373.35,462.72h13.68c15.8,0,24.61,9.74,24.61,27.36s-8.76,27.36-24.61,27.36h-13.68v-54.71ZM433.18,527.49h11.19v-32.64c0-7.72,4.46-12.54,11.66-12.54,2.18,0,4.15.26,5.03.62v-10.41c-.83-.15-2.23-.41-3.84-.41-6.42,0-11.29,3.78-13.11,10.15h-.26v-9.28h-10.67v54.51ZM482.81,528.42c7.15,0,14.04-3.84,17.2-9.9h.26v8.96h10.73v-37.56c0-10.93-8.45-17.93-21.66-17.93s-21.87,7.25-22.49,17.1h10.57c.98-4.87,5.03-7.98,11.5-7.98,6.84,0,10.93,3.63,10.93,9.69v4.2l-14.92.88c-12.95.73-20.26,6.58-20.26,16.11s7.46,16.42,18.13,16.42ZM485.92,519.56c-6.01,0-9.95-3.11-9.95-7.88s3.78-7.61,10.47-8.08l13.42-.83v4.3c0,7.1-6.11,12.49-13.94,12.49ZM525.07,527.49h11.24v-45.65h10.88v-8.76h-11.04v-5.13c0-4.82,2.28-7.25,7.15-7.25,1.5,0,3.01.1,4.09.31v-8.29c-1.45-.26-3.99-.52-6.27-.52-11.09,0-16.06,4.97-16.06,15.54v5.34h-7.51v8.76h7.51v45.65ZM559.26,460.08v12.9h-7.93v8.86h7.93v31.3c0,10.52,4.3,14.72,15.34,14.72,2.49,0,4.97-.21,6.22-.52v-8.86c-.73.16-2.54.26-3.68.26-4.56,0-6.63-2.12-6.63-6.84v-30.05h10.36v-8.86h-10.36v-12.9h-11.24ZM595.42,547.8c11.35,0,16.68-4.25,21.35-17.46l20.47-57.36h-11.81l-13.83,44.35h-.16l-13.83-44.35h-12.13l19.69,54.56c0,.05-.98,3.26-.98,3.37-1.71,5.6-4.46,7.77-9.69,7.77-.93,0-2.8,0-3.63-.21v9.07c.83.15,3.68.26,4.56.26ZM691.52,517.44h-34.82v-64.72h-11.61v74.77h46.42v-10.05ZM716.07,528.42c7.15,0,14.04-3.84,17.2-9.9h.26v8.96h10.72v-37.56c0-10.93-8.44-17.93-21.66-17.93s-21.86,7.25-22.49,17.1h10.57c.99-4.87,5.02-7.98,11.5-7.98,6.84,0,10.93,3.63,10.93,9.69v4.2l-14.92.88c-12.95.73-20.26,6.58-20.26,16.11s7.46,16.42,18.13,16.42ZM719.18,519.56c-6.01,0-9.95-3.11-9.95-7.88s3.78-7.61,10.47-8.08l13.42-.83v4.3c0,7.1-6.12,12.49-13.94,12.49ZM784.09,528.42c13.83,0,22.75-10.88,22.75-28.19s-8.96-28.13-22.69-28.13c-7.72,0-13.94,3.83-17.2,10.15h-.26v-29.53h-11.19v74.77h10.88v-9.28h.21c3.37,6.32,9.53,10.21,17.51,10.21ZM781.08,481.53c8.81,0,14.25,7.25,14.25,18.7s-5.44,18.7-14.25,18.7-14.46-7.36-14.46-18.7,5.96-18.7,14.46-18.7ZM814.54,488.42c0,7.62,4.97,12.75,14.82,15.13l9.74,2.38c5.7,1.45,7.77,3.37,7.77,6.84,0,4.4-4.15,7.2-10.88,7.2s-10.88-2.9-11.76-8.13h-11.09c.88,10,9.43,16.68,22.33,16.68s22.64-6.84,22.64-16.79c0-8.03-4.15-12.18-15.13-14.82l-9.17-2.12c-5.65-1.4-8.34-3.68-8.34-7.05,0-4.3,4.04-7.25,10.1-7.25s10.26,3.06,10.78,7.98h10.52c-.36-9.69-8.86-16.47-20.98-16.47-12.75,0-21.35,6.68-21.35,16.42Z";
+  const th = root.getAttribute("data-theme"), dark = th === "dark" || (th !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+  const INK = dark ? "#f4f3ef" : "#141414";
+  const AC = (getComputedStyle(root).getPropertyValue("--ac") || "#1b82f0").trim();
+  const el = (tag, a, p) => { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); if (p) p.appendChild(n); return n; };
+
+  /* the header logo it lands on: the full lockup that is actually on screen */
+  const target = [...document.querySelectorAll(".logo img")].map(i => ({ i, r: i.getBoundingClientRect() }))
+    .find(o => o.r.width > 40 && o.r.height > 10 && o.r.left >= 0 && o.r.right <= innerWidth && o.r.top >= 0 && o.r.top < innerHeight && getComputedStyle(o.i).display !== "none" && /logo-mono(-dark)?\.svg/.test(o.i.src));
+  const R = target ? target.r : { left: innerWidth / 2 - 60, top: innerHeight / 2 - 14, width: 120, height: 28 };
+
+  const stage = document.createElement("div"); stage.className = "ds-intro-stage"; stage.setAttribute("aria-hidden", "true");
+  const svg = el("svg", { viewBox: "141.38 416 717.23 168", class: "ds-intro-logo" }, stage);
+  Object.assign(svg.style, { left: R.left + "px", top: R.top + "px", width: R.width + "px", height: R.height + "px" });
+  const cp = el("clipPath", { id: "ds-intro-wipe" }, el("defs", {}, svg)), wipe = el("rect", { x: 330, y: 400, width: 0, height: 200 }, cp);
+  const mark = el("g", { transform: "translate(129.97 404.83) scale(.19057)" }, svg), inner = el("g", {}, mark);
+  el("path", { d: WM, transform: "translate(0 9.9)", fill: INK, "clip-path": "url(#ds-intro-wipe)" }, svg);
+  document.body.appendChild(stage);
+  root.classList.add("ds-intro-run"); root.classList.remove("ds-intro");
+
+  /* geometry, in screen pixels */
+  const SC = R.width / 717.23, MS = .19057, MARK = 875 * MS * SC;
+  const MC = [(129.97 + 500 * MS - 141.38) * SC, (404.83 + 500 * MS - 416) * SC];
+  const cx = innerWidth / 2, cy = innerHeight / 2;
+  const bigS = 118 / MARK, big = { x: cx - MC[0] * bigS - R.left, y: cy - MC[1] * bigS - R.top, s: bigS };
+  const lw = Math.min(innerWidth * .68, innerWidth < 900 ? 262 : 320), lockS = lw / R.width;
+  const lock = { x: cx - R.width / 2 * lockS - R.left, y: cy - R.height / 2 * lockS - R.top, s: lockS };
+  const home = { x: 0, y: 0, s: 1 };
+  const place = (a, b, t) => { const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t, s = a.s + (b.s - a.s) * t; svg.style.transform = `translate(${x}px, ${y}px) scale(${s})`; };
+  place(big, big, 0);
+
+  /* tiles: the loader's 3 x 3 squircles, laid out in the mark's own space */
+  const sq = (x, y, h) => { let d = ""; for (let i = 0; i < 96; i++) { const a = Math.PI * i / 48, c = Math.cos(a), s = Math.sin(a); d += (i ? "L" : "M") + (x + h * Math.sign(c) * Math.abs(c) ** (2 / 4.2)).toFixed(1) + " " + (y + h * Math.sign(s) * Math.abs(s) ** (2 / 4.2)).toFixed(1); } return d + "Z"; };
+  const corner = { "0,0": "tl", "0,2": "tr", "2,2": "br", "2,0": "bl" }, H = 112, G = 306, tiles = [];
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { const x = 500 + (c - 1) * G, y = 500 + (r - 1) * G; tiles.push({ r, c, x, y, k: corner[r + "," + c], el: el("path", { d: sq(x, y, H), fill: INK, "fill-opacity": .14 }, inner) }); }
+  const sample = (p, n) => { const L = p.getTotalLength(); return Array.from({ length: n }, (_, i) => { const q = p.getPointAtLength(L * i / n); return [q.x, q.y]; }); };
+  const probe = el("path", { fill: "none" }, inner);
+  tiles.forEach(o => {
+    if (!o.k) return;
+    probe.setAttribute("d", sq(o.x, o.y, H)); o.a = sample(probe, 140);
+    probe.setAttribute("d", P[o.k]); const b = sample(probe, 140);
+    let best = [Infinity, b];
+    for (const arr of [b, b.slice().reverse()]) for (let s = 0; s < 140; s += 2) { let e = 0; for (let i = 0; i < 140; i += 4) { const p = arr[(i + s) % 140]; e += (p[0] - o.a[i][0]) ** 2 + (p[1] - o.a[i][1]) ** 2; } if (e < best[0]) best = [e, arr.slice(s).concat(arr.slice(0, s))]; }
+    o.b = best[1];
+  });
+  probe.remove();
+
+  /* a tiny timeline: [start, duration, easing, update(t)] */
+  const E = {
+    lin: t => t, in2: t => t * t, in3: t => t * t * t, out3: t => 1 - (1 - t) ** 3, out2: t => 1 - (1 - t) ** 2,
+    expoIO: t => t === 0 || t === 1 ? t : t < .5 ? 2 ** (20 * t - 10) / 2 : (2 - 2 ** (-20 * t + 10)) / 2,
+    back: t => { const c = 2, c3 = c + 1; return 1 + c3 * (t - 1) ** 3 + c * (t - 1) ** 2; },
+    elastic: t => t === 0 || t === 1 ? t : 2 ** (-10 * t) * Math.sin((t * 10 - .75) * (2 * Math.PI) / 4.5) + 1
+  };
+  const mix = (a, b, t) => { const h = s => [1, 3, 5].map(i => parseInt(s.length === 4 ? s[(i + 1) / 2].repeat(2) : s.slice(i, i + 2), 16)); const A = h(a), B = h(b); return "rgb(" + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",") + ")"; };
+  const T = [];
+  const at = (s, d, e, f) => T.push({ s, d, e: E[e], f });
+  const tx = (o, sx, sy, dx, dy) => o.el.setAttribute("transform", `translate(${o.x + (dx || 0)} ${o.y + (dy || 0)}) scale(${sx} ${sy}) translate(${-o.x} ${-o.y})`);
+  tiles.forEach(o => {
+    const s0 = .2 + (o.r + o.c) * .11;
+    at(s0, .2, "in2", t => tx(o, 1 - .97 * t, 1));
+    at(s0 + .2, .28, "back", t => { o.el.setAttribute("fill-opacity", 1); tx(o, .03 + .97 * t, 1); });
+  });
+  const mt = 1.35;
+  tiles.forEach(o => {
+    if (o.k) {
+      at(mt, .85, "expoIO", t => { o.el.removeAttribute("transform"); o.el.setAttribute("d", "M" + o.a.map((p, i) => (p[0] + (o.b[i][0] - p[0]) * t).toFixed(1) + " " + (p[1] + (o.b[i][1] - p[1]) * t).toFixed(1)).join("L") + "Z"); if (t === 1) o.el.setAttribute("d", P[o.k]); });
+      if (o.k === "tr") at(mt + .2, .5, "lin", t => o.el.setAttribute("fill", mix(INK, AC.length === 7 || AC.length === 4 ? AC : "#1b82f0", t)));
+    } else at(mt, .55, "in3", t => tx(o, 1 - t, 1 - t, (500 - o.x) * t, (500 - o.y) * t));
+  });
+  const pulse = s => inner.setAttribute("transform", `translate(500 500) scale(${s}) translate(-500 -500)`);
+  at(mt + .8, .18, "out2", t => pulse(1 + .07 * t));
+  at(mt + .98, .6, "elastic", t => pulse(1.07 - .07 * t));
+  const L0 = mt + 1.55, tr = tiles.find(o => o.k === "tr");
+  at(L0, .75, "expoIO", t => place(big, lock, t));
+  at(L0 + .25, .8, "out3", t => wipe.setAttribute("width", 560 * t));
+  at(L0 + 1.25, .9, "expoIO", t => place(lock, home, t));
+  at(L0 + 1.5, .5, "lin", t => tr.el.setAttribute("fill", mix(AC.length === 7 || AC.length === 4 ? AC : "#1b82f0", INK, t)));
+  at(L0 + 1.55, .55, "out2", t => { stage.style.backgroundColor = `color-mix(in srgb, var(--bg) ${100 - t * 100}%, transparent)`; });
+  const END = L0 + 2.25;
+
+  let t0 = 0, raf = 0, done = false;
+  const finish = () => {
+    if (done) return; done = true; cancelAnimationFrame(raf);
+    stage.classList.add("is-out"); root.classList.remove("ds-intro-run");
+    setTimeout(() => stage.remove(), 320);
+    removeEventListener("pointerdown", finish, true); removeEventListener("keydown", finish, true);
+  };
+  const tick = now => {
+    if (!t0) t0 = now;
+    const t = (now - t0) / 1000;
+    for (const k of T) { if (t < k.s) continue; const p = Math.min(1, (t - k.s) / k.d); if (k.p === 1) continue; k.f(k.e(p)); k.p = p; }
+    if (t >= END) { svg.style.transform = "none"; finish(); return; }
+    raf = requestAnimationFrame(tick);
+  };
+  addEventListener("pointerdown", finish, true); addEventListener("keydown", finish, true);
+  raf = requestAnimationFrame(tick);
+})();
