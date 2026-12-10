@@ -2575,6 +2575,10 @@ body[data-page="canvas"] .ch-fab, body[data-page="canvas"] .ch-panel { display: 
 
 /* ---------- Controls ---------- */
 .cx-g2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+.cx-wh { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 2px; }
+.cx-ratio { width: 24px; height: 24px; color: var(--x-mute); }
+.cx-ratio svg { width: 15px; height: 15px; }
+.cx-ratio.is-on { color: var(--x-blue); background: color-mix(in srgb, var(--x-blue) 14%, transparent); }
 .cx-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; }
 .cx-lbl { color: var(--x-mute); font-size: 11px; font-weight: 500; }
 .cx-num { display: flex; align-items: center; gap: 6px; min-width: 0; height: 32px; padding: 0 9px; border: 1px solid transparent; border-radius: 9px; background: var(--x-in); cursor: text; transition: border-color .15s, background .15s; }
@@ -2667,6 +2671,8 @@ body[data-page="canvas"] .ch-fab, body[data-page="canvas"] .ch-panel { display: 
 .cx-tiny:hover { background: var(--x-hover); }
 .cx-tiny.is-on { background: var(--x-on); color: var(--x-txt); }
 .cx-tiny svg { width: 15px; height: 15px; }
+/* the gradient button is a real black-to-grey swatch, so it reads at a glance */
+.cx-gsw { display: block; width: 16px; height: 16px; border-radius: 4px; background: linear-gradient(90deg, #111 0%, #d6d6d9 100%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), 0 0 0 .5px rgba(0, 0, 0, .35); }
 .cx-grad { display: flex; flex-direction: column; gap: 8px; }
 .cx-gradbar { display: flex; align-items: center; justify-content: space-between; height: 30px; padding: 0 4px; border-radius: 9px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); }
 .cx-gradbar .cx-sw { width: 22px; height: 22px; border-radius: 7px; box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(0, 0, 0, .45); }

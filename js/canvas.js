@@ -197,7 +197,7 @@ window.DSCanvas = function (kit) {
       ["Select All", "mod+A", "select-all"], ["Deselect", "mod+shift+A", "deselect"], ["Select Inverse", "", "select-inverse"],
       ["Select Same", [["Fill Colour", "", "same:fill"], ["Stroke Colour", "", "same:stroke"], ["Font", "", "same:font"]]], "-",
       ["Preferences…", "mod+,", "prefs"]]],
-    ["Object", [["Transform", [["Flip Horizontal", "shift+H", "flip-h"], ["Flip Vertical", "shift+V", "flip-v"], ["Reset Rotation", "", "reset-rot"], ["Reset Size", "", "reset-scale"]]],
+    ["Object", [["Transform", [["Flip Horizontal", "shift+H", "flip-h"], ["Flip Vertical", "shift+V", "flip-v"], ["Reset Rotation", "", "reset-rot"], ["Reset Size", "", "reset-scale"], ["Lock Proportions", "", "ratio"]]],
       ["Arrange", [["Bring to Front", "mod+shift+]", "front"], ["Bring Forward", "mod+]", "forward"], ["Send Backward", "mod+[", "backward"], ["Send to Back", "mod+shift+[", "back"]]],
       ["Align", [["Left", "", "align:left"], ["Horizontal Centre", "", "align:center"], ["Right", "", "align:right"], ["Top", "", "align:top"], ["Vertical Centre", "", "align:middle"], ["Bottom", "", "align:bottom"], "-", ["Distribute Horizontally", "", "dist:h"], ["Distribute Vertically", "", "dist:v"]]],
       ["Combine Shapes", [["Union", "", "bool:unite"], ["Subtract", "", "bool:subtract"], ["Intersect", "", "bool:intersect"], ["Exclude", "", "bool:exclude"]]],
@@ -353,7 +353,7 @@ window.DSCanvas = function (kit) {
     });
   })();
   if (F.Canvas2dFilterBackend) F.filterBackend = new F.Canvas2dFilterBackend();
-  const PROPS = ["name", "locked", "kind", "kindRadius", "anchors", "closed", "hasControls", "lockMovementX", "lockMovementY", "lockScalingX", "lockScalingY", "lockRotation", "maskShape"];
+  const PROPS = ["name", "locked", "kind", "kindRadius", "anchors", "closed", "hasControls", "lockMovementX", "lockMovementY", "lockScalingX", "lockScalingY", "lockRotation", "maskShape", "lockRatio"];
   const cv = new F.Canvas($("canvas", stage), {
     preserveObjectStacking: true, stopContextMenu: true, fireRightClick: true, uniformScaling: false, uniScaleKey: "shiftKey",
     selectionColor: tint(UIC, .07), selectionBorderColor: UIC, selectionLineWidth: 1, targetFindTolerance: 4
@@ -365,6 +365,15 @@ window.DSCanvas = function (kit) {
     F.IText.prototype.set({ editingBorderColor: UIC, cursorColor: UIC, selectionColor: tint(UIC, .3) });
     cv.selectionColor = tint(UIC, .07); cv.selectionBorderColor = UIC; cv.requestRenderAll();
   });
+
+  /* Corner handles keep proportions on touch screens (there is no Shift key there) and on anything whose
+     proportions are locked; Shift flips that, as before. Side handles still stretch one way. */
+  const ratioLocked = o => !!o && (o.type === "activeSelection" ? o.getObjects().every(x => x.lockRatio) : !!o.lockRatio);
+  cv.on("mouse:down:before", e => {
+    const ev = e.e || {}, touch = ev.pointerType === "touch" || /^touch/.test(ev.type || "");
+    cv.uniformScaling = touch || ratioLocked(cv.getActiveObject());
+  });
+  cv.on("mouse:up", () => { cv.uniformScaling = false; });
 
   // Rotate, Scale, Reflect and Shear work on what's already selected: a click must not drop it
   const keepSelection = cv._shouldClearSelection.bind(cv);
@@ -563,7 +572,10 @@ window.DSCanvas = function (kit) {
   {
     let g = null, hold = 0, held = false, start = null;
     const at = (t, r) => ({ x: t.clientX - r.left, y: t.clientY - r.top });
-    const two = e => { const r = stage.getBoundingClientRect(), a = at(e.touches[0], r), b = at(e.touches[1], r); return { m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 }; };
+    const two = e => { const r = stage.getBoundingClientRect(), a = at(e.touches[0], r), b = at(e.touches[1], r); return { m: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, d: Math.hypot(a.x - b.x, a.y - b.y) || 1, a: Math.atan2(b.y - a.y, b.x - a.x), p: [a, b] }; };
+    // two fingers on the selected shape scale it evenly and turn it; anywhere else they zoom the view
+    const objOf = t => { const o = cv.getActiveObject(); return o && !o.isEditing && !o.locked && t.p.some(q => o.containsPoint(new F.Point(q.x, q.y))) ? o : null; };
+    const base = (t, o) => (o ? { obj: o, d: t.d, a: t.a, m: t.m, sx: o.scaleX, sy: o.scaleY, ang: o.angle, c: o.getCenterPoint() } : { d: t.d, z: zoom(), m: t.m });
     const stopHold = () => { clearTimeout(hold); hold = 0; };
     // undo whatever a finger's drag had begun (moving a shape, a marquee) before a gesture took over
     const dropDrag = () => {
@@ -589,9 +601,9 @@ window.DSCanvas = function (kit) {
       }
       stopHold();
       e.preventDefault(); e.stopPropagation();
-      const t = two(e);
-      g = { d: t.d, z: zoom(), m: t.m };
       if (!root.classList.contains("is-pinching")) { dropDrag(); root.classList.add("is-pinching"); }
+      const t = two(e);
+      g = base(t, g ? g.obj : objOf(t));
     }, { capture: true, passive: false });
     addEventListener("touchmove", e => {
       if (start && hold && Math.hypot(e.touches[0].clientX - start.x, e.touches[0].clientY - start.y) > 9) stopHold();
@@ -600,6 +612,14 @@ window.DSCanvas = function (kit) {
       e.preventDefault(); e.stopPropagation();
       if (e.touches.length < 2) return;
       const t = two(e);
+      if (g.obj) {
+        const o = g.obj, z = zoom(), s = t.d / g.d;
+        let ang = g.ang + (t.a - g.a) * 180 / Math.PI; const near = Math.round(ang / 45) * 45; if (Math.abs(ang - near) < 4) ang = near;
+        o.set({ scaleX: g.sx * s, scaleY: g.sy * s, angle: ((ang % 360) + 360) % 360 });
+        o.setPositionByOrigin(new F.Point(g.c.x + (t.m.x - g.m.x) / z, g.c.y + (t.m.y - g.m.y) / z), "center", "center");
+        o.setCoords(); cv.requestRenderAll(); liveTransform();
+        return;
+      }
       // zoom about the point between the fingers, then follow it as it moves
       cv.zoomToPoint(new F.Point(t.m.x, t.m.y), clamp(g.z * t.d / g.d, .02, 64));
       const v = cv.viewportTransform; v[4] += t.m.x - g.m.x; v[5] += t.m.y - g.m.y;
@@ -611,11 +631,13 @@ window.DSCanvas = function (kit) {
       stopHold();
       if (held && e.touches.length === 0) { held = false; cv._currentTransform = null; cv._groupSelector = null; return; }
       if (!g) return;
-      if (e.touches.length >= 2) { const t = two(e); g = { d: t.d, z: zoom(), m: t.m }; e.stopPropagation(); return; }
+      if (e.touches.length >= 2) { const t = two(e); g = base(t, g.obj); e.stopPropagation(); return; }
       if (e.touches.length === 1) { e.stopPropagation(); return; }  // wait for the last finger
       // the last finger is up: Fabric gets this one so it can finish, then anything it did is undone
+      const obj = g.obj;
       g = null; root.classList.remove("is-pinching");
       cv._currentTransform = null; cv._groupSelector = null;
+      if (obj) { setTimeout(() => { cv.setActiveObject(obj); cv.fire("object:modified", { target: obj }); cv.requestRenderAll(); }, 0); return; }
       afterView(); saveView();
       setTimeout(() => {
         clearTimeout(commitT); pending = "";
@@ -2505,8 +2527,9 @@ window.DSCanvas = function (kit) {
       const b = o.getBoundingRect(true, true);
       if (k === "x") o.set("left", o.left + (+v + a.x - b.left));
       if (k === "y") o.set("top", o.top + (+v + a.y - b.top));
-      if (k === "w" && +v > 0) { if (o.type === "textbox") { o.set("width", +v / o.scaleX); o.initDimensions(); } else o.set("scaleX", +v / o.width); }
-      if (k === "h" && +v > 0 && !isText(o)) o.set("scaleY", +v / o.height);
+      const keep = !isText(o) && ratioLocked(o), r = o.scaleY / o.scaleX;
+      if (k === "w" && +v > 0) { if (o.type === "textbox") { o.set("width", +v / o.scaleX); o.initDimensions(); } else { o.set("scaleX", +v / o.width); if (keep) o.set("scaleY", o.scaleX * r); } }
+      if (k === "h" && +v > 0 && !isText(o)) { o.set("scaleY", +v / o.height); if (keep) o.set("scaleX", o.scaleY / r); }
       if (k === "angle") { const c = o.getCenterPoint(); o.rotate(+v); o.setPositionByOrigin(c, "center", "center"); }
       o.setCoords();
     } else if (o && (k === "x" || k === "y")) {
@@ -2556,6 +2579,8 @@ window.DSCanvas = function (kit) {
   /* =====================================================================
      UI builders
      ===================================================================== */
+  const ratioBtn = o => { const on = ratioLocked(o), t = on ? "Proportions locked" : "Lock proportions";
+    return `<button type="button" class="cx-ib cx-ratio${on ? " is-on" : ""}" data-act="ratio" aria-pressed="${on}" aria-label="${t}" data-tip="${t}">${ui("link")}</button>`; };
   const num = (k, v, o = {}) => `<label class="cx-num${o.wide ? " is-wide" : ""}"${o.tip ? ` data-tip="${o.tip}"` : ""}>${o.label ? `<span>${o.label}</span>` : ""}<input type="number" inputmode="decimal" data-k="${k}" value="${v === "" ? "" : round(+v, o.d ?? 1)}" step="${o.step || 1}"${o.min != null ? ` min="${o.min}"` : ""}${o.max != null ? ` max="${o.max}"` : ""}>${o.unit ? `<em>${o.unit}</em>` : ""}</label>`;
   const swatchIn = (k, c, big = false) => `<label class="cx-sw${big ? " is-big" : ""}${!c ? " is-none" : ""}" style="--c:${paintCss(c)}"><input type="color" data-k="${k}" value="${toHex(isGrad(c) ? c.colorStops[0].color : c) || "#000000"}" data-alpha="${isGrad(c) ? 1 : alphaOf(c)}" aria-label="Colour"></label>`;
   // A dropdown: the hidden select keeps the value (panels read it and listen for "change"), the button opens a designed list
@@ -2591,7 +2616,7 @@ window.DSCanvas = function (kit) {
       ${swatchIn(k, c, true)}
       <div class="cx-paintinfo"><b>${label}</b><span>${!c ? tr("None") : isGrad(c) ? tr("Gradient") : (toHex(c) || "").toUpperCase()}</span></div>
       <button type="button" class="cx-tiny" data-act="swatch-pop:${k}" aria-label="Swatches" data-tip="Swatches">${ui("swatches")}</button>
-      ${k === "fill" ? `<button type="button" class="cx-tiny${isGrad(c) ? " is-on" : ""}" data-act="paint-gradient" aria-label="Gradient" data-tip="Gradient">${ui("gradient")}</button>` : ""}
+      ${k === "fill" ? `<button type="button" class="cx-tiny${isGrad(c) ? " is-on" : ""}" data-act="paint-gradient" aria-label="Gradient" data-tip="Gradient"><i class="cx-gsw"></i></button>` : ""}
       <button type="button" class="cx-tiny${!c ? " is-on" : ""}" data-act="paint-none:${k}" aria-label="None" data-tip="None">${ui("none")}</button>
     </div>`;
   const collapsed = new Set((() => { try { return JSON.parse(localStorage.getItem("ds-canvas-collapsed") || "[]"); } catch (e) { return []; } })());
@@ -2730,7 +2755,7 @@ window.DSCanvas = function (kit) {
       <div class="cx-g2"><button type="button" class="cx-btn" data-act="group">${ui("group")}<span>Group</span></button><button type="button" class="cx-btn" data-act="mask">${ui("mask")}<span>Mask</span></button></div>`);
     h += sec("layout", "Layout", `
       <div class="cx-g2">${num("x", b.left - a.x, { label: "X" })}${num("y", b.top - a.y, { label: "Y" })}</div>
-      ${k !== "multi" ? `<div class="cx-g2">${num("w", o.getScaledWidth(), { label: "W", min: 1 })}${num("h", o.getScaledHeight(), { label: "H", min: 1 })}</div>
+      ${k !== "multi" ? `<div class="cx-wh">${num("w", o.getScaledWidth(), { label: "W", min: 1 })}${ratioBtn(o)}${num("h", o.getScaledHeight(), { label: "H", min: 1 })}</div>
       <div class="cx-g2">${num("angle", o.angle, { label: "↻", unit: "°" })}<div class="cx-seg"><button type="button" data-act="flip-h" aria-label="Flip Horizontal" data-tip="Flip Horizontal">${ui("flip-h")}</button><button type="button" data-act="flip-v" aria-label="Flip Vertical" data-tip="Flip Vertical">${ui("flip-v")}</button></div></div>` : ""}
       ${o.type === "rect" ? num("rx", o.rx || 0, { label: "Corner radius", unit: "px", min: 0, wide: true }) : ""}
       ${k !== "multi" ? `<span class="cx-lbl">Align to artboard</span>${alignRow()}` : ""}`);
@@ -2824,7 +2849,7 @@ window.DSCanvas = function (kit) {
       if (k === "text") h += fontBtn(o) + sel("fontWeight", o.fontWeight, (FONTS[o.fontFamily] || [400, 700]).map(w => [w, WEIGHT_NAMES[w]]), "Font style") + num("fontSize", o.fontSize, { unit: "px", min: 1, tip: "Font size" }) + sep;
       h += num("opacity", round((o.opacity ?? 1) * 100), { label: "Opacity", unit: "%", min: 0, max: 100, d: 0 }) + sep;
       h += num("x", b.left - a.x, { label: "X" }) + num("y", b.top - a.y, { label: "Y" });
-      if (k !== "multi") h += num("w", o.getScaledWidth(), { label: "W", min: 1 }) + num("h", o.getScaledHeight(), { label: "H", min: 1 });
+      if (k !== "multi") h += num("w", o.getScaledWidth(), { label: "W", min: 1 }) + ratioBtn(o) + num("h", o.getScaledHeight(), { label: "H", min: 1 });
       h += sep + alignRow();
       if (k === "multi") h += ib("dist:h", ui("dist-h"), "Distribute Horizontally") + ib("dist:v", ui("dist-v"), "Distribute Vertically");
       h += sep;
@@ -3098,7 +3123,7 @@ window.DSCanvas = function (kit) {
   const checked = flag => !!(flag && view[flag]);
   const enabled = a => {
     const o = cv.getActiveObject(), n = active().length;
-    if (["cut", "copy", "duplicate", "delete", "lock", "hide", "front", "back", "forward", "backward", "flip-h", "flip-v", "reset-rot", "reset-scale", "fit-sel"].includes(a) || a.startsWith("align:")) return n > 0;
+    if (["cut", "copy", "duplicate", "delete", "lock", "hide", "front", "back", "forward", "backward", "flip-h", "flip-v", "reset-rot", "reset-scale", "fit-sel", "ratio"].includes(a) || a.startsWith("align:")) return n > 0;
     if (a === "paste" || a === "paste-in-place") return !!clip;
     if (a === "undo") return hist.i > 0;
     if (a === "redo") return hist.i < hist.stack.length - 1;
@@ -3906,6 +3931,7 @@ window.DSCanvas = function (kit) {
       case "paste-in-place": paste(true); break;
       case "duplicate": duplicate(); break;
       case "delete": removeSel(); break;
+      case "ratio": { const list = active(), on = !list.every(o => o.lockRatio); list.forEach(o => { o.lockRatio = on; }); note(on ? "Lock Proportions" : "Unlock Proportions"); changed(); refreshUI(); break; }
       case "flip-h": case "flip-v": { const k = name === "flip-h" ? "flipX" : "flipY"; active().forEach(o => o.set(k, !o[k])); cv.requestRenderAll(); note("Flip"); changed(); break; }
       case "reset-rot": active().forEach(o => { const c = o.getCenterPoint(); o.rotate(0); o.setPositionByOrigin(c, "center", "center"); o.setCoords(); }); cv.requestRenderAll(); note("Reset Rotation"); changed(); refreshUI(); break;
       case "reset-scale": active().forEach(o => { const c = o.getCenterPoint(); o.set({ scaleX: 1, scaleY: 1 }); o.setPositionByOrigin(c, "center", "center"); o.setCoords(); }); cv.requestRenderAll(); note("Reset Size"); changed(); refreshUI(); break;
