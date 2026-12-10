@@ -5734,3 +5734,9 @@ html.ds-intro-run .ds-navload { display: none; }
 .ds-intro-stage { position: fixed; inset: 0; z-index: 2147483002; background: var(--bg); cursor: pointer; transition: opacity .3s ease; }
 .ds-intro-stage.is-out { opacity: 0; pointer-events: none; }
 .ds-intro-logo { position: fixed; overflow: visible; transform-origin: 0 0; will-change: transform; }
+
+/* ---------- Liquid glass (Chromium): the frosted buttons bend the picture at their edge; less frost so the bend shows ---------- */
+.lg-on { --lg-blur: 3px; -webkit-backdrop-filter: var(--lg) blur(var(--lg-blur)) saturate(1.6) !important; backdrop-filter: var(--lg) blur(var(--lg-blur)) saturate(1.6) !important; }
+.lg-on.wstrip-btn, .hero-panel .lg-on, .pl-sky .lg-on, .pl-cta .lg-on, .pb-btns .lg-on { --lg-blur: 5px; }
+.tabbar.lg-on { --lg-blur: 6px; background: rgba(21, 21, 21, .8); }
+.glass-btn.lg-on, .xp-go.lg-on { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), inset 0 -1px 1px rgba(255, 255, 255, .14), inset 0 0 0 1px rgba(255, 255, 255, .16), 0 3px 8px -3px rgba(0, 0, 0, .3); }
