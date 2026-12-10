@@ -4307,50 +4307,20 @@ window.dsGo = (href) => { location.href = href; };
   raf = requestAnimationFrame(tick);
 })();
 
-/* ---------- Liquid glass: frosted buttons bend what is behind them at their curved edge, like real glass.
-   Each button size gets one displacement map (a picture of which way every edge pixel leans), shared by all
-   buttons of that size. Chromium only; Safari and Firefox keep the plain frosted blur. ---------- */
+/* ---------- Glass buttons: give the frosted buttons the markup the zip's glass-button code expects
+   (div.button-wrap > .lqb > span, plus div.button-shadow). The wrap takes the button's own text size. ---------- */
 (function () {
-  const ua = navigator.userAgentData;
-  if (!(ua && ua.brands && ua.brands.some(b => /Chromium/.test(b.brand)))) return;
-  if (matchMedia("(prefers-reduced-transparency: reduce)").matches) return;
-  const SEL = ".glass-btn, .wstrip-btn, .hero-panel .btn-lg:not(.btn-dark), .pl-sky .pl.is-pop .pl-btn, .pl-cta .btn:not(.btn-light), .pb-btns .pb-try, .xp-go, .tabbar";
-  const NS = "http://www.w3.org/2000/svg";
-  const holder = document.createElementNS(NS, "svg");
-  holder.setAttribute("aria-hidden", "true"); holder.setAttribute("width", "0"); holder.setAttribute("height", "0");
-  holder.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none";
-  document.body.appendChild(holder);
-  const made = new Map();
-  const filterFor = (W, H, r) => {
-    const key = W + "x" + H + "x" + r;
-    if (made.has(key)) return made.get(key);
-    const band = Math.max(4, Math.min(r * .85, 26)), c = document.createElement("canvas"); c.width = W; c.height = H;
-    const x = c.getContext("2d"), d = x.createImageData(W, H), hw = W / 2, hh = H / 2;
-    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      const px = Math.abs(i + .5 - hw) - (hw - r), py = Math.abs(j + .5 - hh) - (hh - r);
-      let nx, ny, sd;
-      if (px > 0 && py > 0) { const l = Math.hypot(px, py) || 1; sd = l - r; nx = px / l; ny = py / l; }
-      else if (px > py) { sd = px - r; nx = 1; ny = 0; } else { sd = py - r; nx = 0; ny = 1; }
-      const inside = -sd, k = inside >= 0 && inside < band ? (1 - inside / band) ** 2 : 0, p = (j * W + i) * 4;
-      nx *= Math.sign(i + .5 - hw) || 1; ny *= Math.sign(j + .5 - hh) || 1;
-      d.data[p] = 128 + nx * k * 127; d.data[p + 1] = 128 + ny * k * 127; d.data[p + 2] = 128; d.data[p + 3] = 255;
-    }
-    x.putImageData(d, 0, 0);
-    const id = "lg-" + key, f = document.createElementNS(NS, "filter");
-    for (const [a, v] of [["id", id], ["x", 0], ["y", 0], ["width", W], ["height", H], ["filterUnits", "userSpaceOnUse"], ["primitiveUnits", "userSpaceOnUse"], ["color-interpolation-filters", "sRGB"]]) f.setAttribute(a, v);
-    f.innerHTML = `<feImage href="${c.toDataURL()}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="${Math.round(band * 2.2)}" xChannelSelector="R" yChannelSelector="G"/>`;
-    holder.appendChild(f); made.set(key, id); return id;
+  const SEL = ".wstrip-btn, .hero-panel .btn-lg:not(.btn-dark), .pl-sky .pl.is-pop .pl-btn, .pl-cta .btn:not(.btn-light), .pb-btns .pb-try";
+  const make = el => {
+    if (el.closest(".button-wrap")) return;
+    const w = document.createElement("div"); w.className = "button-wrap"; w.style.fontSize = getComputedStyle(el).fontSize;
+    const par = el.parentElement, full = par && el.offsetWidth > 0 && el.offsetWidth >= par.clientWidth - parseFloat(getComputedStyle(par).paddingLeft) - parseFloat(getComputedStyle(par).paddingRight) - 2;
+    if (full) w.classList.add("is-full");
+    const s = document.createElement("span"); while (el.firstChild) s.appendChild(el.firstChild);
+    el.before(w); el.className = "lqb"; el.appendChild(s); w.appendChild(el);
+    const sh = document.createElement("div"); sh.className = "button-shadow"; w.appendChild(sh);
   };
-  const fit = el => {
-    const W = el.offsetWidth, H = el.offsetHeight;
-    if (W < 8 || H < 8 || W * H > 400000) return;
-    const r = Math.round(Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, W / 2, H / 2));
-    el.style.setProperty("--lg", `url(#${filterFor(W, H, Math.max(r, 2))})`); el.classList.add("lg-on");
-  };
-  const ro = new ResizeObserver(es => es.forEach(e => fit(e.target)));
-  const seen = new WeakSet();
-  const scan = root => { (root.matches && root.matches(SEL) ? [root] : []).concat([...(root.querySelectorAll ? root.querySelectorAll(SEL) : [])]).forEach(el => { if (seen.has(el) || el.closest(".card.is-logo")) return; seen.add(el); ro.observe(el); }); };
+  const scan = root => { if (root.matches && root.matches(SEL)) make(root); if (root.querySelectorAll) root.querySelectorAll(SEL).forEach(make); };
   scan(document);
-  const mo = new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && scan(n))));
-  mo.observe(document.body, { childList: true, subtree: true });
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && scan(n)))).observe(document.body, { childList: true, subtree: true });
 })();
