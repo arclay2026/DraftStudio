@@ -5699,3 +5699,25 @@ html.pg-full body[data-page="canvas"] .shell { height: 100vh; height: 100dvh; }
 .cx-num:focus-within, .cx-num:focus-within:hover { background-color: var(--x-field); box-shadow: inset 0 0 0 1.5px var(--x-blue); }
 .cx-dialog .cx-num, .cx-dialog .cx-text { height: 34px; border-radius: 8px; padding: 0 10px; }
 .cx-dialog .cx-num input, .cx-dialog .cx-text { font-size: 13px; }
+
+/* ---------- Loader: a 3 x 3 wave of squircle tiles, charcoal by day, light grey at night ----------
+   Opening a page: it covers the page only if it takes longer than a moment to build.
+   Switching pages: it fades in over the current page while the next one loads. */
+:root { --loader: url("../assets/loader-light.svg"); }
+:root[data-theme="dark"] { --loader: url("../assets/loader-dark.svg"); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --loader: url("../assets/loader-dark.svg"); } }
+html.ds-loading::after, html.ds-loaded::after {
+  content: ""; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
+  background: var(--bg) var(--loader) center / 64px 64px no-repeat;
+}
+html.ds-loading::after { animation: ds-load-in .24s .22s both; }
+html.ds-loaded::after { animation: ds-load-out .26s ease both; }
+@keyframes ds-load-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ds-load-out { from { opacity: 1; } to { opacity: 0; } }
+.ds-navload {
+  position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; opacity: 0; visibility: hidden;
+  background: color-mix(in srgb, var(--bg) 72%, transparent) var(--loader) center / 64px 64px no-repeat;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: opacity .22s ease, visibility 0s linear .22s;
+}
+.ds-navload.is-on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .22s ease; }

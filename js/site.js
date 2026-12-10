@@ -3,6 +3,7 @@
    Builds the header, footer, search and every page from js/data.js.
    You shouldn't need to edit this file to add designs.
    ===================================================================== */
+window.dsGo = (href) => { location.href = href; };
 (function () {
   "use strict";
 
@@ -654,8 +655,8 @@
       links[active].scrollIntoView({ block: "nearest" });
     } else if (e.key === "Enter") {
       e.preventDefault();
-      if (links[active]) location.href = links[active].href;
-      else if (input.value.trim()) location.href = `browse.html?q=${encodeURIComponent(input.value.trim())}`;
+      if (links[active]) dsGo(links[active].href);
+      else if (input.value.trim()) dsGo(`browse.html?q=${encodeURIComponent(input.value.trim())}`);
     }
     return active;
   }
@@ -675,7 +676,7 @@
       if (e.key === "Escape") { show(false); input.blur(); return; }
       active = searchKeys(e, input, results, active);
     });
-    form.addEventListener("submit", e => { e.preventDefault(); if (input.value.trim()) location.href = `browse.html?q=${encodeURIComponent(input.value.trim())}`; else input.focus(); });
+    form.addEventListener("submit", e => { e.preventDefault(); if (input.value.trim()) dsGo(`browse.html?q=${encodeURIComponent(input.value.trim())}`); else input.focus(); });
     document.addEventListener("pointerdown", e => { if (!form.contains(e.target)) show(false); });
     // Placeholder cycles through ideas while the field is empty and idle
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -808,7 +809,7 @@
     };
     const run = a => {
       const act = a.dataset.act;
-      if (!act) { close(); if (a.target === "_blank") open_(a.href); else location.href = a.href; return; }
+      if (!act) { close(); if (a.target === "_blank") open_(a.href); else dsGo(a.href); return; }
       close();
       if (act === "theme") {
         const t = dark() ? "light" : "dark";
@@ -4006,7 +4007,7 @@
       const b = e.target.closest("[data-cm]"); if (!b || !it) return;
       const cur = it, act = b.dataset.cm;
       hide();
-      if (act === "open") location.href = itemUrl(cur);
+      if (act === "open") dsGo(itemUrl(cur));
       else if (act === "tab") window.open(itemUrl(cur), "_blank", "noopener");
       else if (act === "look") window.DSQuickLook(cur.id);
       else if (act === "save") { const sv = $(`[data-save="${cur.id}"]`); if (sv) sv.click(); else { toast(toggleSaved(cur.id) ? "Saved" : "Removed from saved"); } }
@@ -4146,7 +4147,7 @@
       };
       back.hidden = root;
       bar.classList.toggle("has-back", !root);
-      back.addEventListener("click", () => { if (hasHistory()) history.back(); else location.href = parent(); });
+      back.addEventListener("click", () => { if (hasHistory()) history.back(); else dsGo(parent()); });
       if (h1 && kind !== "home") {
         new IntersectionObserver(([en]) => {
           const off = !en.isIntersecting && en.boundingClientRect.top < 0;
@@ -4156,4 +4157,40 @@
       }
     }
   }
+})();
+
+/* ---------- Loader while the next page loads: shown only if leaving takes longer than a moment ---------- */
+(function () {
+  let el = null, timer = 0, safety = 0;
+  const hide = () => { clearTimeout(timer); clearTimeout(safety); if (el) el.classList.remove("is-on"); };
+  const show = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!el) { el = document.createElement("div"); el.className = "ds-navload"; el.setAttribute("aria-hidden", "true"); document.body.appendChild(el); }
+      el.classList.add("is-on");
+      safety = setTimeout(hide, 10000);   /* never leave it stuck if the browser didn't move on */
+    }, 160);
+  };
+  const isPage = (u) => {
+    if (u.origin !== location.origin || !/^https?:$/.test(u.protocol)) return false;
+    if (u.pathname === location.pathname && u.search === location.search) return false;   /* same page or just a #section */
+    const last = u.pathname.split("/").pop();
+    return !last || /\.html?$/i.test(last) || !/\./.test(last);
+  };
+  addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest && e.target.closest("a[href]");
+    if (!a || a.hasAttribute("download") || (a.target && a.target !== "_self")) return;
+    let u; try { u = new URL(a.href, location.href); } catch (_) { return; }
+    if (isPage(u)) show();
+  });
+  addEventListener("submit", (e) => {
+    const f = e.target;
+    if (e.defaultPrevented || !f || (f.target && f.target !== "_self")) return;
+    let u; try { u = new URL(f.action || location.href, location.href); } catch (_) { return; }
+    if (isPage(u) || u.pathname !== location.pathname) show();
+  });
+  window.dsGo = (href) => { show(); location.href = href; };
+  addEventListener("pageshow", hide);
+  addEventListener("pagehide", () => clearTimeout(timer));
 })();
