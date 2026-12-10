@@ -207,13 +207,16 @@ window.DSCanvas = function (kit) {
       ["Blend", [["Make Blend…", "mod+alt+B", "blend"]]],
       ["Crop Image", "", "crop-image"],
       "-", ["Group", "mod+G", "group"], ["Ungroup", "mod+shift+G", "ungroup"], ["Edit Inside Group", "", "iso"], ["Make Clipping Mask", "mod+7", "mask"], ["Release Clipping Mask", "mod+alt+7", "unmask"], "-",
-      ["Text Wrap", [["Make", "", "wrap-make"], ["Release", "", "wrap-release"]]], ["Repeat Grid…", "", "repeat"], ["Recolour Artwork…", "", "recolor"], ["Expand to Editable Path", "", "expand"], "-",
+      ["Text Wrap", [["Make", "", "wrap-make"], ["Release", "", "wrap-release"]]], ["Symbols", [["New Symbol", "F8", "sym-new"], ["Symbols Panel…", "", "symbols"], ["Edit Symbol", "", "iso"], ["Break Link to Symbol", "", "sym-break"]]], ["Repeat Grid…", "", "repeat"], ["Recolour Artwork…", "", "recolor"], ["Expand to Editable Path", "", "expand"], "-",
       ["Lock Selection", "mod+2", "lock"], ["Unlock All", "mod+alt+2", "unlock-all"], ["Hide Selection", "mod+3", "hide"], ["Show All", "mod+alt+3", "show-all"], "-",
       ["Artboards", [["New Artboard", "", "ab-new"], ["Duplicate Artboard", "", "ab-dup"], ["Fit to Artwork Bounds", "", "ab-fit"], ["Delete Artboard", "", "ab-delete"]]]]],
     ["Text", [["Change Case", [["UPPERCASE", "", "case:upper"], ["lowercase", "", "case:lower"], ["Title Case", "", "case:title"], ["Sentence case", "", "case:sentence"]]],
       ["Paragraph", [["Align Left", "", "talign:left"], ["Align Centre", "", "talign:center"], ["Align Right", "", "talign:right"], ["Justify", "", "talign:justify"]]], "-",
       ["Area Type", "", "area-type"], ["Point Type", "", "point-type"], ["Create Outlines", "mod+shift+O", "outline-text"], "-", ["Fill With Placeholder Text", "", "lorem"], ["Font Pairs", "", "assets:text"]]],
     ["Effect", [["Drop Shadow", "", "fx:shadow"], ["Remove Drop Shadow", "", "fx:noshadow"], "-",
+      ["Warp", [["Arc…", "", "warp:arc"], ["Arc Lower…", "", "warp:arc-lower"], ["Arc Upper…", "", "warp:arc-upper"], ["Bulge…", "", "warp:bulge"], ["Flag…", "", "warp:flag"], ["Wave…", "", "warp:wave"], ["Rise…", "", "warp:rise"], ["Squeeze…", "", "warp:squeeze"], ["Inflate…", "", "warp:inflate"], ["Twist…", "", "warp:twist"]]],
+      ["Distort & Transform", [["Pucker & Bloat…", "", "fxp:pucker"], ["Roughen…", "", "fxp:roughen"], ["Zig Zag…", "", "fxp:zigzag"], ["Transform Each…", "", "transform-each"]]],
+      ["Stylize", [["Round Corners…", "", "fxp:round-corners"], ["Inner Glow…", "", "glow:innerGlow"], ["Outer Glow…", "", "glow:outerGlow"], ["Feather…", "", "glow:feather"], "-", ["Clear Glow & Feather", "", "fx-clear"]]], "-",
       ["Image", [["Black and White", "", "fx:gray"], ["Sepia", "", "fx:sepia"], ["Invert", "", "fx:invert"], ["Blur", "", "fx:blur"], ["Clear Image Effects", "", "fx:clear"]]]]],
     ["View", [["Zoom In", "mod+=", "zoom-in"], ["Zoom Out", "mod+-", "zoom-out"], ["Zoom to Fit", "shift+1", "fit-all"], ["Zoom to Artboard", "shift+2", "fit"], ["Zoom to Selection", "shift+3", "fit-sel"], ["Actual Size", "mod+1", "actual"], "-",
       ["Preview", "mod+enter", "present"], ["Hide Interface", "mod+\\", "toggle:ui", "hideUI"], "-",
@@ -356,7 +359,7 @@ window.DSCanvas = function (kit) {
     });
   })();
   if (F.Canvas2dFilterBackend) F.filterBackend = new F.Canvas2dFilterBackend();
-  const PROPS = ["name", "locked", "kind", "kindRadius", "anchors", "closed", "hasControls", "lockMovementX", "lockMovementY", "lockScalingX", "lockScalingY", "lockRotation", "maskShape", "lockRatio", "strokeAlign", "arrowStart", "arrowEnd", "textWrap", "wrapOffset", "fillSw", "strokeSw"];
+  const PROPS = ["name", "locked", "kind", "kindRadius", "anchors", "closed", "hasControls", "lockMovementX", "lockMovementY", "lockScalingX", "lockScalingY", "lockRotation", "maskShape", "lockRatio", "strokeAlign", "arrowStart", "arrowEnd", "textWrap", "wrapOffset", "fillSw", "strokeSw", "innerGlow", "outerGlow", "feather", "symbolId"];
   const cv = new F.Canvas($("canvas", stage), {
     preserveObjectStacking: true, stopContextMenu: true, fireRightClick: true, uniformScaling: false, uniScaleKey: "shiftKey",
     selectionColor: tint(UIC, .07), selectionBorderColor: UIC, selectionLineWidth: 1, targetFindTolerance: 4
@@ -392,7 +395,7 @@ window.DSCanvas = function (kit) {
   const UNITS = { px: 1, pt: 1, mm: 25.4 / 72, cm: 2.54 / 72, in: 1 / 72 };
   const UNIT_KEYS = new Set(["x", "y", "w", "h", "rx", "ab-w", "ab-h", "ab-x", "ab-y"]);
   const uf = () => UNITS[prefs.units] || 1;
-  let swLink = null;
+  let swLink = null, fxLive = null, fxGlow = null;
   const DEFAULT_PAINT = { fill: "#1f7aff", stroke: null, strokeWidth: 2 };
   const paint = Object.assign({ focus: "fill" }, DEFAULT_PAINT);
   const charState = { family: "Inter", weight: 600, size: 64 };
@@ -953,7 +956,7 @@ window.DSCanvas = function (kit) {
   // the label the next history step gets (the first one set wins)
   const note = l => { if (!pending && !hist.busy) pending = l; };
   const snapshot = () => JSON.stringify({
-    app: "draft-studio-canvas", v: 2, name: doc.name, artboards: doc.artboards, active: doc.active, guides: doc.guides, swatches: doc.swatches,
+    app: "draft-studio-canvas", v: 2, name: doc.name, artboards: doc.artboards, active: doc.active, guides: doc.guides, swatches: doc.swatches, symbols: doc.symbols,
     brief: brief ? BRIEFS.indexOf(brief) : -1, canvas: cv.toJSON(PROPS)
   });
   let commitT = 0, saveT = 0;
@@ -1016,6 +1019,7 @@ window.DSCanvas = function (kit) {
     doc.active = clamp(d.active || 0, 0, doc.artboards.length - 1);
     doc.guides = d.guides || { v: [], h: [] };
     doc.swatches = d.swatches || [];
+    doc.symbols = d.symbols || [];
     brief = BRIEFS[d.brief] || null;
     const json = Object.assign({}, d.canvas);
     delete json.background;
@@ -1267,7 +1271,7 @@ window.DSCanvas = function (kit) {
   const isGrad = c => c && typeof c === "object" && c.colorStops;
   const alphaOf = c => { if (!c || typeof c !== "string") return 1; try { return Math.round(new F.Color(c).getAlpha() * 1000) / 1000; } catch (e) { return 1; } };
   const solidCss = c => { if (!c || typeof c !== "string") return null; try { const x = new F.Color(c); return x.getAlpha() < 1 ? x.toRgba() : "#" + x.toHex().toLowerCase(); } catch (e) { return null; } };
-  const paintCss = c => (isGrad(c) ? `linear-gradient(90deg, ${c.colorStops.map(s => `${s.color} ${round(s.offset * 100)}%`).join(", ")})` : solidCss(c) || "transparent");
+  const paintCss = c => (c && typeof c === "object" && c.source && !c.colorStops ? `url("${c.source.src || ""}") center / 14px` : isGrad(c) ? `linear-gradient(90deg, ${c.colorStops.map(s => `${s.color} ${round(s.offset * 100)}%`).join(", ")})` : solidCss(c) || "transparent");
   // the colour picker writes opacity next to the hex (data-alpha); turn that into the colour Fabric gets
   const pickVal = el => { const a = el.dataset.alpha; if (a == null || a === "" || +a >= .999) return el.value; const x = new F.Color(el.value); x.setAlpha(+a); return x.toRgba(); };
   // colours already in the design, for the picker's "In this design" row
@@ -2501,6 +2505,7 @@ window.DSCanvas = function (kit) {
         case "dash-len": case "gap-len": { const d = t.strokeDashArray && t.strokeDashArray[0] >= .1 ? t.strokeDashArray.slice() : [8, 6]; d[k === "dash-len" ? 0 : 1] = Math.max(.5, +v); if (d.length < 2) d[1] = d[0]; t.set("strokeDashArray", d); break; }
         case "textWrap": if (!isText(t)) { t.textWrap = !!v; if (v && t.wrapOffset == null) t.wrapOffset = 12; rewrap(); } break;
         case "wrapOffset": t.wrapOffset = Math.max(0, +v); rewrap(); break;
+        case "pat-scale": if (isPattern(t.fill)) { const q = clamp(+v, 5, 1000) / 100; t.fill.patternTransform = [q, 0, 0, q, 0, 0]; t.dirty = true; } break;
         case "join": t.set("strokeLineJoin", v); break;
         case "rx": if (t.type === "rect") t.set({ rx: +v, ry: +v }); break;
         case "fontSize": if (isText(t)) t.set("fontSize", +v); break;
@@ -2634,7 +2639,7 @@ window.DSCanvas = function (kit) {
   const paintRow = (label, k, c) => `
     <div class="cx-paintrow">
       ${swatchIn(k, c, true)}
-      <div class="cx-paintinfo"><b>${label}</b><span>${!c ? tr("None") : isGrad(c) ? tr("Gradient") : (toHex(c) || "").toUpperCase()}</span></div>
+      <div class="cx-paintinfo"><b>${label}</b><span>${!c ? tr("None") : isGrad(c) ? tr("Gradient") : isPattern(c) ? tr("Pattern") : (toHex(c) || "").toUpperCase()}</span></div>
       <button type="button" class="cx-tiny" data-act="swatch-pop:${k}" aria-label="Swatches" data-tip="Swatches">${ui("swatches")}</button>
       ${k === "fill" ? `<button type="button" class="cx-tiny${isGrad(c) ? " is-on" : ""}" data-act="paint-gradient" aria-label="Gradient" data-tip="Gradient"><i class="cx-gsw"></i></button>` : ""}
       <button type="button" class="cx-tiny${!c ? " is-on" : ""}" data-act="paint-none:${k}" aria-label="None" data-tip="None">${ui("none")}</button>
@@ -2723,6 +2728,7 @@ window.DSCanvas = function (kit) {
     const row = cols => `<div class="cx-swatches">${cols.map(c => `<button type="button" style="--c:${c}" data-swatch="${c}" aria-label="${c}" data-tip="${c}"></button>`).join("")}</div>`;
     return `<div class="cx-seg is-wide"><button type="button" data-focus="fill" class="${paint.focus === "fill" ? "is-on" : ""}">Fill</button><button type="button" data-focus="stroke" class="${paint.focus === "stroke" ? "is-on" : ""}">Stroke</button></div>
       <div class="cx-swatches"><button type="button" class="is-none" data-swatch="none" aria-label="None" data-tip="None"></button>${BASIC.map(c => `<button type="button" style="--c:${c}" data-swatch="${c}" aria-label="${c}" data-tip="${c}"></button>`).join("")}</div>
+      <h4 class="cx-h4">Patterns</h4><div class="cx-swatches">${PATTERNS.map(([n], i) => `<button type="button" class="is-pattern" style="--c:url('${patternUrl(i, "#9aa0a6", "#2a2a2a")}') center/12px" data-pattern="${i}" aria-label="${tr(n)}" data-tip="${tr(n)}"></button>`).join("")}</div>
       <h4 class="cx-h4">Gradients</h4><div class="cx-swatches">${GRADIENTS.map((g, i) => `<button type="button" style="--c:linear-gradient(135deg, ${g[0]}, ${g[1]})" data-gradient="${i}" aria-label="Gradient"></button>`).join("")}</div>
       ${brief ? `<h4 class="cx-h4">${esc(brief.title)}</h4>${row(pal(brief.palette))}` : ""}
       <h4 class="cx-h4">Global swatches</h4><div class="cx-swatches">${doc.swatches.map(sw => `<button type="button" class="is-global" style="--c:${sw.c}" data-gsw="${sw.id}" aria-label="${esc(sw.name)}" data-tip="${esc(sw.name)}"></button>`).join("")}<button type="button" class="is-add" data-act="sw-add" aria-label="Save as global swatch" data-tip="Save as global swatch">${ui("plus")}</button></div>
@@ -2794,6 +2800,7 @@ window.DSCanvas = function (kit) {
         ${paintRow(tr("Fill"), "fill", fill)}
         ${isGrad(target.fill) ? `<div class="cx-grad"><div class="cx-gradbar" style="--c:${paintCss(target.fill)}">${swatchIn("grad-0", gradStops(target.fill)[0])}${swatchIn("grad-1", gradStops(target.fill).slice(-1)[0])}</div>
           <div class="cx-g2">${sel("grad-type", target.fill.type, [["linear", "Linear"], ["radial", "Radial"]], "Type")}${num("grad-angle", target.fill.angle || 0, { label: "∠", unit: "°", d: 0 })}</div></div>` : ""}
+        ${isPattern(target.fill) ? num("pat-scale", round(((target.fill.patternTransform || [1])[0]) * 100), { label: tr("Pattern scale"), unit: "%", min: 5, max: 1000, wide: true, d: 0 }) : ""}
         ${k !== "icon" ? paintRow(tr("Stroke"), "stroke", stroke) : ""}
         ${stroke || k === "icon" ? `<div class="cx-g2">${num("strokeWidth", (target.kind === "icon" ? iconParts(target)[0].strokeWidth : target.strokeWidth) || 0, { label: "Weight", unit: "px", min: 0, step: .5 })}
           ${k !== "icon" ? sel("dash", target.strokeDashArray ? (target.strokeDashArray[0] < .1 ? "dotted" : "dashed") : "solid", [["solid", "Solid"], ["dashed", "Dashed"], ["dotted", "Dotted"]], "Dash") : ""}</div>
@@ -2805,6 +2812,7 @@ window.DSCanvas = function (kit) {
     h += sec("effects", "Effects", `
       <div class="cx-g2">${num("opacity", round((o.opacity ?? 1) * 100), { label: "Opacity", unit: "%", min: 0, max: 100, d: 0 })}${sel("blend", target.globalCompositeOperation || "source-over", BLENDS, "Blend mode")}</div>
       <label class="cx-switch"><input type="checkbox" data-k="shadow"${target.shadow ? " checked" : ""}><i></i><span>Drop shadow</span></label>
+      <div class="cx-chips is-fx"><button type="button" data-act="glow:outerGlow"${target.outerGlow ? ' class="is-on"' : ""}>${tr("Outer Glow")}</button><button type="button" data-act="glow:innerGlow"${target.innerGlow ? ' class="is-on"' : ""}>${tr("Inner Glow")}</button><button type="button" data-act="glow:feather"${target.feather ? ' class="is-on"' : ""}>${tr("Feather")}</button>${k === "shape" || k === "path" ? `<button type="button" data-act="warp">${tr("Warp")}</button><button type="button" data-act="fxp:round-corners">${tr("Round Corners")}</button>` : ""}</div>
       ${k !== "text" ? `<label class="cx-switch" data-tip="Area text below this flows around it"><input type="checkbox" data-k="textWrap"${target.textWrap ? " checked" : ""}><i></i><span>Text wrap</span></label>
         ${target.textWrap ? num("wrapOffset", target.wrapOffset ?? 12, { label: "Wrap offset", unit: "px", min: 0, wide: true, d: 0 }) : ""}` : ""}
       ${target.shadow && k !== "multi" ? `<div class="cx-g2">${num("sh-x", target.shadow.offsetX, { label: "X", d: 0 })}${num("sh-y", target.shadow.offsetY, { label: "Y", d: 0 })}</div>
@@ -2969,7 +2977,8 @@ window.DSCanvas = function (kit) {
     if (!show) return;
     const k = kindOf(o), c = [chip("edit-sheet", "panels", "Edit")];
     if (k === "multi") c.push(chip("group", "group", "Group"), chip("chips:combine", "union", "Combine"), chip("chips:align", "al-left", "Align"), chip("transform-each", "shuffle", "Transform Each"));
-    if (k === "group") c.push(chip("iso", "edit", "Edit Inside"), chip("ungroup", "ungroup", "Ungroup"));
+    if (k === "group") c.push(o.symbolId ? chip("iso", "edit", "Edit Symbol") : chip("iso", "edit", "Edit Inside"), chip("ungroup", "ungroup", "Ungroup"));
+    if ((k === "group" || k === "multi") && !o.symbolId) c.push(chip("sym-new", "layers", "Make Symbol"));
     if (k === "masked") c.push(chip("unmask", "mask", "Release Mask"));
     if (k === "text") { c.push(chip("outline-text", "vector", "Create Outlines")); if (!o.path) c.push(o.type === "textbox" ? chip("point-type", "type", "Point Type") : chip("area-type", "rect", "Area Type")); }
     if (k === "image") c.push(chip("crop-image", "crop", "Crop"), chip("replace-image", "replace", "Replace"), chip("chips:imagefx", "magic", "Effects"));
@@ -2996,7 +3005,8 @@ window.DSCanvas = function (kit) {
   const CHIP_MENUS = {
     combine: () => [...BOOLS.map(([op, , l]) => [l, "", "bool:" + op]), "-", ["Divide", "", "divide"], ["Minus Back", "", "minus-back"]],
     align: () => menuOf("Object", "Align"), arrange: () => menuOf("Object", "Arrange"),
-    fx: () => menuOf("Effect").filter(x => !(Array.isArray(x) && x[0] === "Image")), imagefx: () => menuOf("Effect", "Image")
+    fx: () => menuOf("Effect").filter(x => !(Array.isArray(x) && x[0] === "Image")).flatMap(x => (Array.isArray(x) && Array.isArray(x[1]) ? ["-", ...x[1]] : [x])).filter((x, i, a) => !(x === "-" && (i === 0 || a[i - 1] === "-"))),
+    imagefx: () => [...menuOf("Effect", "Image"), "-", ["Outer Glow…", "", "glow:outerGlow"], ["Feather…", "", "glow:feather"]]
   };
   const TOOL_HEADS = { select: "Select", artboard: "Artboards", pen: "Pen", rect: "Shapes", line: "Lines", pencil: "Draw", type: "Type", eraser: "Cut and erase", rotate: "Transform", reflect: "Transform", shapebuilder: "Build", eyedropper: "Paint", gradient: "Paint", hand: "View" };
   function allToolsSheet() {
@@ -3072,6 +3082,7 @@ window.DSCanvas = function (kit) {
     if (t.dataset.hist != null) { jump(+t.dataset.hist); return; }
     if (t.dataset.swatch) { setPaint(paint.focus, t.dataset.swatch === "none" ? null : t.dataset.swatch); refreshUI(); return; }
     if (t.dataset.gsw) { useSwatch(t.dataset.gsw); return; }
+    if (t.dataset.pattern) { usePattern(+t.dataset.pattern); return; }
     if (t.dataset.gradient != null) { if (active().length) setGradient(GRADIENTS[+t.dataset.gradient]); else toast(tr("Select an object first.")); return; }
     if (t.dataset.focus) { paint.focus = t.dataset.focus; syncPaint(); renderLeft(); return; }
     if (t.dataset.tpl != null) { useTemplate(+t.dataset.tpl); return; }
@@ -3206,6 +3217,7 @@ window.DSCanvas = function (kit) {
       }
       if (t.dataset.swatch) { setPaint(paint.focus, t.dataset.swatch === "none" ? null : t.dataset.swatch); refreshUI(); closePop(); }
       if (t.dataset.gsw) { useSwatch(t.dataset.gsw); closePop(); }
+      if (t.dataset.pattern) { usePattern(+t.dataset.pattern); closePop(); }
       else if (t.dataset.gradient != null) { if (active().length) setGradient(GRADIENTS[+t.dataset.gradient]); closePop(); }
       else if (t.dataset.font) { setFont(t.dataset.font); closePop(); }
       else if (t.dataset.zoom) { if (t.dataset.zoom === "fit") fitArtboard(); else zoomCenter(+t.dataset.zoom); closePop(); }
@@ -3219,6 +3231,7 @@ window.DSCanvas = function (kit) {
     <div class="cx-swatches"><button type="button" class="is-none" data-swatch="none" aria-label="None"></button>${BASIC.map(c => `<button type="button" style="--c:${c}" data-swatch="${c}" aria-label="${c}"></button>`).join("")}</div>
     ${paint.focus === "fill" ? `<div class="cx-swatches">${GRADIENTS.map((g, i) => `<button type="button" style="--c:linear-gradient(135deg, ${g[0]}, ${g[1]})" data-gradient="${i}" aria-label="Gradient"></button>`).join("")}</div>` : ""}
     ${brief ? `<div class="cx-pop-title">${esc(brief.title)}</div><div class="cx-swatches">${pal(brief.palette).map(c => `<button type="button" style="--c:${c}" data-swatch="${c}" aria-label="${c}"></button>`).join("")}</div>` : ""}
+    ${paint.focus === "fill" ? patRow() : ""}
     ${gswRow()}
     <button type="button" class="cx-poplink" data-act="assets:colours">All colours and palettes</button>`;
   const UNIT_OPTS = [["px", "Pixels"], ["pt", "Points"], ["mm", "Millimetres"], ["cm", "Centimetres"], ["in", "Inches"]];
@@ -3243,6 +3256,9 @@ window.DSCanvas = function (kit) {
     if (a === "point-type") return active().some(x => x.type === "textbox");
     if (a === "wrap-make") return active().some(x => !isText(x));
     if (a === "wrap-release") return active().some(x => x.textWrap);
+    if (a.startsWith("warp") || a.startsWith("fxp:")) return active().some(x => editable(x) || isText(x));
+    if (a.startsWith("glow:") || a === "fx-clear" || a === "sym-new") return n > 0;
+    if (a === "sym-break") return active().some(x => x.symbolId);
     if (a === "fx:shadow" || a === "fx:noshadow") return n > 0;
     if (a.startsWith("fx:")) return active().some(x => x.type === "image");
     if (a === "join") return active().some(x => editable(x) && isOpenPath(x));
@@ -3917,7 +3933,7 @@ window.DSCanvas = function (kit) {
     const f = $(".cx-dialog-body input:not([type=color]):not([type=checkbox]), footer .is-blue", dialog);
     if (f) setTimeout(() => f.focus(), 30);
   }
-  const closeDialog = () => { modal.hidden = true; dialog.innerHTML = ""; answer(false); };
+  const closeDialog = () => { if (fxLive) fxCancel(); if (fxGlow) { glowEnd("cancel"); return; } modal.hidden = true; dialog.innerHTML = ""; answer(false); };
   // The site's own yes/no dialog, in place of the browser's confirm(); resolves true or false
   const ask = (title, text, yes) => new Promise(res => {
     openDialog(title, `<p class="cx-ask">${text}</p>`, [["Cancel", "close-dialog"], [yes, "ask-yes", true]], "is-ask");
@@ -4192,6 +4208,368 @@ window.DSCanvas = function (kit) {
         note("Delete Swatch"); changed(); swatchesDialog(); return true;
       }
       case "units": prefs.units = arg; saveView(); drawRulers(); refreshUI(); return true;
+      default: return false;
+    }
+  }
+
+  /* =====================================================================
+     Effects: warp, distort, round corners, glows, feather, pattern fills and symbols
+     ===================================================================== */
+  // --- Path effects run on paper.js copies; the dialog previews live and Cancel puts the originals back
+  const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const pathsOf = item => (item.children ? item.children.slice() : [item]).filter(c => c.segments && c.segments.length > 1);
+  const fxEach = (item, fn) => {
+    const out = pathsOf(item).map(p => { const q = fn(p); return q; }).filter(Boolean);
+    return out.length === 1 ? out[0] : new window.paper.CompoundPath({ children: out, insert: false });
+  };
+  const fxP = (x, y) => new window.paper.Point(x, y);
+  const newPath = (segs, closed) => new window.paper.Path({ segments: segs, closed, insert: false });
+  // points spaced along a path, with their normals
+  function along(p, n) {
+    const L = p.length, out = [], cnt = Math.max(2, Math.round(n));
+    for (let i = 0; i < (p.closed ? cnt : cnt + 1); i++) {
+      const off = Math.min(L, (L * i) / cnt), loc = p.getLocationAt(off) || p.getLocationAt(Math.max(0, off - .01));
+      if (loc) out.push({ pt: loc.point, n: loc.normal });
+    }
+    return out;
+  }
+  const FX = {
+    "round-corners": {
+      title: "Round Corners", fields: [["r", "Radius", 20, { unit: "px", min: 0 }]],
+      run: (item, v) => fxEach(item, p => {
+        const segs = p.segments, n = segs.length, out = [];
+        segs.forEach((s, i) => {
+          const edge = !p.closed && (i === 0 || i === n - 1);
+          if (edge || !s.handleIn.isZero() || !s.handleOut.isZero()) { out.push(new window.paper.Segment(s.point, s.handleIn, s.handleOut)); return; }
+          const a = segs[(i - 1 + n) % n].point.subtract(s.point), b = segs[(i + 1) % n].point.subtract(s.point);
+          const la = a.length, lb = b.length; if (!la || !lb) { out.push(new window.paper.Segment(s.point)); return; }
+          const th = Math.acos(Math.max(-1, Math.min(1, a.normalize().dot(b.normalize()))));
+          if (th > Math.PI - .01 || th < .01) { out.push(new window.paper.Segment(s.point)); return; }
+          const t = Math.min(v.r / Math.tan(th / 2), la / 2, lb / 2), rr = t * Math.tan(th / 2), h = (4 / 3) * Math.tan((Math.PI - th) / 4) * rr;
+          out.push(new window.paper.Segment(s.point.add(a.normalize(t)), null, a.normalize(-h)));
+          out.push(new window.paper.Segment(s.point.add(b.normalize(t)), b.normalize(-h), null));
+        });
+        return newPath(out, p.closed);
+      })
+    },
+    "pucker": {
+      title: "Pucker & Bloat", fields: [["amt", "Amount (pucker − / bloat +)", 40, { unit: "%", min: -200, max: 200, d: 0 }]],
+      run: (item, v) => {
+        const c = item.bounds.center, k = -v.amt / 100;
+        return fxEach(item, p => {
+          const segs = p.segments.map(s => s.point), n = segs.length, out = segs.map(pt => new window.paper.Segment(pt));
+          for (let i = 0; i < (p.closed ? n : n - 1); i++) {
+            const A = segs[i], B = segs[(i + 1) % n];
+            out[i].handleOut = c.subtract(A).multiply(k);
+            out[(i + 1) % n].handleIn = c.subtract(B).multiply(k);
+          }
+          return newPath(out, p.closed);
+        });
+      }
+    },
+    "zigzag": {
+      title: "Zig Zag", fields: [["size", "Size", 10, { unit: "px", min: 0 }], ["ridges", "Ridges per segment", 6, { min: 0, max: 100, d: 0 }], ["smooth", "Points", "corner", [["corner", "Corner"], ["smooth", "Smooth"]]]],
+      run: (item, v) => fxEach(item, p => {
+        const pts = [];
+        p.curves.forEach(cu => {
+          const r = Math.max(1, Math.round(v.ridges) + 1);
+          for (let i = 0; i < r; i++) { const loc = cu.getLocationAt(cu.length * i / r); if (loc) pts.push({ pt: loc.point, n: loc.normal }); }
+        });
+        if (!p.closed) { const e = p.getLocationAt(p.length); if (e) pts.push({ pt: e.point, n: e.normal }); }
+        const q = newPath(pts.map((x, i) => x.pt.add(x.n.multiply(i % 2 ? v.size : -v.size))), p.closed);
+        if (v.smooth === "smooth") q.smooth({ type: "catmull-rom" });
+        return q;
+      })
+    },
+    "roughen": {
+      title: "Roughen", fields: [["size", "Size", 6, { unit: "px", min: 0 }], ["detail", "Detail (per 100 px)", 12, { min: 1, max: 100, d: 0 }], ["smooth", "Points", "corner", [["corner", "Corner"], ["smooth", "Smooth"]]], ["seed", "Variation", 1, { min: 1, max: 999, d: 0 }]],
+      run: (item, v) => {
+        const r = rng(Math.round(v.seed) * 7919);
+        return fxEach(item, p => {
+          const pts = along(p, p.length / 100 * v.detail);
+          const q = newPath(pts.map(x => x.pt.add(x.n.multiply((r() * 2 - 1) * v.size)).add(fxP((r() * 2 - 1) * v.size * .35, (r() * 2 - 1) * v.size * .35))), p.closed);
+          if (v.smooth === "smooth") q.smooth({ type: "catmull-rom" });
+          return q;
+        });
+      }
+    },
+    "warp": {
+      title: "Warp", fields: [["style", "Style", "arc", [["arc", "Arc"], ["arc-lower", "Arc Lower"], ["arc-upper", "Arc Upper"], ["bulge", "Bulge"], ["flag", "Flag"], ["wave", "Wave"], ["rise", "Rise"], ["squeeze", "Squeeze"], ["inflate", "Inflate"], ["twist", "Twist"]]],
+        ["bend", "Bend", 50, { unit: "%", min: -100, max: 100, d: 0 }], ["dir", "Direction", "h", [["h", "Horizontal"], ["v", "Vertical"]]]],
+      run: (item, v) => {
+        const b = item.bounds, cx = b.center.x, cy = b.center.y, vert = v.dir === "v";
+        const W = vert ? b.height : b.width, H = vert ? b.width : b.height, k = v.bend / 100;
+        const map = pt => {
+          let x = (vert ? pt.y - cy : pt.x - cx), y = (vert ? -(pt.x - cx) : pt.y - cy);
+          const u = W ? x / (W / 2) : 0, w = H ? y / (H / 2) : 0, uu = 1 - Math.min(1, u * u);
+          switch (v.style) {
+            case "arc": y -= k * uu * H * .5; break;
+            case "arc-lower": y -= k * uu * H * .5 * (w + 1) / 2; break;
+            case "arc-upper": y -= k * uu * H * .5 * (1 - w) / 2; break;
+            case "bulge": y += k * uu * w * H * .5; break;
+            case "flag": y += k * Math.sin(u * Math.PI) * H * .25; break;
+            case "wave": y += k * Math.sin(u * Math.PI) * H * .25 * w; break;
+            case "rise": y -= k * ((u + 1) / 2) ** 2 * H * .5 - k * H * .25; break;
+            case "squeeze": x -= k * u * W * .25 * (1 - Math.min(1, w * w)); break;
+            case "inflate": x += k * u * (1 - Math.min(1, w * w)) * W * .2; y += k * w * uu * H * .2; break;
+            case "twist": { const r = Math.min(1, Math.hypot(u, w) / 1.414), a = k * Math.PI * .75 * (1 - r), c = Math.cos(a), s = Math.sin(a); const nx = x * c - y * s, ny = x * s + y * c; x = nx; y = ny; break; }
+          }
+          return vert ? fxP(cx - y, cy + x) : fxP(cx + x, cy + y);
+        };
+        const tol = Math.max(b.width, b.height) / 600, step = Math.max(b.width, b.height) / 90;
+        return fxEach(item, p => {
+          // points all along every edge (straight edges too), so the whole outline bends
+          const pts = [];
+          p.curves.forEach(cu => { const n = Math.max(2, Math.ceil(cu.length / step)); for (let i = 0; i < n; i++) { const loc = cu.getLocationAt(cu.length * i / n); if (loc) pts.push(loc.point); } });
+          if (!p.closed) pts.push(p.lastSegment.point);
+          const r = newPath(pts.map(map), p.closed);
+          r.simplify(tol);
+          return r;
+        });
+      }
+    }
+  };
+  const fxField = (key, [k, label, def, o]) => {
+    const val = (fxPrefs[key] || {})[k] ?? def;
+    return Array.isArray(o) ? `<div class="cx-row"><span class="cx-lbl">${tr(label)}</span>${sel("fx-" + k, val, o, label)}</div>`
+      : num("fx-" + k, val, Object.assign({ label: tr(label), wide: true }, o));
+  };
+  const fxPrefs = {};
+  const fxVals = key => {
+    const v = {};
+    FX[key].fields.forEach(([k, , def, o]) => { const el = $(`[data-k="fx-${k}"]`, dialog); v[k] = el ? (Array.isArray(o) ? el.value : +el.value) : def; if (!Array.isArray(o) && isNaN(v[k])) v[k] = def; });
+    return v;
+  };
+  async function fxOpen(key, preset) {
+    let list = cv.getObjects().filter(o => active().includes(o));
+    if (list.some(isText)) {
+      if (!(await ask(tr("Create outlines?"), tr("The text becomes shapes first, so the words can't be edited after this."), tr("Create Outlines")))) return;
+      await createOutlines(); list = cv.getObjects().filter(o => active().includes(o));
+    }
+    list = list.filter(editable);
+    if (!list.length) { toast(tr("Select a shape or path. Groups need ungrouping first.")); return; }
+    try { await ensurePaper(); } catch (e) { toast(tr("Couldn't load the shape tools. Check your connection.")); return; }
+    if (preset) fxPrefs[key] = Object.assign({}, fxPrefs[key], preset);
+    fxLive = { key, orig: list.map(o => ({ o, i: cv.getObjects().indexOf(o) })), made: [] };
+    openDialog(tr(FX[key].title), `<div class="cx-form">${FX[key].fields.map(f => fxField(key, f)).join("")}<p class="cx-note">${tr("The preview updates as you change the numbers.")}</p></div>`, [["Cancel", "fx-cancel"], ["OK", "fx-ok", true]], "is-fx");
+    fxPreview();
+  }
+  function fxPreview() {
+    if (!fxLive) return;
+    const { key, orig } = fxLive, v = fxVals(key);
+    fxPrefs[key] = v;
+    hist.busy++;
+    fxLive.made.forEach(x => cv.remove(x)); fxLive.made = [];
+    orig.forEach(({ o, i }) => {
+      if (cv.getObjects().includes(o)) cv.remove(o);
+      let res = null;
+      try { const item = paperOf(o); res = item && FX[key].run(item, v, o); } catch (e) { res = null; }
+      const objs = res ? fromPaper(res, styleOf(o), o.name || typeName(o)) : [];
+      if (!objs.length) { cv.insertAt(o, Math.min(i, cv.getObjects().length)); fxLive.made.push(o); return; }
+      objs.forEach((x, k) => { ["strokeAlign", "innerGlow", "outerGlow", "feather", "textWrap", "wrapOffset", "fillSw", "strokeSw", "shadow", "globalCompositeOperation"].forEach(p => { if (o[p] != null) x[p] = o[p]; }); applyToolState(x); cv.insertAt(x, Math.min(i + k, cv.getObjects().length)); fxLive.made.push(x); });
+    });
+    window.paper.project.clear();
+    hist.busy--;
+    cv.requestRenderAll();
+  }
+  function fxCancel() {
+    if (!fxLive) return;
+    const st = fxLive; fxLive = null;
+    hist.busy++;
+    st.made.forEach(x => cv.remove(x));
+    st.orig.forEach(({ o, i }) => { if (!cv.getObjects().includes(o)) cv.insertAt(o, Math.min(i, cv.getObjects().length)); });
+    hist.busy--;
+    reselect(st.orig.map(x => x.o)); cv.requestRenderAll();
+  }
+  function fxOk() {
+    if (!fxLive) return;
+    fxPreview();
+    const st = fxLive; fxLive = null;
+    closeDialog();
+    reselect(st.made); note(FX[st.key].title); changed(); refreshUI();
+  }
+  dialog.addEventListener("input", e => { if (fxLive && (e.target.dataset.k || "").startsWith("fx-")) fxPreview(); });
+  dialog.addEventListener("change", e => { if (fxLive && (e.target.dataset.k || "").startsWith("fx-")) fxPreview(); });
+
+  // --- Glows and feather are drawn live, so they stay editable
+  ["innerGlow", "outerGlow", "feather"].forEach(k => { [F.Object, F.Rect, F.Ellipse, F.Circle, F.Triangle, F.Polygon, F.Polyline, F.Path, F.Group, F.Image, F.Text, F.IText, F.Textbox].forEach(C => { if (C && C.prototype.cacheProperties && !C.prototype.cacheProperties.includes(k)) C.prototype.cacheProperties = C.prototype.cacheProperties.concat(k); }); });
+  const devScale = ctx => { const m = ctx.getTransform(); return Math.hypot(m.a, m.b) || 1; };
+  const canFilter = (() => { try { return "filter" in document.createElement("canvas").getContext("2d"); } catch (e) { return false; } })();
+  {
+    const paintOrder = F.Object.prototype._renderPaintInOrder;
+    F.Object.prototype._renderPaintInOrder = function (ctx) {
+      paintOrder.call(this, ctx);
+      const g = this.innerGlow; if (!g || !g.b) return;
+      ctx.save();
+      ctx.clip(this.fillRule === "evenodd" ? "evenodd" : "nonzero");
+      const s = devScale(ctx);
+      ctx.strokeStyle = g.c || "#ffffff"; ctx.globalAlpha *= g.a ?? .8; ctx.lineJoin = "round"; ctx.setLineDash([]);
+      if (canFilter) { ctx.filter = `blur(${(g.b * s) / 2.2}px)`; ctx.lineWidth = g.b * 1.6; ctx.stroke(); }
+      else { ctx.shadowColor = g.c || "#ffffff"; ctx.shadowBlur = g.b * s; ctx.lineWidth = Math.max(1, g.b * .25); ctx.stroke(); }
+      ctx.restore();
+    };
+    const drawObj = F.Object.prototype.drawObject, drawCache = F.Object.prototype.drawCacheOnCanvas;
+    const withFx = function (orig, ctx, forClipping, extra) {
+      if (forClipping) return orig.call(this, ctx, forClipping, extra);
+      const og = this.outerGlow, f = this.feather;
+      if (og && og.b) {
+        ctx.save();
+        const s = devScale(ctx) / (this.canvas && this.canvas.getRetinaScaling ? 1 : 1);
+        ctx.shadowColor = new F.Color(og.c || "#ffd400").setAlpha(og.a ?? .9).toRgba(); ctx.shadowBlur = og.b * s; ctx.shadowOffsetX = ctx.shadowOffsetY = 0;
+        if (f && canFilter) ctx.filter = `blur(${(f * s) / 2}px)`;
+        orig.call(this, ctx, forClipping, extra);
+        ctx.restore();
+      }
+      if (f && canFilter) { ctx.save(); ctx.filter = `blur(${(f * devScale(ctx)) / 2}px)`; orig.call(this, ctx, forClipping, extra); ctx.restore(); return; }
+      return orig.call(this, ctx, forClipping, extra);
+    };
+    F.Object.prototype.drawObject = function (ctx, forClipping) { return withFx.call(this, drawObj, ctx, forClipping); };
+    F.Object.prototype.drawCacheOnCanvas = function (ctx) { return withFx.call(this, drawCache, ctx, false); };
+    // a soft edge needs room around the cached picture
+    const cacheDims = F.Object.prototype._getCacheCanvasDimensions;
+    F.Object.prototype._getCacheCanvasDimensions = function () {
+      const d = cacheDims.call(this);
+      if (!this.feather) return d;
+      const pad = this.feather * 3;
+      return Object.assign({}, d, { width: d.width + pad * d.zoomX, height: d.height + pad * d.zoomY });
+    };
+  }
+  function glowDialog(kind) {
+    const list = active(); if (!list.length) { toast(tr("Select something first.")); return; }
+    const o = list[0], g = kind === "feather" ? null : o[kind] || { c: kind === "innerGlow" ? "#ffffff" : "#ffd400", b: kind === "innerGlow" ? 16 : 24, a: kind === "innerGlow" ? .65 : .9 };
+    const title = kind === "innerGlow" ? "Inner Glow" : kind === "outerGlow" ? "Outer Glow" : "Feather";
+    fxGlow = { kind, list, before: list.map(x => x[kind] ? Object.assign({}, x[kind]) : x[kind]) };
+    openDialog(tr(title), kind === "feather"
+      ? `<div class="cx-form">${num("gl-b", o.feather || 12, { label: tr("Feather radius"), unit: "px", min: 0, wide: true, d: 0 })}<p class="cx-note">${tr("Softens the edges. Shows on screen and in PNG and JPG exports.")}</p></div>`
+      : `<div class="cx-form"><div class="cx-row"><span class="cx-lbl">${tr("Colour")}</span>${swatchIn("gl-c", g.c)}</div>${num("gl-b", g.b, { label: tr("Blur"), unit: "px", min: 0, wide: true, d: 0 })}${num("gl-a", round((g.a ?? .9) * 100), { label: tr("Opacity"), unit: "%", min: 0, max: 100, wide: true, d: 0 })}<p class="cx-note">${tr("Shows on screen and in PNG and JPG exports.")}</p></div>`,
+      [["Remove", "glow-remove"], ["Cancel", "glow-cancel"], ["OK", "glow-ok", true]], "is-fx");
+    glowPreview();
+  }
+  function glowPreview() {
+    if (!fxGlow) return;
+    const val = k => { const el = $(`[data-k="gl-${k}"]`, dialog); return el ? (el.type === "color" ? pickVal(el) : +el.value) : null; };
+    fxGlow.list.forEach(x => {
+      if (fxGlow.kind === "feather") x.feather = Math.max(0, val("b") || 0) || null;
+      else x[fxGlow.kind] = { c: val("c") || "#ffffff", b: Math.max(0, val("b") || 0), a: clamp((val("a") ?? 90) / 100, 0, 1) };
+      x.dirty = true;
+    });
+    cv.requestRenderAll();
+  }
+  function glowEnd(how) {
+    if (!fxGlow) return;
+    const st = fxGlow; fxGlow = null;
+    if (how === "cancel") st.list.forEach((x, i) => { x[st.kind] = st.before[i]; x.dirty = true; });
+    if (how === "remove") st.list.forEach(x => { x[st.kind] = null; x.dirty = true; });
+    closeDialog(); cv.requestRenderAll();
+    if (how !== "cancel") { note(st.kind === "feather" ? "Feather" : st.kind === "innerGlow" ? "Inner Glow" : "Outer Glow"); changed(); }
+    refreshUI();
+  }
+  dialog.addEventListener("input", e => { if (fxGlow && (e.target.dataset.k || "").startsWith("gl-")) glowPreview(); });
+
+  // --- Pattern fills: tiles drawn in the fill colour, saved with the design
+  const PATTERNS = [
+    ["Stripes", (x, s, c) => { x.fillStyle = c; x.fillRect(0, 0, s, s / 2); }],
+    ["Diagonal", (x, s, c) => { x.strokeStyle = c; x.lineWidth = s / 5; x.beginPath(); for (let i = -1; i <= 1; i++) { x.moveTo(i * s, s); x.lineTo(i * s + s, 0); } x.stroke(); }],
+    ["Dots", (x, s, c) => { x.fillStyle = c; x.beginPath(); x.arc(s / 2, s / 2, s / 5, 0, Math.PI * 2); x.fill(); }],
+    ["Grid", (x, s, c) => { x.fillStyle = c; x.fillRect(0, 0, s, s / 10); x.fillRect(0, 0, s / 10, s); }],
+    ["Checker", (x, s, c) => { x.fillStyle = c; x.fillRect(0, 0, s / 2, s / 2); x.fillRect(s / 2, s / 2, s / 2, s / 2); }],
+    ["Cross-hatch", (x, s, c) => { x.strokeStyle = c; x.lineWidth = s / 9; x.beginPath(); x.moveTo(0, 0); x.lineTo(s, s); x.moveTo(s, 0); x.lineTo(0, s); x.stroke(); }],
+    ["Waves", (x, s, c) => { x.strokeStyle = c; x.lineWidth = s / 8; x.beginPath(); x.moveTo(0, s / 2); x.bezierCurveTo(s / 4, s * .15, s / 4, s * .15, s / 2, s / 2); x.bezierCurveTo(s * .75, s * .85, s * .75, s * .85, s, s / 2); x.stroke(); }],
+    ["Triangles", (x, s, c) => { x.fillStyle = c; x.beginPath(); x.moveTo(s / 2, s * .15); x.lineTo(s * .88, s * .85); x.lineTo(s * .12, s * .85); x.closePath(); x.fill(); }]
+  ];
+  const isPattern = c => !!(c && typeof c === "object" && c.source && !c.colorStops);
+  const patternUrl = (i, col, bg) => {
+    const s = 48, cnv = document.createElement("canvas"); cnv.width = cnv.height = s;
+    const x = cnv.getContext("2d"); if (bg) { x.fillStyle = bg; x.fillRect(0, 0, s, s); }
+    PATTERNS[i][1](x, s, col); return cnv.toDataURL("image/png");
+  };
+  function usePattern(i) {
+    const cur = firstOf("fill"), col = toHex(isGrad(cur) ? cur.colorStops[0].color : cur) || "#111111";
+    F.util.loadImage(patternUrl(i, col === "#ffffff" ? "#111111" : col), img => {
+      if (!img) return;
+      const pat = new F.Pattern({ source: img, repeat: "repeat", patternTransform: [.5, 0, 0, .5, 0, 0] });
+      const was = paint.focus; paint.focus = "fill"; setPaint("fill", pat); paint.focus = was; refreshUI();
+    });
+  }
+  const patRow = () => `<div class="cx-pop-title">${tr("Patterns")}</div><div class="cx-swatches">${PATTERNS.map(([n], i) => `<button type="button" class="is-pattern" style="--c:url('${patternUrl(i, "#9aa0a6", "#2a2a2a")}') center/12px" data-pattern="${i}" aria-label="${tr(n)}" data-tip="${tr(n)}"></button>`).join("")}</div>`;
+
+  // --- Symbols: save artwork once, place it many times, edit one and the rest follow
+  doc.symbols = doc.symbols || [];
+  const symbolById = id => doc.symbols.find(s => s.id === id);
+  const baseJson = o => { const j = o.toObject(PROPS); Object.assign(j, { scaleX: 1, scaleY: 1, angle: 0, flipX: false, flipY: false, skewX: 0, skewY: 0, left: 0, top: 0, symbolId: undefined }); delete j.symbolId; return j; };
+  const enliven = j => new Promise(res => F.util.enlivenObjects([j], objs => res(objs[0])));
+  async function newSymbol() {
+    const list = cv.getObjects().filter(o => active().includes(o));
+    if (!list.length) { toast(tr("Select the artwork to make into a symbol.")); return; }
+    hist.busy++;
+    cv.discardActiveObject();
+    const at = lowIndex(list);
+    let g = list.length === 1 && list[0].type === "group" && !list[0].clipPath ? list[0] : new F.ActiveSelection(list, { canvas: cv }).toGroup();
+    if (list.length > 1) cv.moveTo(g, at);
+    const sym = { id: "y" + Date.now().toString(36), name: tr("Symbol") + " " + (doc.symbols.length + 1), json: null };
+    g.symbolId = sym.id; g.name = sym.name; sym.json = baseJson(g); sym.thumb = symThumb(g); doc.symbols.push(sym);
+    applyToolState(g);
+    hist.busy--;
+    cv.setActiveObject(g); note("New Symbol"); changed(); refreshUI();
+    toast(tr("Saved as a symbol. Double-click it to edit; every copy updates."));
+  }
+  async function placeSymbol(id) {
+    const sym = symbolById(id); if (!sym) return;
+    const o = await enliven(sym.json); if (!o) return;
+    o.symbolId = sym.id; o.name = sym.name;
+    const a = ab(); o.setPositionByOrigin(new F.Point(a.x + a.w / 2, a.y + a.h / 2), "center", "center");
+    applyToolState(o); cv.add(o); cv.setActiveObject(o); closeDialog(); refreshUI();
+  }
+  async function redefineSymbol(g) {
+    const sym = symbolById(g.symbolId); if (!sym) return;
+    sym.json = baseJson(g); sym.thumb = symThumb(g);
+    const others = cv.getObjects().filter(o => o !== g && o.symbolId === sym.id);
+    hist.busy++;
+    for (const old of others) {
+      const n = await enliven(sym.json); if (!n) continue;
+      n.set({ scaleX: old.scaleX, scaleY: old.scaleY, angle: old.angle, flipX: old.flipX, flipY: old.flipY, opacity: old.opacity });
+      n.symbolId = sym.id; n.name = old.name || sym.name;
+      n.setPositionByOrigin(old.getCenterPoint(), "center", "center");
+      const i = cv.getObjects().indexOf(old); cv.remove(old); applyToolState(n); cv.insertAt(n, i);
+    }
+    hist.busy--;
+    cv.requestRenderAll(); note("Edit Symbol"); changed();
+    if (others.length) toast(tr("Updated every copy of the symbol."));
+  }
+  function symbolsDialog() {
+    const sel1 = cv.getActiveObject();
+    openDialog(tr("Symbols"), `<div class="cx-form">
+      ${doc.symbols.length ? `<div class="cx-symgrid">${doc.symbols.map(s => `<div class="cx-sym"><button type="button" class="cx-symthumb" data-act="sym-place:${s.id}" aria-label="${tr("Place")}">${s.thumb ? `<img src="${s.thumb}" alt="">` : ui("layers")}</button><input class="cx-text" data-symname="${s.id}" value="${esc(s.name)}" aria-label="${tr("Symbol name")}" spellcheck="false"><div class="cx-symacts"><button type="button" class="cx-btn" data-act="sym-place:${s.id}">${tr("Place")}</button><button type="button" class="cx-ib" data-act="sym-del:${s.id}" aria-label="${tr("Delete")}" data-tip="${tr("Delete")}">${ui("trash")}</button></div></div>`).join("")}</div>`
+        : `<p class="cx-note">${tr("No symbols yet. Select some artwork and choose New Symbol.")}</p>`}
+      <button type="button" class="cx-btn" data-act="sym-new"${sel1 ? "" : " disabled"}>${ui("plus")}<span>${tr("New Symbol from Selection")}</span></button>
+      <p class="cx-note">${tr("Double-click a placed symbol to edit it. When you finish, every copy updates.")}</p></div>`, [["Done", "close-dialog", true]]);
+  }
+  dialog.addEventListener("input", e => { if (e.target.dataset.symname) { const s = symbolById(e.target.dataset.symname); if (s) s.name = e.target.value; } });
+  dialog.addEventListener("change", e => { if (e.target.dataset.symname) { note("Rename Symbol"); changed(); } });
+  const symThumb = o => { try { return o.toDataURL({ format: "png", multiplier: Math.min(2, 96 / Math.max(o.getScaledWidth(), o.getScaledHeight(), 1)) }); } catch (e) { return ""; } };
+
+  function g3Act(name, arg) {
+    switch (name) {
+      case "fxp": fxOpen(arg); return true;
+      case "warp": fxOpen("warp", arg ? { style: arg } : null); return true;
+      case "fx-cancel": fxCancel(); closeDialog(); return true;
+      case "fx-ok": fxOk(); return true;
+      case "glow": glowDialog(arg); return true;
+      case "glow-ok": glowEnd("ok"); return true;
+      case "glow-cancel": glowEnd("cancel"); return true;
+      case "glow-remove": glowEnd("remove"); return true;
+      case "fx-clear": active().forEach(x => { x.innerGlow = x.outerGlow = x.feather = null; x.dirty = true; }); cv.requestRenderAll(); note("Clear Appearance"); changed(); return true;
+      case "pattern": closePop(); usePattern(+arg); return true;
+      case "pattern-scale": return true;
+      case "sym-new": closeDialog(); newSymbol(); return true;
+      case "sym-place": placeSymbol(arg); return true;
+      case "sym-del": {
+        doc.symbols = doc.symbols.filter(s => s.id !== arg);
+        cv.getObjects().forEach(o => { if (o.symbolId === arg) o.symbolId = null; });
+        note("Delete Symbol"); changed(); symbolsDialog(); return true;
+      }
+      case "symbols": doc.symbols.forEach(s => { if (!s.thumb) { const inst = cv.getObjects().find(o => o.symbolId === s.id); if (inst) s.thumb = symThumb(inst); } }); symbolsDialog(); return true;
+      case "sym-break": active().forEach(o => { o.symbolId = null; }); note("Break Link to Symbol"); changed(); refreshUI(); return true;
       default: return false;
     }
   }
@@ -4523,7 +4901,7 @@ window.DSCanvas = function (kit) {
   function enterIso(g) {
     if (!g || g.type !== "group" || g.clipPath || g.locked || iso) return;
     const index = cv.getObjects().indexOf(g);
-    const props = { name: g.name, opacity: g.opacity, shadow: g.shadow, globalCompositeOperation: g.globalCompositeOperation, kind: g.kind };
+    const props = { name: g.name, opacity: g.opacity, shadow: g.shadow, globalCompositeOperation: g.globalCompositeOperation, kind: g.kind, symbolId: g.symbolId, innerGlow: g.innerGlow, outerGlow: g.outerGlow, feather: g.feather };
     hist.busy++;
     cv.setActiveObject(g);
     const s = g.toActiveSelection(), members = s.getObjects().slice();
@@ -4556,7 +4934,8 @@ window.DSCanvas = function (kit) {
     hist.busy--;
     if (g) cv.setActiveObject(g);
     cv.requestRenderAll();
-    if (st.edited) { note("Edit Group"); changed(); }
+    if (st.edited && g && g.symbolId) redefineSymbol(g);
+    else if (st.edited) { note("Edit Group"); changed(); }
     refreshUI();
   }
   cv.on("object:added", e => { if (iso && e.target && !e.target.group) { iso.set.add(e.target); if (!hist.busy) iso.edited = true; } });
@@ -4791,7 +5170,7 @@ window.DSCanvas = function (kit) {
       case "default-paint": defaultPaint(); break;
       case "brief-start": startBrief(); break;
       case "brief-next": briefPick = (briefPick + 1 + Math.floor(Math.random() * (BRIEFS.length - 1))) % BRIEFS.length; renderLeft(); break;
-      default: if (!illoAct(name, arg) && !g2Act(name, arg)) phoneAct(name, arg); break;
+      default: if (!illoAct(name, arg) && !g2Act(name, arg) && !g3Act(name, arg)) phoneAct(name, arg); break;
     }
   }
   function toast(msg) {

@@ -5966,3 +5966,11 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
 .cx-swatches button.is-add svg { width: 14px; height: 14px; }
 .cx-gsws { display: grid; gap: 8px; }
 .cx-gsw-row { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
+
+/* Playground effect dialogs preview live, so the artwork behind stays clear */
+.cx-modal:has(> .cx-dialog.is-fx) { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; place-items: center end; pointer-events: none; }
+.cx-modal:has(> .cx-dialog.is-fx) > .cx-dialog { pointer-events: auto; width: min(340px, 100%); margin-right: 300px; }
+@media (max-width: 899.98px) {
+  .cx-modal:has(> .cx-dialog.is-fx) { place-items: end center; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); }
+  .cx-modal:has(> .cx-dialog.is-fx) > .cx-dialog { width: 100%; margin: 0; }
+}
