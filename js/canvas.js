@@ -40,6 +40,8 @@ window.DSCanvas = function (kit) {
      ===================================================================== */
   // Custom glyphs Phosphor has no match for; everything else comes from js/ui-icons.js
   const UI = {
+    "pf-divide": '<rect x="3" y="3" width="12" height="12" rx="1.5"/><rect x="9" y="9" width="12" height="12" rx="1.5"/><path d="M9 9h6v6H9z" fill="currentColor" stroke="none"/>',
+    "pf-minusback": '<rect x="3" y="3" width="12" height="12" rx="1.5" stroke-dasharray="2.2 2"/><path d="M15 9h6v12H9v-6h6z" fill="currentColor" stroke="none"/>',
     none: '<path d="M5 19 19 5" stroke="#ff453a" stroke-width="2.2"/>',
     guides: '<path d="M8 3v18M3 15h18" stroke-dasharray="3 2"/>',
     "add-anchor": '<path d="M3 20C6 13 11 10 18 10"/><rect x="7.5" y="11.5" width="4" height="4" fill="currentColor" stroke="none"/><path d="M18 2.5v5M15.5 5h5"/>',
@@ -193,24 +195,24 @@ window.DSCanvas = function (kit) {
       ["Export…", "mod+shift+E", "export"], ["Export All Artboards (PNG)", "", "export-all"], ["Copy as PNG", "mod+shift+C", "copy-png"], ["Copy SVG Code", "", "copy-svg"], "-",
       ["Document Setup…", "mod+alt+P", "doc-setup"]]],
     ["Edit", [["Undo", "mod+Z", "undo"], ["Redo", "mod+shift+Z", "redo"], "-", ["Cut", "mod+X", "cut"], ["Copy", "mod+C", "copy"], ["Paste", "mod+V", "paste"],
-      ["Paste in Place", "mod+shift+V", "paste-in-place"], ["Duplicate", "mod+D", "duplicate"], ["Delete", "Del", "delete"], "-",
+      ["Paste in Place", "mod+shift+V", "paste-in-place"], ["Paste in Front", "mod+F", "paste-front"], ["Paste in Back", "mod+B", "paste-back"], ["Duplicate", "mod+D", "duplicate"], ["Delete", "Del", "delete"], "-",
       ["Select All", "mod+A", "select-all"], ["Deselect", "mod+shift+A", "deselect"], ["Select Inverse", "", "select-inverse"],
-      ["Select Same", [["Fill Colour", "", "same:fill"], ["Stroke Colour", "", "same:stroke"], ["Font", "", "same:font"]]], "-",
+      ["Select Same", [["Fill & Stroke", "", "same:look"], ["Fill Colour", "", "same:fill"], ["Stroke Colour", "", "same:stroke"], ["Stroke Weight", "", "same:strokeWidth"], ["Opacity", "", "same:opacity"], ["Font", "", "same:font"], ["Object Type", "", "same:type"]]], "-",
       ["Preferences…", "mod+,", "prefs"]]],
-    ["Object", [["Transform", [["Flip Horizontal", "shift+H", "flip-h"], ["Flip Vertical", "shift+V", "flip-v"], ["Reset Rotation", "", "reset-rot"], ["Reset Size", "", "reset-scale"], ["Lock Proportions", "", "ratio"]]],
+    ["Object", [["Transform", [["Transform Again", "mod+D", "transform-again"], ["Transform Each…", "mod+alt+shift+D", "transform-each"], "-", ["Flip Horizontal", "shift+H", "flip-h"], ["Flip Vertical", "shift+V", "flip-v"], ["Reset Rotation", "", "reset-rot"], ["Reset Size", "", "reset-scale"], ["Lock Proportions", "", "ratio"]]],
       ["Arrange", [["Bring to Front", "mod+shift+]", "front"], ["Bring Forward", "mod+]", "forward"], ["Send Backward", "mod+[", "backward"], ["Send to Back", "mod+shift+[", "back"]]],
-      ["Align", [["Left", "", "align:left"], ["Horizontal Centre", "", "align:center"], ["Right", "", "align:right"], ["Top", "", "align:top"], ["Vertical Centre", "", "align:middle"], ["Bottom", "", "align:bottom"], "-", ["Distribute Horizontally", "", "dist:h"], ["Distribute Vertically", "", "dist:v"]]],
-      ["Combine Shapes", [["Union", "", "bool:unite"], ["Subtract", "", "bool:subtract"], ["Intersect", "", "bool:intersect"], ["Exclude", "", "bool:exclude"]]],
-      ["Path", [["Join", "mod+J", "join"], ["Simplify", "", "simplify"], "-", ["Add Anchor Points", "", "tool:add-anchor"], ["Cut at Point", "", "tool:scissors"]]],
+      ["Align", [["Left", "", "align:left"], ["Horizontal Centre", "", "align:center"], ["Right", "", "align:right"], ["Top", "", "align:top"], ["Vertical Centre", "", "align:middle"], ["Bottom", "", "align:bottom"], "-", ["Distribute Horizontally", "", "dist:h"], ["Distribute Vertically", "", "dist:v"], "-", ["Align to Artboard", "", "toggle:alignAB", "alignAB"]]],
+      ["Combine Shapes", [["Union", "", "bool:unite"], ["Subtract", "", "bool:subtract"], ["Intersect", "", "bool:intersect"], ["Exclude", "", "bool:exclude"], "-", ["Divide", "", "divide"], ["Minus Back", "", "minus-back"]]],
+      ["Path", [["Join", "mod+J", "join"], ["Simplify", "", "simplify"], "-", ["Offset Path…", "", "offset-path"], ["Outline Stroke", "", "outline-stroke"], "-", ["Add Anchor Points", "", "tool:add-anchor"], ["Cut at Point", "", "tool:scissors"]]],
       ["Blend", [["Make Blend…", "mod+alt+B", "blend"]]],
       ["Crop Image", "", "crop-image"],
-      "-", ["Group", "mod+G", "group"], ["Ungroup", "mod+shift+G", "ungroup"], ["Make Clipping Mask", "mod+7", "mask"], ["Release Clipping Mask", "mod+alt+7", "unmask"], "-",
+      "-", ["Group", "mod+G", "group"], ["Ungroup", "mod+shift+G", "ungroup"], ["Edit Inside Group", "", "iso"], ["Make Clipping Mask", "mod+7", "mask"], ["Release Clipping Mask", "mod+alt+7", "unmask"], "-",
       ["Repeat Grid…", "", "repeat"], ["Recolour Artwork…", "", "recolor"], ["Expand to Editable Path", "", "expand"], "-",
       ["Lock Selection", "mod+2", "lock"], ["Unlock All", "mod+alt+2", "unlock-all"], ["Hide Selection", "mod+3", "hide"], ["Show All", "mod+alt+3", "show-all"], "-",
       ["Artboards", [["New Artboard", "", "ab-new"], ["Duplicate Artboard", "", "ab-dup"], ["Fit to Artwork Bounds", "", "ab-fit"], ["Delete Artboard", "", "ab-delete"]]]]],
     ["Text", [["Change Case", [["UPPERCASE", "", "case:upper"], ["lowercase", "", "case:lower"], ["Title Case", "", "case:title"], ["Sentence case", "", "case:sentence"]]],
       ["Paragraph", [["Align Left", "", "talign:left"], ["Align Centre", "", "talign:center"], ["Align Right", "", "talign:right"], ["Justify", "", "talign:justify"]]], "-",
-      ["Fill With Placeholder Text", "", "lorem"], ["Font Pairs", "", "assets:text"]]],
+      ["Create Outlines", "mod+shift+O", "outline-text"], "-", ["Fill With Placeholder Text", "", "lorem"], ["Font Pairs", "", "assets:text"]]],
     ["Effect", [["Drop Shadow", "", "fx:shadow"], ["Remove Drop Shadow", "", "fx:noshadow"], "-",
       ["Image", [["Black and White", "", "fx:gray"], ["Sepia", "", "fx:sepia"], ["Invert", "", "fx:invert"], ["Blur", "", "fx:blur"], ["Clear Image Effects", "", "fx:clear"]]]]],
     ["View", [["Zoom In", "mod+=", "zoom-in"], ["Zoom Out", "mod+-", "zoom-out"], ["Zoom to Fit", "shift+1", "fit-all"], ["Zoom to Artboard", "shift+2", "fit"], ["Zoom to Selection", "shift+3", "fit-sel"], ["Actual Size", "mod+1", "actual"], "-",
@@ -262,6 +264,7 @@ window.DSCanvas = function (kit) {
         <div class="cx-panel-body" data-rbody></div>
       </aside>
       <nav class="cx-dock" data-dock aria-label="Tools">
+        <button type="button" class="cx-tool cx-alltools" data-act="all-tools" aria-label="All tools" data-tip="All tools">${ui("grid")}<span>All</span></button><span class="cx-dock-sep cx-alltools-sep"></span>
         ${TOOL_GROUPS.map(g => (g === "|" ? `<span class="cx-dock-sep"></span>` : dockBtn(g))).join("")}
         <span class="cx-dock-sep"></span>
         <div class="cx-paint" data-paint data-cp-side data-tip="Fill and stroke · X switches">
@@ -375,6 +378,7 @@ window.DSCanvas = function (kit) {
   });
   cv.on("mouse:up", () => { cv.uniformScaling = false; });
 
+  if (/[?&]cxdebug\b/.test(location.search)) window.__cx = { cv, act: (...x) => act(...x), get iso() { return iso; }, get keyObj() { return keyObj; }, get lastTx() { return lastTx; }, addText: k => addText(k) };
   // Rotate, Scale, Reflect and Shear work on what's already selected: a click must not drop it
   const keepSelection = cv._shouldClearSelection.bind(cv);
   cv._shouldClearSelection = (e, target) => (["rotate", "scale", "reflect", "shear"].includes(tool) ? false : keepSelection(e, target));
@@ -382,7 +386,7 @@ window.DSCanvas = function (kit) {
   /* ---------- Document state ---------- */
   const GUIDE = "#24c1ff", SMART = "#ff3fa4";
   const doc = { name: tr("Untitled design"), artboards: [], active: 0, guides: { v: [], h: [] } };
-  const view = { rulers: true, smart: true, guides: true, lockGuides: false, grid: false, snapGrid: false, pixel: true, names: true, mini: true, light: false, hideUI: false };
+  const view = { alignAB: false, rulers: true, smart: true, guides: true, lockGuides: false, grid: false, snapGrid: false, pixel: true, names: true, mini: true, light: false, hideUI: false };
   const prefs = { nudge: 1, scaleStrokes: false, gridSize: 20, brush: 24 };
   const DEFAULT_PAINT = { fill: "#1f7aff", stroke: null, strokeWidth: 2 };
   const paint = Object.assign({ focus: "fill" }, DEFAULT_PAINT);
@@ -999,6 +1003,7 @@ window.DSCanvas = function (kit) {
     let d;
     try { d = typeof s === "string" ? JSON.parse(s) : s; } catch (e) { return Promise.reject(e); }
     if (!d || !d.canvas) return Promise.reject(new Error("not a design"));
+    if (iso) exitIso(true);
     hist.busy++;
     doc.name = d.name || tr("Untitled design");
     nameIn.value = doc.name;
@@ -1110,7 +1115,8 @@ window.DSCanvas = function (kit) {
     cv.discardActiveObject();
     const boxes = list.map(o => o.getBoundingRect(true, true));
     const a = ab();
-    const ref = multi ? boxes.reduce((p, b) => {
+    const ki = keyObj ? list.indexOf(keyObj) : -1;
+    const ref = multi && view.alignAB ? { left: a.x, top: a.y, width: a.w, height: a.h } : multi && ki > -1 ? boxes[ki] : multi ? boxes.reduce((p, b) => {
       const l = Math.min(p.left, b.left), t = Math.min(p.top, b.top);
       return { left: l, top: t, width: Math.max(p.left + p.width, b.left + b.width) - l, height: Math.max(p.top + p.height, b.top + b.height) - t };
     }) : { left: a.x, top: a.y, width: a.w, height: a.h };
@@ -2400,7 +2406,7 @@ window.DSCanvas = function (kit) {
     if (tool === "pen" && pen) { finishPen(false); return; }
     if (tool === "curvature" && curv) { curv.pts.pop(); finishCurv(false); return; }
     const t = opt.target;
-    if (tool === "select" && t && t.type === "group" && t.kind !== "icon") toast(tr(t.clipPath ? "Release the mask to edit what's inside." : "Ungroup to edit what's inside."));
+    if (tool === "select" && t && t.type === "group" && t.clipPath) toast(tr("Release the mask to edit what's inside."));
     if (tool === "select" && t && t.kind === "vector") setTool("direct");
   });
   stage.addEventListener("pointerleave", () => { mouseScreen = null; drawRulers(); });
@@ -2609,7 +2615,8 @@ window.DSCanvas = function (kit) {
     ["top", "al-top", "Align Top"], ["middle", "al-middle", "Align Vertical Centres"], ["bottom", "al-bottom", "Align Bottom"]];
   const alignRow = () => `<div class="cx-iconrow">${ALIGN6.map(([v, ic, l]) => `<button type="button" class="cx-ib" data-set="align" data-v="${v}" aria-label="${l}" data-tip="${l}">${ui(ic)}</button>`).join("")}</div>`;
   const BOOLS = [["unite", "union", "Union"], ["subtract", "subtract", "Subtract"], ["intersect", "intersect", "Intersect"], ["exclude", "exclude", "Exclude"]];
-  const boolRow = () => BOOLS.map(([op, ic, l]) => `<button type="button" class="cx-ib" data-act="bool:${op}" aria-label="${l}" data-tip="${l}">${ui(ic)}</button>`).join("");
+  const boolRow = () => BOOLS.map(([op, ic, l]) => `<button type="button" class="cx-ib" data-act="bool:${op}" aria-label="${l}" data-tip="${l}">${ui(ic)}</button>`).join("")
+    + [["divide", "pf-divide", "Divide"], ["minus-back", "pf-minusback", "Minus Back"]].map(([a, ic, l]) => `<button type="button" class="cx-ib" data-act="${a}" aria-label="${l}" data-tip="${l}">${ui(ic)}</button>`).join("");
   const fontBtn = o => `<button type="button" class="cx-fontbtn" data-act="font-menu" style="font-family:'${esc(o.fontFamily)}'"><span>${esc(o.fontFamily)}</span>${ui("chev")}</button>`;
   const paintRow = (label, k, c) => `
     <div class="cx-paintrow">
@@ -2928,6 +2935,74 @@ window.DSCanvas = function (kit) {
     $("[data-presentlabel]", root).textContent = `${doc.active + 1} / ${doc.artboards.length} · ${a.name}`;
   };
 
+
+  /* ---------- Phones: a labelled action bar for what's selected, and a sheet with every tool by name ---------- */
+  const actBar = document.createElement("div");
+  actBar.className = "cx-actbar"; actBar.hidden = true; actBar.setAttribute("role", "toolbar"); actBar.setAttribute("aria-label", "Actions");
+  body.appendChild(actBar);
+  const chip = (a, ic, l, on) => `<button type="button" class="cx-chip${on ? " is-on" : ""}" data-act="${a}">${ui(ic)}<span>${tr(l)}</span></button>`;
+  function renderActBar() {
+    const o = cv.getActiveObject();
+    const show = innerWidth < 900 && !!o && !present && !pen && !curv && !o.isEditing && !root.classList.contains("show-right") && !root.classList.contains("show-left");
+    actBar.hidden = !show;
+    if (!show) return;
+    const k = kindOf(o), c = [chip("edit-sheet", "panels", "Edit")];
+    if (k === "multi") c.push(chip("group", "group", "Group"), chip("chips:combine", "union", "Combine"), chip("chips:align", "al-left", "Align"), chip("transform-each", "shuffle", "Transform Each"));
+    if (k === "group") c.push(chip("iso", "edit", "Edit Inside"), chip("ungroup", "ungroup", "Ungroup"));
+    if (k === "masked") c.push(chip("unmask", "mask", "Release Mask"));
+    if (k === "text") c.push(chip("outline-text", "vector", "Create Outlines"));
+    if (k === "image") c.push(chip("crop-image", "crop", "Crop"), chip("replace-image", "replace", "Replace"), chip("chips:imagefx", "magic", "Effects"));
+    if (k === "shape" || k === "path") {
+      c.push(chip("tool:direct", "direct", "Edit Points"), chip("offset-path", "expand", "Offset Path"));
+      if (o.stroke && o.strokeWidth > 0) c.push(chip("outline-stroke", "pen-tool", "Outline Stroke"));
+      c.push(chip("chips:fx", "magic", "Effects"));
+    }
+    c.push(chip("duplicate", "copy", "Duplicate"), chip("flip-h", "flip-h", "Flip"), chip("chips:arrange", "front", "Arrange"));
+    if (k !== "multi") c.push(chip("chips:align", "al-center", "Align"));
+    c.push(chip("ratio", "link", "Keep Proportions", ratioLocked(o)), chip("lock", o.locked ? "unlock" : "lock", o.locked ? "Unlock" : "Lock"), chip("delete", "trash", "Delete"), chip("more-sheet", "more", "More"));
+    actBar.innerHTML = c.join("");
+    const R = root.getBoundingClientRect(), d = dock.getBoundingClientRect();
+    actBar.style.bottom = Math.max(8, R.bottom - d.top + 8) + "px";
+  }
+  const menuOf = (menu, sub) => { const m = MENUS.find(x => x[0] === menu); const items = m ? m[1] : []; if (!sub) return items; const it = items.find(x => Array.isArray(x) && x[0] === sub); return it ? it[1] : []; };
+  function openSheet(html) {
+    closeMenus();
+    menuPop.innerHTML = html; menuPop.dataset.mode = "sheet"; menuPop.hidden = false;
+    menuPop.classList.add("is-sheet"); menuPop.style.left = menuPop.style.top = "";
+  }
+  const CHIP_MENUS = {
+    combine: () => [...BOOLS.map(([op, , l]) => [l, "", "bool:" + op]), "-", ["Divide", "", "divide"], ["Minus Back", "", "minus-back"]],
+    align: () => menuOf("Object", "Align"), arrange: () => menuOf("Object", "Arrange"),
+    fx: () => menuOf("Effect").filter(x => !(Array.isArray(x) && x[0] === "Image")), imagefx: () => menuOf("Effect", "Image")
+  };
+  const TOOL_HEADS = { select: "Select", artboard: "Artboards", pen: "Pen", rect: "Shapes", line: "Lines", pencil: "Draw", type: "Type", eraser: "Cut and erase", rotate: "Transform", reflect: "Transform", shapebuilder: "Build", eyedropper: "Paint", gradient: "Paint", hand: "View" };
+  function allToolsSheet() {
+    const groups = TOOL_GROUPS.filter(g => g !== "|");
+    let last = "";
+    const body2 = groups.map(g => {
+      const head = TOOL_HEADS[g[0][0]] || "";
+      const h = head && head !== last ? `<h4>${tr(head)}</h4>` : ""; if (head) last = head;
+      return h + `<div class="cx-tgrid">${g.map(([id, name]) => `<button type="button" data-fly="${id}"${id === tool ? ' class="is-on"' : ""}>${ui(id)}<span>${tr(name)}</span></button>`).join("")}</div>`;
+    }).join("");
+    openSheet(`<div class="cx-tsheet"><button type="button" class="cx-tsearch" data-mact="palette">${ui("search")}<span>${tr("Search tools and commands")}</span></button>
+      ${body2}<h4>${tr("Menus")}</h4><div class="cx-tmenus">${MENUS.map(([m], i) => `<button type="button" data-mact="msheet:${i}">${tr(m)}${ui("right")}</button>`).join("")}</div></div>`);
+  }
+  function phoneAct(name, arg) {
+    switch (name) {
+      case "edit-sheet": root.classList.remove("show-left"); root.classList.add("show-right"); renderActBar(); return true;
+      case "more-sheet": openContext({ clientX: 0, clientY: 0 }, null, true); return true;
+      case "chips": { const f = CHIP_MENUS[arg]; if (f) openSheet(menuItems(f())); return true; }
+      case "all-tools": allToolsSheet(); return true;
+      case "msheet": { const m = MENUS[+arg]; if (m) openSheet(`<div class="cx-sheet-title">${tr(m[0])}</div>` + menuItems(m[1])); return true; }
+      default: return false;
+    }
+  }
+  addEventListener("resize", () => renderActBar());
+  new MutationObserver(() => renderActBar()).observe(root, { attributes: true, attributeFilter: ["class"] });
+  if (matchMedia("(max-width: 899.98px)").matches) {
+    const ic = $(".cx-search svg", root); if (ic) ic.outerHTML = ui("search");
+    try { if (!localStorage.getItem("ds-cx-phone-tip")) { localStorage.setItem("ds-cx-phone-tip", "1"); setTimeout(() => toast(tr("Tip: tap All for every tool. Select something to see what you can do with it.")), 1600); } } catch (e) { /* private mode */ }
+  }
   /* ---------- Refresh everything (batched to one frame) ---------- */
   let uiRaf = 0;
   function refreshUI() {
@@ -2936,7 +3011,7 @@ window.DSCanvas = function (kit) {
       renderTop();
       // asset lists don't change with the selection, so they keep their scroll and search
       if (ltab !== "assets" || assetTab === "colours" || leftKey !== ltab + ":" + assetTab) renderLeft();
-      renderRight(); renderCtrl(); syncPaint();
+      renderRight(); renderCtrl(); syncPaint(); renderActBar();
       afterView();
     });
   }
@@ -3835,13 +3910,407 @@ window.DSCanvas = function (kit) {
   const SHORTCUTS = [
     ["Tools", [["Move", "V"], ["Edit Points", "A"], ["Pen", "P"], ["Pencil", "N"], ["Brush", "B"], ["Text", "T"], ["Line", "\\"], ["Rectangle", "M"], ["Ellipse", "L"],
       ["Rotate", "R"], ["Scale", "S"], ["Eyedropper", "I"], ["Gradient", "G"], ["Artboard", "shift+O"], ["Hand", "H / Space"], ["Zoom", "Z"]]],
-    ["Edit", [["Command palette", "mod+K"], ["Undo / Redo", "mod+Z / mod+shift+Z"], ["Copy / Cut / Paste", "mod+C / X / V"], ["Paste in Place", "mod+shift+V"], ["Duplicate", "mod+D"], ["Delete", "Del"], ["Nudge", "Arrows (Shift ×10)"], ["Copy while dragging", "Alt + drag"]]],
+    ["Edit", [["Command palette", "mod+K"], ["Undo / Redo", "mod+Z / mod+shift+Z"], ["Copy / Cut / Paste", "mod+C / X / V"], ["Paste in Place", "mod+shift+V"], ["Paste in Front / Back", "mod+F / mod+B"], ["Duplicate, or Transform Again", "mod+D"], ["Transform Each", "mod+alt+shift+D"], ["Create Outlines", "mod+shift+O"], ["Delete", "Del"], ["Nudge", "Arrows (Shift ×10)"], ["Copy while dragging", "Alt + drag"]]],
     ["Object", [["Group / Ungroup", "mod+G / mod+shift+G"], ["Clipping mask / Release", "mod+7 / mod+alt+7"], ["Bring Forward / Back", "mod+] / mod+["], ["To Front / Back", "mod+shift+] / ["], ["Lock / Unlock All", "mod+2 / mod+alt+2"], ["Hide / Show All", "mod+3 / mod+alt+3"], ["Flip", "shift+H / shift+V"]]],
     ["Paint", [["Default fill and stroke", "D"], ["Switch fill and stroke", "X"], ["Swap fill and stroke", "shift+X"], ["None", "/"]]],
     ["View", [["Zoom In / Out", "mod+= / mod+-"], ["Zoom to Fit / Artboard / Selection", "shift+1 / 2 / 3"], ["Actual Size", "mod+1"], ["Preview", "mod+enter"], ["Hide Interface", "mod+\\"], ["Rulers", "shift+R"], ["Smart Guides", "mod+U"], ["Grid", "mod+'"]]]
   ];
   function shortcutsDialog() {
     openDialog("Keyboard Shortcuts", `<div class="cx-keys">${SHORTCUTS.map(([g, rows]) => `<section><h4>${g}</h4>${rows.map(([l, k]) => `<div><span>${l}</span><kbd>${keyLabel(k)}</kbd></div>`).join("")}</section>`).join("")}</div>`, [["Done", "close-dialog", true]], "is-wide");
+  }
+
+  /* =====================================================================
+     Illustrator commands: Transform Again and Each, Paste in Front and Back, Offset Path,
+     Outline Stroke, Create Outlines, Divide, Minus Back, Align to a key object, editing inside groups
+     ===================================================================== */
+  const cloneOf = o => new Promise(r => o.clone(r, PROPS));
+  const topIndex = list => Math.max(...list.map(o => cv.getObjects().indexOf(o)));
+  const lowIndex = list => Math.min(...list.map(o => cv.getObjects().indexOf(o)));
+
+  // --- Transform Again: Ctrl D repeats the last move, scale or turn. After an Alt-drag copy it repeats the copy too.
+  let lastTx = null, txStart = null, altCopy = false;
+  cv.on("mouse:down:before", e => { altCopy = tool === "select" && !!(e.e && e.e.altKey); });
+  cv.on("before:transform", e => {
+    const o = e.transform && e.transform.target;
+    txStart = o ? { o, w: o.getScaledWidth(), h: o.getScaledHeight(), c: o.getCenterPoint(), a: o.angle } : null;
+  });
+  cv.on("object:modified", e => {
+    const s = txStart; txStart = null;
+    if (!s || !e.transform || e.target !== s.o) return;
+    const o = e.target, c = o.getCenterPoint();
+    lastTx = { dx: c.x - s.c.x, dy: c.y - s.c.y, sx: o.getScaledWidth() / (s.w || 1), sy: o.getScaledHeight() / (s.h || 1), da: o.angle - s.a, copy: altCopy && e.transform.action === "drag", sel: o };
+  });
+  function applyTx(o, tx) {
+    const c = o.getCenterPoint();
+    if (Math.abs(tx.sx - 1) > 1e-4 || Math.abs(tx.sy - 1) > 1e-4) o.set({ scaleX: o.scaleX * tx.sx, scaleY: o.scaleY * tx.sy });
+    if (tx.da) o.rotate((((o.angle + tx.da) % 360) + 360) % 360);
+    o.setPositionByOrigin(new F.Point(c.x + tx.dx, c.y + tx.dy), "center", "center");
+    o.setCoords();
+  }
+  // paste a clone on the canvas, keeping its place in a multi-selection
+  function addClone(c, index = null) {
+    if (c.type === "activeSelection") { c.canvas = cv; c.forEachObject((x, k) => { applyToolState(x); if (index == null) cv.add(x); else cv.insertAt(x, index + k); }); c.setCoords(); }
+    else { applyToolState(c); if (index == null) cv.add(c); else cv.insertAt(c, index); }
+    return c;
+  }
+  function transformAgain() {
+    const o = cv.getActiveObject();
+    if (!lastTx || !o) return false;
+    if (lastTx.each) { doEach(lastTx.each); return true; }
+    if (!lastTx.copy && o !== lastTx.sel) return false;
+    const tx = lastTx;
+    if (tx.copy) {
+      cloneOf(o).then(c => {
+        cv.discardActiveObject();
+        hist.busy++; addClone(c); hist.busy--;
+        applyTx(c, tx);
+        tx.sel = c;
+        cv.setActiveObject(c); if (c.type !== "activeSelection") cv.fire("object:modified", { target: c });
+        cv.requestRenderAll(); note("Transform Again"); changed(); refreshUI();
+      });
+    } else {
+      applyTx(o, tx); if (o.type !== "activeSelection") cv.fire("object:modified", { target: o });
+      cv.requestRenderAll(); note("Transform Again"); changed(); refreshUI();
+    }
+    return true;
+  }
+
+  // --- Transform Each: scale, move and turn every selected object about its own centre
+  function eachDialog() {
+    if (!active().length) { toast(tr("Select one or more objects first.")); return; }
+    openDialog("Transform Each", `<div class="cx-form">
+      <span class="cx-lbl">Scale</span><div class="cx-g2">${num("te-sx", 100, { label: "H", unit: "%" })}${num("te-sy", 100, { label: "V", unit: "%" })}</div>
+      <span class="cx-lbl">Move</span><div class="cx-g2">${num("te-dx", 0, { label: "H", unit: "px" })}${num("te-dy", 0, { label: "V", unit: "px" })}</div>
+      ${num("te-a", 0, { label: "Rotate", unit: "°", wide: true })}
+      <label class="cx-switch"><input type="checkbox" data-te-copy><i></i><span>Make copies</span></label>
+      <label class="cx-switch"><input type="checkbox" data-te-rand><i></i><span>Random amounts for each object</span></label>
+      <p class="cx-note">Each object changes about its own centre. Ctrl D repeats it.</p></div>`, [["Cancel", "close-dialog"], ["Apply", "do-each", true]]);
+  }
+  async function doEach(p) {
+    if (!p) {
+      const v = k => +($(`[data-k="${k}"]`, dialog) || {}).value || 0;
+      p = { sx: v("te-sx") / 100 || 1, sy: v("te-sy") / 100 || 1, dx: v("te-dx"), dy: v("te-dy"), da: v("te-a"), copy: $("[data-te-copy]", dialog).checked, rand: $("[data-te-rand]", dialog).checked };
+      closeDialog();
+    }
+    const list = active().slice();
+    if (!list.length) return;
+    cv.discardActiveObject();
+    const out = [];
+    hist.busy++;
+    for (const o of list) {
+      const r = () => (p.rand ? Math.random() : 1);
+      const tx = { sx: 1 + (p.sx - 1) * r(), sy: 1 + (p.sy - 1) * r(), dx: p.dx * r(), dy: p.dy * r(), da: p.da * r() };
+      let t = o;
+      if (p.copy) { t = await cloneOf(o); applyToolState(t); cv.insertAt(t, cv.getObjects().indexOf(o) + 1); }
+      applyTx(t, tx); cv.fire("object:modified", { target: t }); out.push(t);
+    }
+    hist.busy--;
+    lastTx = { each: p };
+    reselect(out); note("Transform Each"); changed(); refreshUI();
+  }
+
+  // --- Paste in Front / Back: in place, straight above or below what's selected
+  function pasteRel(front) {
+    if (!clip) { toast(tr("Copy something first.")); return; }
+    const sel = active(), n = cv.getObjects().length;
+    const index = sel.length ? (front ? topIndex(sel) + 1 : lowIndex(sel)) : (front ? n : 0);
+    clip.clone(c => {
+      cv.discardActiveObject();
+      note(front ? "Paste in Front" : "Paste in Back");
+      addClone(c, index);
+      cv.setActiveObject(c); cv.requestRenderAll(); changed(); refreshUI();
+    }, PROPS);
+  }
+
+  // --- Offset Path and Outline Stroke (paper.js with the paperjs-offset helper)
+  const ensureOffset = () => ensurePaper().then(() => (window.paperjsOffset ? null : loadScript("js/vendor/paperjs-offset.min.js")));
+  const visStroke = o => (o.strokeUniform ? o.strokeWidth : o.strokeWidth * (Math.abs(o.scaleX) + Math.abs(o.scaleY)) / 2);
+  function offsetDialog() {
+    if (!active().some(editable)) { toast(tr("Select a shape or path to offset.")); return; }
+    openDialog("Offset Path", `<div class="cx-form">${num("op-d", 10, { label: "Offset", unit: "px", wide: true })}
+      <label class="cx-field"><span>Joins</span>${sel("op-join", "miter", [["miter", "Miter"], ["round", "Round"], ["bevel", "Bevel"]], "Joins")}</label>
+      ${num("op-lim", 4, { label: "Miter limit", min: 1, max: 50, wide: true })}
+      <p class="cx-note">Makes a new outline this far outside the shape. Use a minus number to go inside.</p></div>`, [["Cancel", "close-dialog"], ["Offset", "do-offset", true]]);
+  }
+  async function doOffset() {
+    const d = +($('[data-k="op-d"]', dialog) || {}).value || 0, join = ($('[data-k="op-join"]', dialog) || {}).value || "miter", limit = +($('[data-k="op-lim"]', dialog) || {}).value || 4;
+    closeDialog();
+    const list = cv.getObjects().filter(o => active().includes(o) && editable(o));
+    if (!list.length || !d) return;
+    try { await ensureOffset(); } catch (e) { toast(tr("Couldn't load the shape tools. Check your connection.")); return; }
+    const PO = window.paperjsOffset.PaperOffset, made = [];
+    cv.discardActiveObject();
+    hist.busy++;
+    list.forEach(o => {
+      const item = paperOf(o); if (!item) return;
+      const res = isOpenPath(o) ? PO.offsetStroke(item, Math.abs(d), { join, cap: o.strokeLineCap || "butt", limit, insert: false }) : PO.offset(item, d, { join, limit, insert: false });
+      const look = isOpenPath(o) ? { fill: o.stroke || "#1f7aff", stroke: null, strokeWidth: 0, opacity: o.opacity } : styleOf(o);
+      const objs = fromPaper(res, look, "Offset Path");
+      const i = cv.getObjects().indexOf(o) + (d < 0 || isOpenPath(o) ? 1 : 0);
+      objs.forEach((x, k) => { applyToolState(x); cv.insertAt(x, i + k); made.push(x); });
+    });
+    window.paper.project.clear();
+    hist.busy--;
+    if (!made.length) { toast(tr("Nothing left after offsetting. Try a smaller number.")); refreshUI(); return; }
+    reselect(made); note("Offset Path"); changed(); refreshUI();
+  }
+  async function outlineStroke() {
+    const list = cv.getObjects().filter(o => active().includes(o) && editable(o) && o.stroke && o.strokeWidth > 0);
+    if (!list.length) { toast(tr("Select a shape or path with a stroke.")); return; }
+    try { await ensureOffset(); } catch (e) { toast(tr("Couldn't load the shape tools. Check your connection.")); return; }
+    const PO = window.paperjsOffset.PaperOffset, made = [];
+    cv.discardActiveObject();
+    hist.busy++;
+    list.forEach(o => {
+      const item = paperOf(o); if (!item) return;
+      const w = visStroke(o) / 2, opts = { join: o.strokeLineJoin || "miter", cap: o.strokeLineCap || "butt", limit: o.strokeMiterLimit || 4, insert: false };
+      const ring = isOpenPath(o) ? PO.offsetStroke(item, w, opts) : PO.offset(item, w, opts).subtract(PO.offset(item, -w, opts), { insert: false });
+      const objs = fromPaper(ring, { fill: o.stroke, stroke: null, strokeWidth: 0, opacity: o.opacity, shadow: o.shadow }, "Outlined Stroke");
+      if (!objs.length) return;
+      const i = cv.getObjects().indexOf(o);
+      if (o.fill && !isOpenPath(o)) {
+        o.set({ stroke: null, strokeWidth: 0 });
+        objs.forEach((x, k) => { applyToolState(x); cv.insertAt(x, i + 1 + k); });
+        const g = new F.ActiveSelection([o, ...objs], { canvas: cv }).toGroup(); g.set({ name: "Outlined Stroke" }); cv.moveTo(g, i); applyToolState(g); made.push(g);
+      } else {
+        cv.remove(o);
+        objs.forEach((x, k) => { applyToolState(x); cv.insertAt(x, i + k); made.push(x); });
+      }
+    });
+    window.paper.project.clear();
+    hist.busy--;
+    reselect(made); note("Outline Stroke"); changed(); refreshUI();
+  }
+
+  // --- Create Outlines: text into shapes, with the real letter outlines of its font
+  const fontFiles = {};
+  const fontSlug = f => f.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const nearWeight = (family, w) => {
+    const want = w === "bold" ? 700 : w === "normal" || !w ? 400 : +w || 400, have = FONTS[family] || [400, 700];
+    return have.reduce((b, x) => (Math.abs(x - want) < Math.abs(b - want) ? x : b), have[0]);
+  };
+  function fontFile(family, weight, italic, subset = "latin") {
+    const key = [family, weight, italic, subset].join("|");
+    if (!fontFiles[key]) {
+      fontFiles[key] = (window.opentype ? Promise.resolve() : loadScript("js/vendor/opentype.min.js"))
+        .then(() => fetch(`https://cdn.jsdelivr.net/fontsource/fonts/${fontSlug(family)}@latest/${subset}-${weight}-${italic ? "italic" : "normal"}.woff`))
+        .then(r => { if (!r.ok) throw new Error("font"); return r.arrayBuffer(); })
+        .then(b => window.opentype.parse(b))
+        .catch(e => { delete fontFiles[key]; if (italic) return fontFile(family, weight, false, subset); throw e; });
+    }
+    return fontFiles[key];
+  }
+  async function textPathData(o) {
+    const w = nearWeight(o.fontFamily, o.fontWeight), it = o.fontStyle === "italic";
+    const font = await fontFile(o.fontFamily, w, it);
+    let ext = null;
+    const m = o.calcTransformMatrix(), P = (x, y) => F.util.transformPoint(new F.Point(x, y), m);
+    const parts = [];
+    let top = o._getTopOffset();
+    for (let i = 0; i < o._textLines.length; i++) {
+      const hl = o.getHeightOfLine(i), maxH = hl / o.lineHeight, base = top + maxH * (1 - o._fontSizeFraction);
+      const left = o._getLeftOffset() + o._getLineLeftOffset(i);
+      for (let j = 0; j < o._textLines[i].length; j++) {
+        const ch = o._textLines[i][j], b = o.__charBounds[i] && o.__charBounds[i][j];
+        if (!b || /\s/.test(ch)) continue;
+        let f = font;
+        if (!font.charToGlyphIndex(ch)) { if (!ext) ext = await fontFile(o.fontFamily, w, it, "latin-ext").catch(() => font); f = ext; }
+        const size = o.getValueOfPropertyAt(i, j, "fontSize") || o.fontSize;
+        const path = f.getPath(ch, left + b.left, base, size, { kerning: false });
+        let d = "";
+        path.commands.forEach(c => {
+          const p = c.x != null ? P(c.x, c.y) : null;
+          if (c.type === "M" || c.type === "L") d += `${c.type}${f2(p.x)} ${f2(p.y)}`;
+          else if (c.type === "C") { const a = P(c.x1, c.y1), q = P(c.x2, c.y2); d += `C${f2(a.x)} ${f2(a.y)} ${f2(q.x)} ${f2(q.y)} ${f2(p.x)} ${f2(p.y)}`; }
+          else if (c.type === "Q") { const a = P(c.x1, c.y1); d += `Q${f2(a.x)} ${f2(a.y)} ${f2(p.x)} ${f2(p.y)}`; }
+          else if (c.type === "Z") d += "Z";
+        });
+        if (d) parts.push(d);
+      }
+      top += hl;
+    }
+    return parts.join(" ");
+  }
+  async function createOutlines() {
+    const list = cv.getObjects().filter(o => active().includes(o) && isText(o) && !o.path && o.visible !== false && !o.locked);
+    if (!list.length) { toast(tr("Select some text to turn into shapes.")); return; }
+    if (list.some(o => o.isEditing)) list.forEach(o => o.isEditing && o.exitEditing());
+    toast(tr("Getting the letter shapes…"));
+    const made = [], done = [];
+    for (const o of list) {
+      let d = "";
+      try { d = await textPathData(o); } catch (e) { toast(tr("Couldn't get this font's letter shapes. Check your connection.")); continue; }
+      if (!d) continue;
+      const p = new F.Path(d, { fill: o.fill, stroke: o.stroke, strokeWidth: o.strokeWidth, strokeUniform: o.strokeUniform, opacity: o.opacity, shadow: o.shadow,
+        globalCompositeOperation: o.globalCompositeOperation, name: (o.text || "Text").trim().slice(0, 24) || "Outlined Text", kind: "shape" });
+      made.push(p); done.push(o);
+    }
+    if (!made.length) return;
+    cv.discardActiveObject();
+    hist.busy++;
+    done.forEach((o, k) => { const i = cv.getObjects().indexOf(o); cv.remove(o); applyToolState(made[k]); cv.insertAt(made[k], i); });
+    hist.busy--;
+    reselect(made); note("Create Outlines"); changed(); refreshUI();
+    toast(tr("Text turned into shapes. You can edit the letters with Edit Points."));
+  }
+
+  // --- Divide and Minus Back (Combine Shapes)
+  async function divideShapes() {
+    const list = combinable();
+    if (list.length < 2) { toast(tr("Select two or more shapes to divide.")); return; }
+    try { await ensurePaper(); } catch (e) { paperReady = null; toast(tr("Couldn't load the shape tools. Check your connection.")); return; }
+    cv.discardActiveObject();
+    let pieces = [];                                   // [{ item, o }] from the bottom shape up
+    list.forEach(o => {
+      const s = paperOf(o); if (!s) return;
+      const next = [];
+      pieces.forEach(pc => {
+        const inside = pc.item.intersect(s, { insert: false }), outside = pc.item.subtract(s, { insert: false });
+        if (inside && Math.abs(inside.area) > .5) next.push({ item: inside, o });
+        if (outside && Math.abs(outside.area) > .5) next.push({ item: outside, o: pc.o });
+      });
+      let rest = s;
+      pieces.forEach(pc => { rest = rest.subtract(pc.item, { insert: false }); });
+      if (rest && Math.abs(rest.area) > .5) next.push({ item: rest, o });
+      pieces = next;
+    });
+    const base = cv.getObjects().indexOf(list[0]), made = [];
+    pieces.forEach(pc => fromPaper(pc.item, Object.assign(styleOf(pc.o), { fill: pc.o.fill || "#1f7aff" }), "Divided Piece").forEach(x => made.push(x)));
+    window.paper.project.clear();
+    if (!made.length) { reselect(list); toast(tr("Nothing to divide. The shapes need to overlap.")); return; }
+    hist.busy++;
+    list.forEach(o => cv.remove(o));
+    made.forEach((x, k) => { applyToolState(x); cv.insertAt(x, base + k); });
+    hist.busy--;
+    reselect(made); group();
+    const g = cv.getActiveObject(); if (g && g.type === "group") g.set({ name: "Divide" });
+    note("Divide"); changed(); refreshUI();
+  }
+  async function minusBack() {
+    const list = combinable();
+    if (list.length < 2) { toast(tr("Select two or more shapes. The front one stays.")); return; }
+    try { await ensurePaper(); } catch (e) { paperReady = null; toast(tr("Couldn't load the shape tools. Check your connection.")); return; }
+    cv.discardActiveObject();
+    const front = list[list.length - 1];
+    let res = paperOf(front);
+    list.slice(0, -1).forEach(o => { const b = paperOf(o); if (b) res = res.subtract(b, { insert: false }); });
+    const objs = res && Math.abs(res.area) > .5 ? fromPaper(res, Object.assign(styleOf(front), { fill: front.fill || "#1f7aff" }), "Minus Back") : [];
+    window.paper.project.clear();
+    if (!objs.length) { reselect(list); toast(tr("Nothing left after combining.")); return; }
+    const i = lowIndex(list);
+    hist.busy++;
+    list.forEach(o => cv.remove(o));
+    objs.forEach((x, k) => { applyToolState(x); cv.insertAt(x, i + k); });
+    hist.busy--;
+    reselect(objs); note("Minus Back"); changed(); refreshUI();
+  }
+
+  // --- Key object: with several things selected, click one of them again and the others align to it
+  let keyObj = null, keyDown = null;
+  cv.on("mouse:down", opt => {
+    const s = cv.getActiveObject();
+    keyDown = tool === "select" && s && s.type === "activeSelection" && opt.target === s && !(opt.e.shiftKey || opt.e.metaKey || opt.e.ctrlKey || opt.e.altKey)
+      ? { x: opt.e.clientX ?? (opt.e.touches && opt.e.touches[0] ? opt.e.touches[0].clientX : 0), y: opt.e.clientY ?? (opt.e.touches && opt.e.touches[0] ? opt.e.touches[0].clientY : 0), p: cv.getPointer(opt.e, true) } : null;
+  });
+  cv.on("mouse:up", opt => {
+    const k = keyDown; keyDown = null;
+    const s = cv.getActiveObject();
+    if (!k || !s || s.type !== "activeSelection") return;
+    const ex = opt.e.clientX ?? (opt.e.changedTouches && opt.e.changedTouches[0] ? opt.e.changedTouches[0].clientX : k.x), ey = opt.e.clientY ?? (opt.e.changedTouches && opt.e.changedTouches[0] ? opt.e.changedTouches[0].clientY : k.y);
+    if (Math.hypot(ex - k.x, ey - k.y) > 3) return;
+    const hit = cv._searchPossibleTargets(s.getObjects(), k.p);
+    if (!hit) return;
+    keyObj = keyObj === hit ? null : hit;
+    cv.requestRenderAll();
+    if (keyObj) toast(tr("Key object set. The others align to it."));
+  });
+  cv.on("selection:cleared", () => { keyObj = null; });
+  cv.on("selection:updated", () => { if (keyObj && !active().includes(keyObj)) keyObj = null; });
+  cv.on("selection:created", () => { if (keyObj && !active().includes(keyObj)) keyObj = null; });
+  cv.on("after:render", () => {
+    if (!keyObj || exporting() || !active().includes(keyObj) || active().length < 2) return;
+    const c = cv.contextTop; if (!c) return;
+    const pts = keyObj.getCoords(true, true).map(p => F.util.transformPoint(p, cv.viewportTransform));
+    c.save(); c.strokeStyle = UIC; c.lineWidth = 2.5; c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y))); c.closePath(); c.stroke(); c.restore();
+  });
+
+  // --- Isolation mode: double-click a group to edit what's inside; everything else fades back
+  let iso = null;
+  {
+    const setOp = F.Object.prototype._setOpacity;
+    F.Object.prototype._setOpacity = function (ctx) { setOp.call(this, ctx); if (iso && this.canvas === cv && !this.group && !iso.set.has(this) && cv.interactive) ctx.globalAlpha *= .28; };
+  }
+  const isoBar = document.createElement("div");
+  isoBar.className = "cx-isobar"; isoBar.hidden = true;
+  body.appendChild(isoBar);
+  function enterIso(g) {
+    if (!g || g.type !== "group" || g.clipPath || g.locked || iso) return;
+    const index = cv.getObjects().indexOf(g);
+    const props = { name: g.name, opacity: g.opacity, shadow: g.shadow, globalCompositeOperation: g.globalCompositeOperation, kind: g.kind };
+    hist.busy++;
+    cv.setActiveObject(g);
+    const s = g.toActiveSelection(), members = s.getObjects().slice();
+    cv.discardActiveObject();
+    members.forEach((m, k) => { cv.moveTo(m, index + k); applyToolState(m); });
+    const others = cv.getObjects().filter(o => !members.includes(o));
+    others.forEach(o => { o.__iso = [o.selectable, o.evented]; o.selectable = false; o.evented = false; });
+    hist.busy--;
+    iso = { set: new Set(members), props, others, edited: false };
+    root.classList.add("is-iso");
+    isoBar.innerHTML = `<button type="button" data-act="iso-exit" aria-label="Leave group">${ui("left")}</button><span>${tr("Editing inside")} <b data-no-i18n>${esc(props.name || tr("Group"))}</b></span><button type="button" class="is-done" data-act="iso-exit">${tr("Done")}</button>`;
+    isoBar.hidden = false;
+    cv.requestRenderAll(); refreshUI();
+  }
+  function exitIso(silent = false) {
+    if (!iso) return;
+    const st = iso; iso = null;
+    root.classList.remove("is-iso"); isoBar.hidden = true;
+    st.others.forEach(o => { if (o.__iso) { [o.selectable, o.evented] = o.__iso; delete o.__iso; } });
+    if (silent) return;
+    const list = cv.getObjects().filter(o => st.set.has(o));
+    hist.busy++;
+    cv.discardActiveObject();
+    let g = null;
+    if (list.length) {
+      const at = lowIndex(list);
+      g = new F.ActiveSelection(list, { canvas: cv }).toGroup();
+      g.set(st.props); cv.moveTo(g, at); applyToolState(g);
+    }
+    hist.busy--;
+    if (g) cv.setActiveObject(g);
+    cv.requestRenderAll();
+    if (st.edited) { note("Edit Group"); changed(); }
+    refreshUI();
+  }
+  cv.on("object:added", e => { if (iso && e.target && !e.target.group) { iso.set.add(e.target); if (!hist.busy) iso.edited = true; } });
+  cv.on("object:modified", () => { if (iso) iso.edited = true; });
+  cv.on("object:removed", () => { if (iso && !hist.busy) iso.edited = true; });
+  cv.on("mouse:dblclick", opt => {
+    if (tool !== "select") return;
+    if (iso && !opt.target) { exitIso(); return; }
+    const t = opt.target;
+    if (!iso && t && t.type === "group" && !t.clipPath) enterIso(t);
+  });
+
+  // --- Illustrator commands reach act() through here
+  function illoAct(name, arg) {
+    switch (name) {
+      case "transform-again": if (!transformAgain()) toast(tr("Move, scale or turn something first, then repeat it.")); return true;
+      case "transform-each": eachDialog(); return true;
+      case "do-each": doEach(); return true;
+      case "paste-front": pasteRel(true); return true;
+      case "paste-back": pasteRel(false); return true;
+      case "offset-path": offsetDialog(); return true;
+      case "do-offset": doOffset(); return true;
+      case "outline-stroke": outlineStroke(); return true;
+      case "outline-text": createOutlines(); return true;
+      case "divide": divideShapes(); return true;
+      case "minus-back": minusBack(); return true;
+      case "iso": { const o = cv.getActiveObject(); if (o && o.type === "group" && !o.clipPath) enterIso(o); else toast(tr("Select a group to edit inside it.")); return true; }
+      case "iso-exit": exitIso(); return true;
+      case "key-clear": keyObj = null; cv.requestRenderAll(); return true;
+      default: return false;
+    }
   }
 
   /* =====================================================================
@@ -3998,6 +4467,9 @@ window.DSCanvas = function (kit) {
         const o = cv.getActiveObject(); if (!o) break;
         const t = o.type === "activeSelection" ? o.getObjects()[0] : o;
         if (arg === "font") selectWhere(x => isText(x) && x.fontFamily === t.fontFamily);
+        else if (arg === "strokeWidth" || arg === "opacity") selectWhere(x => Math.abs((x[arg] ?? 1) - (t[arg] ?? 1)) < .01);
+        else if (arg === "look") selectWhere(x => toHex(x.fill) === toHex(t.fill) && toHex(x.stroke) === toHex(t.stroke) && Math.abs((x.strokeWidth || 0) - (t.strokeWidth || 0)) < .01);
+        else if (arg === "type") selectWhere(x => kindOf(x) === kindOf(t));
         else { const v = toHex(t[arg]); selectWhere(x => v && toHex(x[arg]) === v); }
         break;
       }
@@ -4042,7 +4514,7 @@ window.DSCanvas = function (kit) {
       case "default-paint": defaultPaint(); break;
       case "brief-start": startBrief(); break;
       case "brief-next": briefPick = (briefPick + 1 + Math.floor(Math.random() * (BRIEFS.length - 1))) % BRIEFS.length; renderLeft(); break;
-      default: break;
+      default: if (!illoAct(name, arg)) phoneAct(name, arg); break;
     }
   }
   function toast(msg) {
@@ -4079,6 +4551,7 @@ window.DSCanvas = function (kit) {
     if (e.key === " ") { e.preventDefault(); return; }
     if (e.key === "Escape") {
       if (pen) { finishPen(false); return; }
+      if (iso && menuPop.hidden && !pop) { exitIso(); return; }
       if (curv) { finishCurv(false); return; }
       if (tool === "crop-tool" || tool === "distort") { setTool("select"); return; }
       if (!menuPop.hidden || pop) { closeMenus(); return; }
@@ -4090,15 +4563,15 @@ window.DSCanvas = function (kit) {
     if (e.key === "Enter" && curv) { finishCurv(false); return; }
     if (e.key === "Enter" && (tool === "crop-tool" || tool === "distort")) { setTool("select"); return; }
     const combos = {
-      "z": () => (e.shiftKey ? step(1) : step(-1)), "y": () => step(1), "x": cut, "c": () => (e.shiftKey ? copyPng() : copy()), "v": () => paste(e.shiftKey), "d": duplicate,
+      "z": () => (e.shiftKey ? step(1) : step(-1)), "y": () => step(1), "x": cut, "c": () => (e.shiftKey ? copyPng() : copy()), "v": () => paste(e.shiftKey), "d": () => (e.altKey && e.shiftKey ? eachDialog() : transformAgain() || duplicate()), "f": () => pasteRel(true),
       "a": () => act(e.shiftKey ? "deselect" : "select-all"), "g": () => (e.shiftKey ? ungroup() : group()),
       "]": () => arrange("forward"), "[": () => arrange("backward"), "}": () => arrange("front"), "{": () => arrange("back"),
       "2": () => act(e.altKey ? "unlock-all" : "lock"), "3": () => act(e.altKey ? "show-all" : "hide"), "7": () => act(e.altKey ? "unmask" : "mask"),
-      "s": () => act(e.shiftKey ? "save-file" : "save"), "o": () => act("open"), "n": () => act("new"), "e": () => (e.shiftKey ? act("export") : null),
+      "s": () => act(e.shiftKey ? "save-file" : "save"), "o": () => act(e.shiftKey ? "outline-text" : "open"), "n": () => act("new"), "e": () => (e.shiftKey ? act("export") : null),
       "p": () => (e.shiftKey ? act("place") : e.altKey ? act("doc-setup") : null), ",": () => act("prefs"), "/": () => act("shortcuts"),
       "=": () => act("zoom-in"), "+": () => act("zoom-in"), "-": () => act("zoom-out"), "1": () => act("actual"),
       "enter": () => act("present"), "\\": () => toggle("ui"),
-      "u": () => toggle("smart"), "j": () => act("join"), "b": () => (e.altKey ? act("blend") : null), ";": () => toggle(e.altKey ? "lockGuides" : "guides"), "'": () => toggle(e.shiftKey ? "snapGrid" : "grid")
+      "u": () => toggle("smart"), "j": () => act("join"), "b": () => (e.altKey ? act("blend") : pasteRel(false)), ";": () => toggle(e.altKey ? "lockGuides" : "guides"), "'": () => toggle(e.shiftKey ? "snapGrid" : "grid")
     };
     if (mod) {
       const codeMap = { BracketRight: e.shiftKey ? "}" : "]", BracketLeft: e.shiftKey ? "{" : "[", Digit1: "1", Digit2: "2", Digit3: "3", Digit7: "7", Backslash: "\\", Slash: "/", Comma: ",", Semicolon: ";", Quote: "'", Equal: "=", Minus: "-" };

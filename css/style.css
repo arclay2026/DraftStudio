@@ -5913,3 +5913,48 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
   .si-pg { width: 46%; left: 27%; }
   .si-site .cards b { height: 110px; }
 }
+
+/* Playground: editing inside a group */
+.cx-isobar { position: absolute; top: 12px; left: 50%; z-index: 30; display: flex; align-items: center; gap: 4px; padding: 4px; transform: translateX(-50%); border-radius: 12px; background: var(--x-pop); box-shadow: var(--x-shadow); color: var(--x-txt); font-size: 12.5px; white-space: nowrap; }
+.cx-isobar[hidden] { display: none; }
+.cx-isobar span { padding: 0 8px 0 2px; color: var(--x-txt2); }
+.cx-isobar b { color: var(--x-txt); font-weight: 600; }
+.cx-isobar button { display: grid; place-items: center; height: 28px; min-width: 28px; padding: 0 6px; border-radius: 8px; color: var(--x-txt2); }
+.cx-isobar button:hover { background: var(--x-hover); color: var(--x-txt); }
+.cx-isobar button svg { width: 16px; height: 16px; }
+.cx-isobar .is-done { padding: 0 12px; background: var(--x-blue); color: #fff; font-weight: 600; }
+.cx-isobar .is-done:hover { background: var(--x-blue); color: #fff; filter: brightness(1.08); }
+
+/* Playground on phones: labelled actions for what's selected, and every tool by name */
+.cx-alltools, .cx-alltools-sep { display: none; }
+.cx-actbar { position: absolute; left: 0; right: 0; z-index: 25; display: flex; gap: 6px; padding: 2px 12px; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+.cx-actbar::-webkit-scrollbar { display: none; }
+.cx-actbar[hidden] { display: none; }
+.cx-chip { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 36px; padding: 0 13px 0 10px; border-radius: 12px; background: var(--x-pop); box-shadow: var(--x-shadow); color: var(--x-txt); font-size: 12.5px; font-weight: 500; white-space: nowrap; }
+.cx-chip svg { width: 17px; height: 17px; flex: none; color: var(--x-txt2); }
+.cx-chip:active { transform: scale(.96); }
+.cx-chip.is-on { background: var(--x-blue); color: #fff; }
+.cx-chip.is-on svg { color: #fff; }
+.cx-chip:last-child { margin-right: 20px; }
+.cx-tsheet { padding: 4px 4px 10px; }
+.cx-menu .cx-tsearch { display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; margin: 6px 0 4px; padding: 0 14px; border-radius: 12px; background: var(--x-field); color: var(--x-mute); font-size: 14px; }
+.cx-menu .cx-tsearch svg { width: 18px; height: 18px; flex: none; }
+.cx-menu .cx-tsearch span { flex: 1; }
+.cx-tsheet h4 { margin: 14px 4px 6px; color: var(--x-mute); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.cx-tgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-bottom: 4px; }
+.cx-menu .cx-tgrid button { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; width: auto; height: auto; min-height: 72px; padding: 10px 2px 8px; border-radius: 12px; color: var(--x-txt); font-size: 11px; line-height: 1.2; text-align: center; }
+.cx-menu .cx-tgrid button span { flex: none; white-space: normal; overflow-wrap: anywhere; }
+.cx-menu .cx-tgrid button svg { width: 22px; height: 22px; flex: none; color: var(--x-txt2); }
+.cx-menu .cx-tgrid button.is-on { background: var(--x-on); }
+.cx-menu .cx-tgrid button:hover:not(:disabled) { background: var(--x-hover); color: var(--x-txt); }
+.cx-tmenus { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.cx-menu .cx-tmenus button { display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 10px 0 14px; border-radius: 12px; background: var(--x-field); color: var(--x-txt); font-size: 14px; }
+.cx-menu .cx-tmenus button svg { width: 16px; height: 16px; color: var(--x-mute); }
+.cx-menu .cx-tmenus button:hover:not(:disabled) { background: var(--x-hover); color: var(--x-txt); }
+.cx-sheet-title { padding: 18px 12px 6px; color: var(--x-txt); font-size: 15px; font-weight: 600; }
+@media (max-width: 899.98px) {
+  .cx-alltools { display: grid; gap: 1px; width: auto; min-width: 44px; padding: 0 6px; }
+  .cx-alltools span { font-size: 9.5px; font-weight: 600; line-height: 1; color: var(--x-txt2); }
+  .cx-alltools svg { width: 19px; height: 19px; }
+  .cx-alltools-sep { display: block; }
+}
