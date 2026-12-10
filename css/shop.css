@@ -668,7 +668,6 @@ body.sp-focus { padding-inline-start: 0; background: var(--bg); }
   .ua-hero-act { width: 100%; margin: 4px 0 0; }
   .ua-hero-act .sp-btn { flex: 1; }
   .wl { grid-template-columns: 1fr 1fr; gap: 20px 12px; }
-  .wl-buy { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .au-col { animation: none; }
@@ -708,3 +707,8 @@ textarea, select { outline: none !important; }
   .co-main-in { max-width: 600px; margin-left: auto; margin-right: 0; }
   .co-rail-in { max-width: 520px; margin-right: auto; padding-left: clamp(32px, 3.5vw, 56px); }
 }
+
+/* Wishlist button: stays inside the bottom of the picture (the glass edge rule on primary buttons made it relative, pushing it below the picture) */
+.wl-img .wl-buy.sp-btn { position: absolute; }
+/* touch screens have no hover, so the button is always shown: it is the way to open the design */
+@media (hover: none) { .wl-img .wl-buy.sp-btn { opacity: 1; transform: none; } }
