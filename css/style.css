@@ -5721,3 +5721,5 @@ html.ds-loaded::after { animation: ds-load-out .26s ease both; }
   transition: opacity .22s ease, visibility 0s linear .22s;
 }
 .ds-navload.is-on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .22s ease; }
+/* phones: a smaller loader */
+@media (max-width: 899.98px) { html.ds-loading::after, html.ds-loaded::after, .ds-navload { background-size: 48px 48px; } }
