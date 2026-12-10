@@ -196,7 +196,7 @@ window.DSCanvas = function (kit) {
       ["Document Setup…", "mod+alt+P", "doc-setup"]]],
     ["Edit", [["Undo", "mod+Z", "undo"], ["Redo", "mod+shift+Z", "redo"], "-", ["Cut", "mod+X", "cut"], ["Copy", "mod+C", "copy"], ["Paste", "mod+V", "paste"],
       ["Paste in Place", "mod+shift+V", "paste-in-place"], ["Paste in Front", "mod+F", "paste-front"], ["Paste in Back", "mod+B", "paste-back"], ["Duplicate", "mod+D", "duplicate"], ["Delete", "Del", "delete"], "-",
-      ["Select All", "mod+A", "select-all"], ["Deselect", "mod+shift+A", "deselect"], ["Select Inverse", "", "select-inverse"],
+      ["Select All", "mod+A", "select-all"], ["Deselect", "mod+shift+A", "deselect"], ["Select Inverse", "", "select-inverse"], ["Global Swatches…", "", "sw-edit"],
       ["Select Same", [["Fill & Stroke", "", "same:look"], ["Fill Colour", "", "same:fill"], ["Stroke Colour", "", "same:stroke"], ["Stroke Weight", "", "same:strokeWidth"], ["Opacity", "", "same:opacity"], ["Font", "", "same:font"], ["Object Type", "", "same:type"]]], "-",
       ["Preferences…", "mod+,", "prefs"]]],
     ["Object", [["Transform", [["Transform Again", "mod+D", "transform-again"], ["Transform Each…", "mod+alt+shift+D", "transform-each"], "-", ["Flip Horizontal", "shift+H", "flip-h"], ["Flip Vertical", "shift+V", "flip-v"], ["Reset Rotation", "", "reset-rot"], ["Reset Size", "", "reset-scale"], ["Lock Proportions", "", "ratio"]]],
@@ -207,19 +207,19 @@ window.DSCanvas = function (kit) {
       ["Blend", [["Make Blend…", "mod+alt+B", "blend"]]],
       ["Crop Image", "", "crop-image"],
       "-", ["Group", "mod+G", "group"], ["Ungroup", "mod+shift+G", "ungroup"], ["Edit Inside Group", "", "iso"], ["Make Clipping Mask", "mod+7", "mask"], ["Release Clipping Mask", "mod+alt+7", "unmask"], "-",
-      ["Repeat Grid…", "", "repeat"], ["Recolour Artwork…", "", "recolor"], ["Expand to Editable Path", "", "expand"], "-",
+      ["Text Wrap", [["Make", "", "wrap-make"], ["Release", "", "wrap-release"]]], ["Repeat Grid…", "", "repeat"], ["Recolour Artwork…", "", "recolor"], ["Expand to Editable Path", "", "expand"], "-",
       ["Lock Selection", "mod+2", "lock"], ["Unlock All", "mod+alt+2", "unlock-all"], ["Hide Selection", "mod+3", "hide"], ["Show All", "mod+alt+3", "show-all"], "-",
       ["Artboards", [["New Artboard", "", "ab-new"], ["Duplicate Artboard", "", "ab-dup"], ["Fit to Artwork Bounds", "", "ab-fit"], ["Delete Artboard", "", "ab-delete"]]]]],
     ["Text", [["Change Case", [["UPPERCASE", "", "case:upper"], ["lowercase", "", "case:lower"], ["Title Case", "", "case:title"], ["Sentence case", "", "case:sentence"]]],
       ["Paragraph", [["Align Left", "", "talign:left"], ["Align Centre", "", "talign:center"], ["Align Right", "", "talign:right"], ["Justify", "", "talign:justify"]]], "-",
-      ["Create Outlines", "mod+shift+O", "outline-text"], "-", ["Fill With Placeholder Text", "", "lorem"], ["Font Pairs", "", "assets:text"]]],
+      ["Area Type", "", "area-type"], ["Point Type", "", "point-type"], ["Create Outlines", "mod+shift+O", "outline-text"], "-", ["Fill With Placeholder Text", "", "lorem"], ["Font Pairs", "", "assets:text"]]],
     ["Effect", [["Drop Shadow", "", "fx:shadow"], ["Remove Drop Shadow", "", "fx:noshadow"], "-",
       ["Image", [["Black and White", "", "fx:gray"], ["Sepia", "", "fx:sepia"], ["Invert", "", "fx:invert"], ["Blur", "", "fx:blur"], ["Clear Image Effects", "", "fx:clear"]]]]],
     ["View", [["Zoom In", "mod+=", "zoom-in"], ["Zoom Out", "mod+-", "zoom-out"], ["Zoom to Fit", "shift+1", "fit-all"], ["Zoom to Artboard", "shift+2", "fit"], ["Zoom to Selection", "shift+3", "fit-sel"], ["Actual Size", "mod+1", "actual"], "-",
       ["Preview", "mod+enter", "present"], ["Hide Interface", "mod+\\", "toggle:ui", "hideUI"], "-",
       ["Rulers", "shift+R", "toggle:rulers", "rulers"], ["Guides", "mod+;", "toggle:guides", "guides"], ["Lock Guides", "mod+alt+;", "toggle:lockGuides", "lockGuides"], ["Clear Guides", "", "clear-guides"], "-",
       ["Grid", "mod+'", "toggle:grid", "grid"], ["Snap to Grid", "mod+shift+'", "toggle:snapGrid", "snapGrid"], ["Smart Guides", "mod+U", "toggle:smart", "smart"], ["Snap to Whole Pixels", "", "toggle:pixel", "pixel"], "-",
-      ["Minimap", "", "toggle:mini", "mini"], ["Artboard Names", "", "toggle:names", "names"], ["Light Interface", "", "toggle:light", "light"]]],
+      ["Units", [["Pixels", "", "units:px", "unit:px"], ["Points", "", "units:pt", "unit:pt"], ["Millimetres", "", "units:mm", "unit:mm"], ["Centimetres", "", "units:cm", "unit:cm"], ["Inches", "", "units:in", "unit:in"]]], "-", ["Minimap", "", "toggle:mini", "mini"], ["Artboard Names", "", "toggle:names", "names"], ["Light Interface", "", "toggle:light", "light"]]],
     ["Help", [["Command Palette", "mod+K", "palette"], ["Keyboard Shortcuts", "mod+/", "shortcuts"], "-", ["Design Basics course", "", "learn"], ["About Playground", "", "about"]]]
   ];
 
@@ -356,7 +356,7 @@ window.DSCanvas = function (kit) {
     });
   })();
   if (F.Canvas2dFilterBackend) F.filterBackend = new F.Canvas2dFilterBackend();
-  const PROPS = ["name", "locked", "kind", "kindRadius", "anchors", "closed", "hasControls", "lockMovementX", "lockMovementY", "lockScalingX", "lockScalingY", "lockRotation", "maskShape", "lockRatio"];
+  const PROPS = ["name", "locked", "kind", "kindRadius", "anchors", "closed", "hasControls", "lockMovementX", "lockMovementY", "lockScalingX", "lockScalingY", "lockRotation", "maskShape", "lockRatio", "strokeAlign", "arrowStart", "arrowEnd", "textWrap", "wrapOffset", "fillSw", "strokeSw"];
   const cv = new F.Canvas($("canvas", stage), {
     preserveObjectStacking: true, stopContextMenu: true, fireRightClick: true, uniformScaling: false, uniScaleKey: "shiftKey",
     selectionColor: tint(UIC, .07), selectionBorderColor: UIC, selectionLineWidth: 1, targetFindTolerance: 4
@@ -378,7 +378,7 @@ window.DSCanvas = function (kit) {
   });
   cv.on("mouse:up", () => { cv.uniformScaling = false; });
 
-  if (/[?&]cxdebug\b/.test(location.search)) window.__cx = { cv, act: (...x) => act(...x), get iso() { return iso; }, get keyObj() { return keyObj; }, get lastTx() { return lastTx; }, addText: k => addText(k) };
+  if (/[?&]cxdebug\b/.test(location.search)) window.__cx = { cv, act: (...x) => act(...x), apply: (...x) => apply(...x), get doc() { return doc; }, snap: () => snapshot(), load: s => restore(s), get iso() { return iso; }, get keyObj() { return keyObj; }, get lastTx() { return lastTx; }, addText: k => addText(k) };
   // Rotate, Scale, Reflect and Shear work on what's already selected: a click must not drop it
   const keepSelection = cv._shouldClearSelection.bind(cv);
   cv._shouldClearSelection = (e, target) => (["rotate", "scale", "reflect", "shear"].includes(tool) ? false : keepSelection(e, target));
@@ -387,7 +387,12 @@ window.DSCanvas = function (kit) {
   const GUIDE = "#24c1ff", SMART = "#ff3fa4";
   const doc = { name: tr("Untitled design"), artboards: [], active: 0, guides: { v: [], h: [] } };
   const view = { alignAB: false, rulers: true, smart: true, guides: true, lockGuides: false, grid: false, snapGrid: false, pixel: true, names: true, mini: true, light: false, hideUI: false };
-  const prefs = { nudge: 1, scaleStrokes: false, gridSize: 20, brush: 24 };
+  const prefs = { nudge: 1, scaleStrokes: false, gridSize: 20, brush: 24, units: "px" };
+  // sizes can show in px, pt, mm, cm or inches (72 per inch, like Illustrator)
+  const UNITS = { px: 1, pt: 1, mm: 25.4 / 72, cm: 2.54 / 72, in: 1 / 72 };
+  const UNIT_KEYS = new Set(["x", "y", "w", "h", "rx", "ab-w", "ab-h", "ab-x", "ab-y"]);
+  const uf = () => UNITS[prefs.units] || 1;
+  let swLink = null;
   const DEFAULT_PAINT = { fill: "#1f7aff", stroke: null, strokeWidth: 2 };
   const paint = Object.assign({ focus: "fill" }, DEFAULT_PAINT);
   const charState = { family: "Inter", weight: 600, size: 64 };
@@ -690,7 +695,7 @@ window.DSCanvas = function (kit) {
         const t = isMajor ? (horiz ? H : W) * .6 : (horiz ? H : W) * .25;
         if (horiz) { x.moveTo(s, H); x.lineTo(s, H - t); } else { x.moveTo(W, s); x.lineTo(W - t, s); }
         if (isMajor) {
-          const label = String(round(u, 2));
+          const label = String(round(u * uf(), 2));
           if (horiz) x.fillText(label, s + 3, 9);
           else { x.save(); x.translate(9, s + 3); x.rotate(-Math.PI / 2); x.fillText(label, -x.measureText(label).width - 3, 0); x.restore(); }
         }
@@ -948,7 +953,7 @@ window.DSCanvas = function (kit) {
   // the label the next history step gets (the first one set wins)
   const note = l => { if (!pending && !hist.busy) pending = l; };
   const snapshot = () => JSON.stringify({
-    app: "draft-studio-canvas", v: 2, name: doc.name, artboards: doc.artboards, active: doc.active, guides: doc.guides,
+    app: "draft-studio-canvas", v: 2, name: doc.name, artboards: doc.artboards, active: doc.active, guides: doc.guides, swatches: doc.swatches,
     brief: brief ? BRIEFS.indexOf(brief) : -1, canvas: cv.toJSON(PROPS)
   });
   let commitT = 0, saveT = 0;
@@ -1010,6 +1015,7 @@ window.DSCanvas = function (kit) {
     doc.artboards = d.artboards && d.artboards.length ? d.artboards : [{ name: `${tr("Artboard")} 1`, x: 0, y: 0, w: d.W || 1080, h: d.H || 1080, bg: d.canvas.background || "#ffffff" }];
     doc.active = clamp(d.active || 0, 0, doc.artboards.length - 1);
     doc.guides = d.guides || { v: [], h: [] };
+    doc.swatches = d.swatches || [];
     brief = BRIEFS[d.brief] || null;
     const json = Object.assign({}, d.canvas);
     delete json.background;
@@ -1283,9 +1289,9 @@ window.DSCanvas = function (kit) {
     if (!list.length) { paint[k] = v; if (k === "stroke" && v && !paint.strokeWidth) paint.strokeWidth = 2; syncPaint(); return; }
     list.forEach(o => {
       if (o.kind === "icon") { if (k === "fill") iconParts(o).forEach(p => p.set("stroke", v)); o.dirty = true; return; }
-      if (o.type === "group") { flat([o]).forEach(p => { if (k === "fill" ? p.fill : p.stroke) p.set(k, v); }); o.dirty = true; return; }
-      if (k === "fill" && o.type === "line") { o.set("stroke", v); return; }
-      o.set(k, v);
+      if (o.type === "group") { flat([o]).forEach(p => { if (k === "fill" ? p.fill : p.stroke) { p.set(k, v); p[k + "Sw"] = swLink; } }); o.dirty = true; return; }
+      if (k === "fill" && o.type === "line") { o.set("stroke", v); o.strokeSw = swLink; return; }
+      o.set(k, v); o[k + "Sw"] = swLink;
       if (k === "stroke" && v && !o.strokeWidth) o.set("strokeWidth", 2);
     });
     cv.requestRenderAll();
@@ -2451,7 +2457,7 @@ window.DSCanvas = function (kit) {
     const o = cv.getActiveObject();
     if (!o) return;
     const b = o.getBoundingRect(true, true), a = ab();
-    const put = (k, v) => $$(`[data-k="${k}"]`, rightP).forEach(el => { if (document.activeElement !== el) el.value = round(v, 1); });
+    const put = (k, v) => $$(`[data-k="${k}"]`, rightP).forEach(el => { if (document.activeElement !== el) el.value = UNIT_KEYS.has(k) && uf() !== 1 ? round(v * uf(), 2) : round(v, 1); });
     put("x", b.left - a.x); put("y", b.top - a.y); put("w", o.getScaledWidth()); put("h", o.getScaledHeight()); put("angle", o.angle);
   };
   cv.on({ "object:moving": liveTransform, "object:scaling": liveTransform, "object:rotating": liveTransform });
@@ -2463,6 +2469,7 @@ window.DSCanvas = function (kit) {
     fontSize: "Font Size", fontWeight: "Font Weight", leading: "Leading", charSpacing: "Tracking", textAlign: "Text Alignment", shadow: "Drop Shadow", imgRadius: "Corner Radius" };
   const targetAb = () => doc.artboards[abSelected > -1 && tool === "artboard" ? abSelected : doc.active];
   function apply(k, v, done = true) {
+    if (UNIT_KEYS.has(k) && uf() !== 1 && v !== "" && !isNaN(+v)) v = +v / uf();
     const list = active(), o = cv.getActiveObject(), a = ab();
     if (k.startsWith("ab-")) {
       const t = targetAb();
@@ -2473,6 +2480,7 @@ window.DSCanvas = function (kit) {
     if (k === "pref-nudge") { prefs.nudge = Math.max(.1, +v); saveView(); return; }
     if (k === "pref-brush") { prefs.brush = clamp(+v, 1, 2000); saveView(); topRender(); return; }
     if (k === "pref-strokes") { prefs.scaleStrokes = !!v; saveView(); cv.getObjects().forEach(x => x.set("strokeUniform", !prefs.scaleStrokes)); cv.requestRenderAll(); return; }
+    if (k === "pref-units") { g2Act("units", v); return; }
     if (k === "pref-grid") { prefs.gridSize = Math.max(2, +v); saveView(); cv.requestRenderAll(); return; }
     if (!list.length) {
       if (k === "strokeWidth") paint.strokeWidth = +v;
@@ -2488,6 +2496,11 @@ window.DSCanvas = function (kit) {
         case "blend": t.set("globalCompositeOperation", v); break;
         case "dash": t.set("strokeDashArray", v === "dashed" ? [Math.max(4, t.strokeWidth * 3), Math.max(3, t.strokeWidth * 2)] : v === "dotted" ? [0.01, Math.max(3, t.strokeWidth * 2)] : null); if (v === "dotted") t.set("strokeLineCap", "round"); break;
         case "cap": t.set("strokeLineCap", v); break;
+        case "strokeAlign": keepCentre(t, () => t.set("strokeAlign", v === "center" ? null : v)); break;
+        case "arrowStart": case "arrowEnd": keepCentre(t, () => t.set(k, v === "none" ? null : v)); break;
+        case "dash-len": case "gap-len": { const d = t.strokeDashArray && t.strokeDashArray[0] >= .1 ? t.strokeDashArray.slice() : [8, 6]; d[k === "dash-len" ? 0 : 1] = Math.max(.5, +v); if (d.length < 2) d[1] = d[0]; t.set("strokeDashArray", d); break; }
+        case "textWrap": if (!isText(t)) { t.textWrap = !!v; if (v && t.wrapOffset == null) t.wrapOffset = 12; rewrap(); } break;
+        case "wrapOffset": t.wrapOffset = Math.max(0, +v); rewrap(); break;
         case "join": t.set("strokeLineJoin", v); break;
         case "rx": if (t.type === "rect") t.set({ rx: +v, ry: +v }); break;
         case "fontSize": if (isText(t)) t.set("fontSize", +v); break;
@@ -2587,7 +2600,7 @@ window.DSCanvas = function (kit) {
      ===================================================================== */
   const ratioBtn = o => { const on = ratioLocked(o), t = on ? "Proportions locked" : "Lock proportions";
     return `<button type="button" class="cx-ib cx-ratio${on ? " is-on" : ""}" data-act="ratio" aria-pressed="${on}" aria-label="${t}" data-tip="${t}">${ui("link")}</button>`; };
-  const num = (k, v, o = {}) => `<label class="cx-num${o.wide ? " is-wide" : ""}"${o.tip ? ` data-tip="${o.tip}"` : ""}>${o.label ? `<span>${o.label}</span>` : ""}<input type="number" inputmode="decimal" data-k="${k}" value="${v === "" ? "" : round(+v, o.d ?? 1)}" step="${o.step || 1}"${o.min != null ? ` min="${o.min}"` : ""}${o.max != null ? ` max="${o.max}"` : ""}>${o.unit ? `<em>${o.unit}</em>` : ""}</label>`;
+  const num = (k, v, o = {}) => { if (UNIT_KEYS.has(k) && uf() !== 1 && v !== "") { v = +v * uf(); o = Object.assign({}, o, { unit: prefs.units, d: 2, step: prefs.units === "in" ? .01 : prefs.units === "cm" ? .1 : 1, min: o.min != null ? .01 : null }); } return `<label class="cx-num${o.wide ? " is-wide" : ""}"${o.tip ? ` data-tip="${o.tip}"` : ""}>${o.label ? `<span>${o.label}</span>` : ""}<input type="number" inputmode="decimal" data-k="${k}" value="${v === "" ? "" : round(+v, o.d ?? 1)}" step="${o.step || 1}"${o.min != null ? ` min="${o.min}"` : ""}${o.max != null ? ` max="${o.max}"` : ""}>${o.unit ? `<em>${o.unit}</em>` : ""}</label>`; };
   const swatchIn = (k, c, big = false) => `<label class="cx-sw${big ? " is-big" : ""}${!c ? " is-none" : ""}" style="--c:${paintCss(c)}"><input type="color" data-k="${k}" value="${toHex(isGrad(c) ? c.colorStops[0].color : c) || "#000000"}" data-alpha="${isGrad(c) ? 1 : alphaOf(c)}" aria-label="Colour"></label>`;
   // A dropdown: the hidden select keeps the value (panels read it and listen for "change"), the button opens a designed list
   const sel = (k, val, opts, label = "") => {
@@ -2712,6 +2725,8 @@ window.DSCanvas = function (kit) {
       <div class="cx-swatches"><button type="button" class="is-none" data-swatch="none" aria-label="None" data-tip="None"></button>${BASIC.map(c => `<button type="button" style="--c:${c}" data-swatch="${c}" aria-label="${c}" data-tip="${c}"></button>`).join("")}</div>
       <h4 class="cx-h4">Gradients</h4><div class="cx-swatches">${GRADIENTS.map((g, i) => `<button type="button" style="--c:linear-gradient(135deg, ${g[0]}, ${g[1]})" data-gradient="${i}" aria-label="Gradient"></button>`).join("")}</div>
       ${brief ? `<h4 class="cx-h4">${esc(brief.title)}</h4>${row(pal(brief.palette))}` : ""}
+      <h4 class="cx-h4">Global swatches</h4><div class="cx-swatches">${doc.swatches.map(sw => `<button type="button" class="is-global" style="--c:${sw.c}" data-gsw="${sw.id}" aria-label="${esc(sw.name)}" data-tip="${esc(sw.name)}"></button>`).join("")}<button type="button" class="is-add" data-act="sw-add" aria-label="Save as global swatch" data-tip="Save as global swatch">${ui("plus")}</button></div>
+      ${doc.swatches.length ? `<button type="button" class="cx-poplink" data-act="sw-edit">Edit global swatches</button>` : ""}
       ${docCols.length ? `<h4 class="cx-h4">Document colours</h4>${row(docCols)}` : ""}
       ${(DS.palettes || []).map(p => `<h4 class="cx-h4">${esc(p.name)}</h4>${row(p.colors)}`).join("")}`;
   }
@@ -2768,6 +2783,7 @@ window.DSCanvas = function (kit) {
       ${k !== "multi" ? `<span class="cx-lbl">Align to artboard</span>${alignRow()}` : ""}`);
     if (k === "text") {
       h += sec("text", "Text", `${fontBtn(o)}
+        ${!o.path && k !== "multi" ? `<div class="cx-seg is-wide"><button type="button" data-act="point-type" class="${o.type === "i-text" ? "is-on" : ""}" data-tip="Point type: the line grows as you type">Point type</button><button type="button" data-act="area-type" class="${o.type === "textbox" ? "is-on" : ""}" data-tip="Area type: text wraps inside a box">Area type</button></div>` : ""}
         <div class="cx-g2">${sel("fontWeight", o.fontWeight, (FONTS[o.fontFamily] || [400, 700]).map(w => [w, WEIGHT_NAMES[w]]), "Font style")}${num("fontSize", o.fontSize, { label: "Size", min: 1 })}</div>
         <div class="cx-g2">${num("leading", o.fontSize * o.lineHeight, { label: "Leading", tip: "Line height" })}${num("charSpacing", o.charSpacing, { label: "Tracking", step: 10, d: 0, tip: "Letter spacing" })}</div>
         ${segBtns("textAlign", o.textAlign, [["left", "t-left", "Align Left"], ["center", "t-center", "Align Centre"], ["right", "t-right", "Align Right"], ["justify", "t-justify", "Justify"]])}
@@ -2781,11 +2797,16 @@ window.DSCanvas = function (kit) {
         ${k !== "icon" ? paintRow(tr("Stroke"), "stroke", stroke) : ""}
         ${stroke || k === "icon" ? `<div class="cx-g2">${num("strokeWidth", (target.kind === "icon" ? iconParts(target)[0].strokeWidth : target.strokeWidth) || 0, { label: "Weight", unit: "px", min: 0, step: .5 })}
           ${k !== "icon" ? sel("dash", target.strokeDashArray ? (target.strokeDashArray[0] < .1 ? "dotted" : "dashed") : "solid", [["solid", "Solid"], ["dashed", "Dashed"], ["dotted", "Dotted"]], "Dash") : ""}</div>
-          ${k !== "icon" && k !== "multi" ? `<div class="cx-g2">${sel("cap", target.strokeLineCap || "butt", [["butt", "Butt cap"], ["round", "Round cap"], ["square", "Square cap"]], "Cap")}${sel("join", target.strokeLineJoin || "miter", [["miter", "Miter join"], ["round", "Round join"], ["bevel", "Bevel join"]], "Join")}</div>` : ""}` : ""}`);
+          ${k !== "icon" && k !== "multi" ? `<div class="cx-g2">${sel("cap", target.strokeLineCap || "butt", [["butt", "Butt cap"], ["round", "Round cap"], ["square", "Square cap"]], "Cap")}${sel("join", target.strokeLineJoin || "miter", [["miter", "Miter join"], ["round", "Round join"], ["bevel", "Bevel join"]], "Join")}</div>` : ""}
+          ${k !== "icon" && k !== "text" && !isOpenPath(target) ? `<div class="cx-row"><span class="cx-lbl">${tr("Align stroke")}</span>${sel("strokeAlign", target.strokeAlign || "center", [["center", "Centre"], ["inside", "Inside"], ["outside", "Outside"]], "Align stroke")}</div>` : ""}
+          ${k !== "icon" && target.strokeDashArray && target.strokeDashArray[0] >= .1 ? `<div class="cx-g2">${num("dash-len", target.strokeDashArray[0], { label: "Dash", unit: "px", min: .5 })}${num("gap-len", target.strokeDashArray[1] ?? target.strokeDashArray[0], { label: "Gap", unit: "px", min: .5 })}</div>` : ""}
+          ${k !== "multi" && isOpenPath(target) ? `<div class="cx-g2">${sel("arrowStart", target.arrowStart || "none", ARROWS, "Start arrowhead")}${sel("arrowEnd", target.arrowEnd || "none", ARROWS, "End arrowhead")}</div>` : ""}` : ""}`);
     }
     h += sec("effects", "Effects", `
       <div class="cx-g2">${num("opacity", round((o.opacity ?? 1) * 100), { label: "Opacity", unit: "%", min: 0, max: 100, d: 0 })}${sel("blend", target.globalCompositeOperation || "source-over", BLENDS, "Blend mode")}</div>
       <label class="cx-switch"><input type="checkbox" data-k="shadow"${target.shadow ? " checked" : ""}><i></i><span>Drop shadow</span></label>
+      ${k !== "text" ? `<label class="cx-switch" data-tip="Area text below this flows around it"><input type="checkbox" data-k="textWrap"${target.textWrap ? " checked" : ""}><i></i><span>Text wrap</span></label>
+        ${target.textWrap ? num("wrapOffset", target.wrapOffset ?? 12, { label: "Wrap offset", unit: "px", min: 0, wide: true, d: 0 }) : ""}` : ""}
       ${target.shadow && k !== "multi" ? `<div class="cx-g2">${num("sh-x", target.shadow.offsetX, { label: "X", d: 0 })}${num("sh-y", target.shadow.offsetY, { label: "Y", d: 0 })}</div>
         <div class="cx-g2">${num("sh-blur", target.shadow.blur, { label: "Blur", min: 0, d: 0 })}<div class="cx-row"><span class="cx-lbl">Colour</span>${swatchIn("sh-color", target.shadow.color)}</div></div>` : ""}`);
     if (k === "image") {
@@ -2950,7 +2971,7 @@ window.DSCanvas = function (kit) {
     if (k === "multi") c.push(chip("group", "group", "Group"), chip("chips:combine", "union", "Combine"), chip("chips:align", "al-left", "Align"), chip("transform-each", "shuffle", "Transform Each"));
     if (k === "group") c.push(chip("iso", "edit", "Edit Inside"), chip("ungroup", "ungroup", "Ungroup"));
     if (k === "masked") c.push(chip("unmask", "mask", "Release Mask"));
-    if (k === "text") c.push(chip("outline-text", "vector", "Create Outlines"));
+    if (k === "text") { c.push(chip("outline-text", "vector", "Create Outlines")); if (!o.path) c.push(o.type === "textbox" ? chip("point-type", "type", "Point Type") : chip("area-type", "rect", "Area Type")); }
     if (k === "image") c.push(chip("crop-image", "crop", "Crop"), chip("replace-image", "replace", "Replace"), chip("chips:imagefx", "magic", "Effects"));
     if (k === "shape" || k === "path") {
       c.push(chip("tool:direct", "direct", "Edit Points"), chip("offset-path", "expand", "Offset Path"));
@@ -2959,6 +2980,8 @@ window.DSCanvas = function (kit) {
     }
     c.push(chip("duplicate", "copy", "Duplicate"), chip("flip-h", "flip-h", "Flip"), chip("chips:arrange", "front", "Arrange"));
     if (k !== "multi") c.push(chip("chips:align", "al-center", "Align"));
+    if (k !== "text" && cv.getObjects().some(x => x.type === "textbox")) c.push(chip(o.textWrap ? "wrap-release" : "wrap-make", "t-left", o.textWrap ? "Release Wrap" : "Text Wrap", !!o.textWrap));
+    if (o.stroke && o.strokeWidth > 0 && (k === "shape" || k === "path")) c.push(chip("edit-sheet", "swatches", isOpenPath(o) ? "Arrowheads" : "Stroke"));
     c.push(chip("ratio", "link", "Keep Proportions", ratioLocked(o)), chip("lock", o.locked ? "unlock" : "lock", o.locked ? "Unlock" : "Lock"), chip("delete", "trash", "Delete"), chip("more-sheet", "more", "More"));
     actBar.innerHTML = c.join("");
     const R = root.getBoundingClientRect(), d = dock.getBoundingClientRect();
@@ -3048,6 +3071,7 @@ window.DSCanvas = function (kit) {
     if (t.dataset.atab) { assetTab = t.dataset.atab; ltab = "assets"; renderLeft(); return; }
     if (t.dataset.hist != null) { jump(+t.dataset.hist); return; }
     if (t.dataset.swatch) { setPaint(paint.focus, t.dataset.swatch === "none" ? null : t.dataset.swatch); refreshUI(); return; }
+    if (t.dataset.gsw) { useSwatch(t.dataset.gsw); return; }
     if (t.dataset.gradient != null) { if (active().length) setGradient(GRADIENTS[+t.dataset.gradient]); else toast(tr("Select an object first.")); return; }
     if (t.dataset.focus) { paint.focus = t.dataset.focus; syncPaint(); renderLeft(); return; }
     if (t.dataset.tpl != null) { useTemplate(+t.dataset.tpl); return; }
@@ -3181,6 +3205,7 @@ window.DSCanvas = function (kit) {
         return;
       }
       if (t.dataset.swatch) { setPaint(paint.focus, t.dataset.swatch === "none" ? null : t.dataset.swatch); refreshUI(); closePop(); }
+      if (t.dataset.gsw) { useSwatch(t.dataset.gsw); closePop(); }
       else if (t.dataset.gradient != null) { if (active().length) setGradient(GRADIENTS[+t.dataset.gradient]); closePop(); }
       else if (t.dataset.font) { setFont(t.dataset.font); closePop(); }
       else if (t.dataset.zoom) { if (t.dataset.zoom === "fit") fitArtboard(); else zoomCenter(+t.dataset.zoom); closePop(); }
@@ -3194,8 +3219,11 @@ window.DSCanvas = function (kit) {
     <div class="cx-swatches"><button type="button" class="is-none" data-swatch="none" aria-label="None"></button>${BASIC.map(c => `<button type="button" style="--c:${c}" data-swatch="${c}" aria-label="${c}"></button>`).join("")}</div>
     ${paint.focus === "fill" ? `<div class="cx-swatches">${GRADIENTS.map((g, i) => `<button type="button" style="--c:linear-gradient(135deg, ${g[0]}, ${g[1]})" data-gradient="${i}" aria-label="Gradient"></button>`).join("")}</div>` : ""}
     ${brief ? `<div class="cx-pop-title">${esc(brief.title)}</div><div class="cx-swatches">${pal(brief.palette).map(c => `<button type="button" style="--c:${c}" data-swatch="${c}" aria-label="${c}"></button>`).join("")}</div>` : ""}
+    ${gswRow()}
     <button type="button" class="cx-poplink" data-act="assets:colours">All colours and palettes</button>`;
-  const checked = flag => !!(flag && view[flag]);
+  const UNIT_OPTS = [["px", "Pixels"], ["pt", "Points"], ["mm", "Millimetres"], ["cm", "Centimetres"], ["in", "Inches"]];
+  const ARROWS = [["none", "No arrowhead"], ["arrow", "Arrow"], ["triangle", "Triangle"], ["circle", "Circle"], ["bar", "Bar"]];
+  const checked = flag => !!(flag && (flag.startsWith("unit:") ? (prefs.units || "px") === flag.slice(5) : view[flag]));
   const enabled = a => {
     const o = cv.getActiveObject(), n = active().length;
     if (["cut", "copy", "duplicate", "delete", "lock", "hide", "front", "back", "forward", "backward", "flip-h", "flip-v", "reset-rot", "reset-scale", "fit-sel", "ratio"].includes(a) || a.startsWith("align:")) return n > 0;
@@ -3211,6 +3239,10 @@ window.DSCanvas = function (kit) {
     if (a === "repeat") return !!(o && o.type !== "activeSelection");
     if (a.startsWith("same:")) return n > 0;
     if (a.startsWith("case:") || a.startsWith("talign:") || a === "lorem") return flat(active()).some(isText);
+    if (a === "area-type") return active().some(x => x.type === "i-text" && !x.path);
+    if (a === "point-type") return active().some(x => x.type === "textbox");
+    if (a === "wrap-make") return active().some(x => !isText(x));
+    if (a === "wrap-release") return active().some(x => x.textWrap);
     if (a === "fx:shadow" || a === "fx:noshadow") return n > 0;
     if (a.startsWith("fx:")) return active().some(x => x.type === "image");
     if (a === "join") return active().some(x => editable(x) && isOpenPath(x));
@@ -3902,6 +3934,7 @@ window.DSCanvas = function (kit) {
   function prefsDialog() {
     openDialog("Preferences", `<div class="cx-form">
       <div class="cx-g2">${num("pref-nudge", prefs.nudge, { label: "Nudge", unit: "px", min: .1 })}${num("pref-grid", prefs.gridSize, { label: "Grid", unit: "px", min: 2, d: 0 })}</div>
+      <div class="cx-row"><span class="cx-lbl">Units</span>${sel("pref-units", prefs.units || "px", UNIT_OPTS, "Units")}</div>
       <label class="cx-switch"><input type="checkbox" data-k="pref-strokes"${prefs.scaleStrokes ? " checked" : ""}><i></i><span>Scale strokes with objects</span></label>
       ${[["smart", "Smart guides"], ["pixel", "Snap to whole pixels"], ["names", "Show artboard names"], ["mini", "Show minimap"], ["light", "Light interface"]]
         .map(([f, l]) => `<label class="cx-switch"><input type="checkbox" data-pref-view="${f}"${view[f] ? " checked" : ""}><i></i><span>${l}</span></label>`).join("")}</div>`, [["Done", "close-dialog", true]]);
@@ -3917,6 +3950,250 @@ window.DSCanvas = function (kit) {
   ];
   function shortcutsDialog() {
     openDialog("Keyboard Shortcuts", `<div class="cx-keys">${SHORTCUTS.map(([g, rows]) => `<section><h4>${g}</h4>${rows.map(([l, k]) => `<div><span>${l}</span><kbd>${keyLabel(k)}</kbd></div>`).join("")}</section>`).join("")}</div>`, [["Done", "close-dialog", true]], "is-wide");
+  }
+
+  /* =====================================================================
+     Stroke and type: stroke alignment, arrowheads, point and area text, text wrap,
+     global swatches and units
+     ===================================================================== */
+  // --- Stroke alignment: inside and outside are drawn by clipping to the shape (Fabric only strokes the centre line)
+  const STROKE_KEYS = ["strokeAlign", "arrowStart", "arrowEnd"];
+  [F.Object, F.Rect, F.Ellipse, F.Circle, F.Triangle, F.Polygon, F.Polyline, F.Path, F.Line].forEach(C => {
+    if (C && C.prototype.cacheProperties) C.prototype.cacheProperties = C.prototype.cacheProperties.concat(STROKE_KEYS);
+  });
+  const hasArrows = o => (o.arrowStart && o.arrowStart !== "none") || (o.arrowEnd && o.arrowEnd !== "none");
+  const arrowSize = o => Math.max(o.strokeWidth * 4, 10);
+  {
+    const rs = F.Object.prototype._renderStroke;
+    F.Object.prototype._renderStroke = function (ctx) {
+      const al = this.strokeAlign;
+      if (!al || al === "center" || !this.stroke || !this.strokeWidth || isText(this) || isOpenPath(this)) return rs.call(this, ctx);
+      ctx.save();
+      if (al === "outside") { ctx.rect(-1e6, -1e6, 2e6, 2e6); ctx.clip("evenodd"); } else ctx.clip();
+      const w = this.strokeWidth; this.strokeWidth = w * 2; rs.call(this, ctx); this.strokeWidth = w;
+      ctx.restore();
+    };
+    // the box (and the cache canvas) grows to hold an outside stroke or arrowheads
+    const fd = F.Object.prototype._finalizeDimensions;
+    F.Object.prototype._finalizeDimensions = function (x, y) {
+      const d = fd.call(this, x, y);
+      let pad = 0;
+      if (this.strokeAlign && this.strokeAlign !== "center" && this.stroke && this.strokeWidth && !isText(this) && !isOpenPath(this)) pad = this.strokeAlign === "outside" ? this.strokeWidth : -this.strokeWidth;
+      else if (this.stroke && this.strokeWidth && hasArrows(this) && isOpenPath(this)) pad = arrowSize(this) * 1.4;
+      if (!pad) return d;
+      return this.strokeUniform ? { x: d.x + pad, y: d.y + pad } : { x: d.x + pad * Math.abs(this.scaleX), y: d.y + pad * Math.abs(this.scaleY) };
+    };
+  }
+  // --- Arrowheads on open paths and lines
+  const unit2 = (x, y) => { const l = Math.hypot(x, y) || 1; return { x: x / l, y: y / l }; };
+  function arrowEnds(o) {
+    if (o.type === "line") {
+      const p = o.calcLinePoints();
+      return { s: { x: p.x1, y: p.y1, u: unit2(p.x1 - p.x2, p.y1 - p.y2) }, e: { x: p.x2, y: p.y2, u: unit2(p.x2 - p.x1, p.y2 - p.y1) } };
+    }
+    if (o.type !== "path") return null;
+    const ox = o.pathOffset.x, oy = o.pathOffset.y;
+    if (o.anchors && o.anchors.length > 1) {
+      const an = o.anchors, a = an[0], b = an[1], z = an[an.length - 1], y = an[an.length - 2];
+      const us = a.ox || a.oy ? unit2(-a.ox, -a.oy) : unit2(a.x - b.x, a.y - b.y), ue = z.ix || z.iy ? unit2(-z.ix, -z.iy) : unit2(z.x - y.x, z.y - y.y);
+      return { s: { x: a.x - ox, y: a.y - oy, u: us }, e: { x: z.x - ox, y: z.y - oy, u: ue } };
+    }
+    const cmds = o.path; if (!cmds || cmds.length < 2) return null;
+    const endOf = c => [c[c.length - 2], c[c.length - 1]];
+    const [sx, sy] = endOf(cmds[0]), n1 = cmds[1], [nx, ny] = n1.length > 3 ? [n1[1], n1[2]] : endOf(n1);
+    const last = cmds[cmds.length - 1][0] === "Z" ? cmds[cmds.length - 2] : cmds[cmds.length - 1];
+    const [ex, ey] = endOf(last), prevEnd = endOf(cmds[cmds.indexOf(last) - 1] || cmds[0]);
+    const [px, py] = last[0] === "C" ? [last[3], last[4]] : last[0] === "Q" ? [last[1], last[2]] : prevEnd;
+    return { s: { x: sx - ox, y: sy - oy, u: unit2(sx - nx, sy - ny) }, e: { x: ex - ox, y: ey - oy, u: unit2(ex - px, ey - py) } };
+  }
+  function drawArrow(ctx, kind, p, u, w, col) {
+    const L = Math.max(w * 4, 10), n = { x: -u.y, y: u.x };
+    ctx.beginPath();
+    if (kind === "arrow") {
+      ctx.moveTo(p.x - u.x * L + n.x * L * .62, p.y - u.y * L + n.y * L * .62); ctx.lineTo(p.x, p.y); ctx.lineTo(p.x - u.x * L - n.x * L * .62, p.y - u.y * L - n.y * L * .62);
+      ctx.lineWidth = w; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = col; ctx.setLineDash([]); ctx.stroke(); return;
+    }
+    if (kind === "triangle") { const t = { x: p.x + u.x * w * .5, y: p.y + u.y * w * .5 }; ctx.moveTo(t.x, t.y); ctx.lineTo(t.x - u.x * L + n.x * L * .5, t.y - u.y * L + n.y * L * .5); ctx.lineTo(t.x - u.x * L - n.x * L * .5, t.y - u.y * L - n.y * L * .5); ctx.closePath(); }
+    else if (kind === "circle") ctx.arc(p.x, p.y, Math.max(w * 1.6, 4), 0, Math.PI * 2);
+    else if (kind === "bar") { const h = Math.max(w * 2.4, 6), t = w * .5; ctx.moveTo(p.x + n.x * h - u.x * t, p.y + n.y * h - u.y * t); ctx.lineTo(p.x - n.x * h - u.x * t, p.y - n.y * h - u.y * t); ctx.lineTo(p.x - n.x * h + u.x * t, p.y - n.y * h + u.y * t); ctx.lineTo(p.x + n.x * h + u.x * t, p.y + n.y * h + u.y * t); ctx.closePath(); }
+    else return;
+    ctx.fillStyle = col; ctx.fill();
+  }
+  [F.Path, F.Line].forEach(C => {
+    const r = C.prototype._render;
+    C.prototype._render = function (ctx) {
+      r.call(this, ctx);
+      if (!this.stroke || !this.strokeWidth || !hasArrows(this) || !isOpenPath(this)) return;
+      const ends = arrowEnds(this); if (!ends) return;
+      const col = typeof this.stroke === "string" ? this.stroke : (this.stroke.colorStops && this.stroke.colorStops[0] ? this.stroke.colorStops[0].color : "#000");
+      ctx.save();
+      let k = { x: 1, y: 1 };
+      if (this.strokeUniform) { k = { x: this.scaleX, y: this.scaleY }; ctx.scale(1 / this.scaleX, 1 / this.scaleY); }
+      const at = q => ({ x: q.x * k.x, y: q.y * k.y }), dir = q => unit2(q.u.x * k.x, q.u.y * k.y);
+      if (this.arrowStart && this.arrowStart !== "none") drawArrow(ctx, this.arrowStart, at(ends.s), dir(ends.s), this.strokeWidth, col);
+      if (this.arrowEnd && this.arrowEnd !== "none") drawArrow(ctx, this.arrowEnd, at(ends.e), dir(ends.e), this.strokeWidth, col);
+      ctx.restore();
+    };
+  });
+  // keep a shape where it is when its box grows or shrinks (outside stroke, arrowheads)
+  const keepCentre = (o, fn) => { const c = o.getCenterPoint(); fn(); o.setPositionByOrigin(c, "center", "center"); o.dirty = true; o.setCoords(); };
+
+  // --- Point text and area text
+  function convertText(toArea) {
+    const list = cv.getObjects().filter(o => active().includes(o) && isText(o) && !o.path && (toArea ? o.type === "i-text" : o.type === "textbox"));
+    if (!list.length) { toast(tr(toArea ? "Select point text to turn into area text." : "Select area text to turn into point text.")); return; }
+    cv.discardActiveObject();
+    const made = [];
+    hist.busy++;
+    list.forEach(o => {
+      if (o.isEditing) o.exitEditing();
+      const props = o.toObject(PROPS);
+      ["type", "version", "width", "height", "minWidth", "splitByGrapheme", "dynamicMinWidth"].forEach(x => delete props[x]);
+      const fs = o.fontSize * o.scaleY, b = o.getBoundingRect(true, true);
+      Object.assign(props, { fontSize: fs, scaleX: 1, scaleY: 1 });
+      const n = toArea ? new F.Textbox(o.text, Object.assign(props, { width: Math.ceil(o.getScaledWidth()) + 2 })) : new F.IText(o.text, props);
+      n.setPositionByOrigin(o.getCenterPoint(), "center", "center");
+      const i = cv.getObjects().indexOf(o);
+      cv.remove(o); applyToolState(n); cv.insertAt(n, i); made.push(n);
+      if (!b) return;
+    });
+    hist.busy--;
+    reselect(made); note(toArea ? "Area Type" : "Point Type"); changed(); refreshUI();
+  }
+
+  // --- Text wrap: area text flows around objects above it that have Text Wrap on
+  const wrapObstacles = t => {
+    if (!t.canvas || t.angle) return [];
+    const all = t.canvas.getObjects(), i = all.indexOf(t);
+    return i < 0 ? [] : all.slice(i + 1).filter(o => o.textWrap && o.visible !== false);
+  };
+  {
+    const wrapText = F.Textbox.prototype._wrapText, lineLeft = F.Textbox.prototype._getLineLeftOffset;
+    F.Textbox.prototype._wrapText = function (lines, desiredWidth) {
+      const obs = wrapObstacles(this);
+      this.__bands = null;
+      if (!obs.length) return wrapText.call(this, lines, desiredWidth);
+      const lh = this.fontSize * this.lineHeight * this._fontSizeMult, x0 = this.left, y0 = this.top;
+      const rects = obs.map(o => { const r = o.getBoundingRect(true, true), g = o.wrapOffset ?? 12; return { l: r.left - g - x0, r: r.left + r.width + g - x0, t: r.top - g - y0, b: r.top + r.height + g - y0 }; });
+      const minW = this.fontSize * 1.5;
+      this.__bands = vl => {
+        const top = vl * lh, bot = top + lh;
+        let free = [[0, desiredWidth]];
+        rects.forEach(r => {
+          if (r.b <= top || r.t >= bot) return;
+          free = free.flatMap(([a, b]) => { const out = []; if (r.l > a) out.push([a, Math.min(b, r.l)]); if (r.r < b) out.push([Math.max(a, r.r), b]); return out.filter(([p, q]) => q - p > 0); });
+        });
+        const best = free.reduce((m, s) => (s[1] - s[0] > m[1] - m[0] ? s : m), [0, 0]);
+        return best[1] - best[0] < minW ? null : { x: best[0], w: best[1] - best[0] };
+      };
+      this.__vl = 0; this.__indent = []; this.__bandW = [];
+      this.isWrapping = true;
+      let out = [];
+      for (let i = 0; i < lines.length; i++) out = out.concat(this._wrapLineAround(lines[i], i));
+      this.isWrapping = false;
+      return out;
+    };
+    F.Textbox.prototype._wrapLineAround = function (_line, lineIndex) {
+      const gs = F.util.string.graphemeSplit, out = [], words = this.splitByGrapheme ? gs(_line) : _line.split(this._wordJoiners), infix = this.splitByGrapheme ? "" : " ", add = this._getWidthOfCharSpacing();
+      const next = () => { let b = this.__bands(this.__vl), guard = 0; while (!b && guard++ < 400) { out.push([]); this.__indent[this.__vl] = 0; this.__bandW[this.__vl] = this.width; this.__vl++; b = this.__bands(this.__vl); } return b || { x: 0, w: this.width }; };
+      let band = next(), line = [], lw = 0, offset = 0, infixW = 0, started = true;
+      if (!words.length) words.push([]);
+      const push = () => { out.push(line); this.__indent[this.__vl] = band.x; this.__bandW[this.__vl] = band.w; this.__vl++; };
+      for (let i = 0; i < words.length; i++) {
+        const word = this.splitByGrapheme ? words[i] : gs(words[i]);
+        const ww = this._measureWord(word, lineIndex, offset);
+        if (ww - add > this.dynamicMinWidth) this.dynamicMinWidth = ww - add;
+        offset += word.length;
+        lw += infixW + ww - add;
+        if (lw > band.w && !started) { push(); line = []; band = next(); lw = ww; started = true; } else lw += add;
+        if (!started && !this.splitByGrapheme) line.push(infix);
+        line = line.concat(word);
+        infixW = this.splitByGrapheme ? 0 : this._measureWord([infix], lineIndex, offset);
+        offset++; started = false;
+      }
+      push();
+      return out;
+    };
+    F.Textbox.prototype._getLineLeftOffset = function (i) {
+      if (!this.__bands || this.__indent[i] == null) return lineLeft.call(this, i);
+      const x = this.__indent[i], w = this.__bandW[i], lw = this.getLineWidth(i), al = this.textAlign;
+      return al === "center" || al === "justify-center" ? x + (w - lw) / 2 : al === "right" || al === "justify-right" ? x + w - lw : x;
+    };
+  }
+  let wrapRaf = 0;
+  const rewrap = () => {
+    cancelAnimationFrame(wrapRaf);
+    wrapRaf = requestAnimationFrame(() => {
+      const anyWrap = cv.getObjects().some(o => o.textWrap);
+      cv.getObjects().forEach(t => { if (t.type === "textbox" && (anyWrap || t.__bands)) { t.initDimensions(); t.setCoords(); t.dirty = true; } });
+      cv.requestRenderAll();
+    });
+  };
+  cv.on({ "object:moving": rewrap, "object:scaling": rewrap, "object:modified": rewrap, "object:removed": rewrap, "object:added": e => { if (e.target && e.target.textWrap) rewrap(); } });
+  function setWrap(on) {
+    const list = active().filter(o => !isText(o));
+    if (!list.length) { toast(tr("Select a shape or picture to wrap text around.")); return; }
+    list.forEach(o => { o.textWrap = on; if (on && o.wrapOffset == null) o.wrapOffset = 12; });
+    rewrap(); note(on ? "Make Text Wrap" : "Release Text Wrap"); changed(); refreshUI();
+    if (on && !cv.getObjects().some(o => o.type === "textbox" && cv.getObjects().indexOf(o) < cv.getObjects().indexOf(list[0]))) toast(tr("Text wrap is on. Area text below this object flows around it."));
+  }
+
+  // --- Global swatches: change the swatch and everything painted with it changes too
+  doc.swatches = doc.swatches || [];
+  const swatchById = id => doc.swatches.find(s => s.id === id);
+  function addSwatch() {
+    const c = active().length ? firstOf(paint.focus) : paint[paint.focus];
+    if (!c || isGrad(c)) { toast(tr("Pick a solid colour first.")); return; }
+    const sw = { id: "s" + Date.now().toString(36), name: tr("Swatch") + " " + (doc.swatches.length + 1), c: toHex(c) || c };
+    doc.swatches.push(sw);
+    active().forEach(o => { if (!isGrad(o[paint.focus])) o[paint.focus + "Sw"] = sw.id; });
+    note("New Swatch"); changed(); refreshUI();
+    toast(tr("Saved as a global swatch. Edit it and everything using it changes."));
+  }
+  function useSwatch(id) {
+    const sw = swatchById(id); if (!sw) return;
+    swLink = id; setPaint(paint.focus, sw.c); swLink = null;
+    refreshUI();
+  }
+  function swatchesDialog() {
+    openDialog("Global Swatches", doc.swatches.length ? `<div class="cx-form cx-gsws">${doc.swatches.map(s => `<div class="cx-gsw-row">${swatchIn("gsw-" + s.id, s.c)}<input class="cx-text" data-gswname="${s.id}" value="${esc(s.name)}" aria-label="Swatch name" spellcheck="false"><button type="button" class="cx-ib" data-act="gsw-del:${s.id}" aria-label="Delete swatch" data-tip="Delete">${ui("trash")}</button></div>`).join("")}
+      <p class="cx-note">Change a colour here and every shape painted with that swatch changes with it.</p></div>`
+      : `<p class="cx-note">No global swatches yet. Select something, open its fill or stroke swatches and tap +.</p>`, [["Done", "close-dialog", true]]);
+  }
+  function setSwatchColour(id, c) {
+    const sw = swatchById(id); if (!sw) return;
+    sw.c = c;
+    flat(cv.getObjects()).forEach(o => { if (o.fillSw === id) o.set("fill", c); if (o.strokeSw === id) o.set("stroke", c); o.dirty = true; });
+    cv.getObjects().forEach(o => { o.dirty = true; });
+    cv.requestRenderAll();
+  }
+  dialog.addEventListener("input", e => {
+    const k = e.target.dataset.k;
+    if (k && k.startsWith("gsw-")) { setSwatchColour(k.slice(4), e.target.value); }
+    if (e.target.dataset.gswname) { const sw = swatchById(e.target.dataset.gswname); if (sw) sw.name = e.target.value; }
+  });
+  dialog.addEventListener("change", e => { if ((e.target.dataset.k || "").startsWith("gsw-") || e.target.dataset.gswname) { note("Edit Swatch"); changed(); } });
+  const gswRow = () => `<div class="cx-pop-title">${tr("Global swatches")}</div><div class="cx-swatches">${doc.swatches.map(s => `<button type="button" class="is-global" style="--c:${s.c}" data-gsw="${s.id}" aria-label="${esc(s.name)}" data-tip="${esc(s.name)}"></button>`).join("")}<button type="button" class="is-add" data-act="sw-add" aria-label="Save as global swatch" data-tip="Save as global swatch">${ui("plus")}</button></div>
+    ${doc.swatches.length ? `<button type="button" class="cx-poplink" data-act="sw-edit">${tr("Edit global swatches")}</button>` : ""}`;
+
+  // --- Units: show sizes in px, pt, mm, cm or inches (72 per inch, like Illustrator)
+
+  function g2Act(name, arg) {
+    switch (name) {
+      case "area-type": convertText(true); return true;
+      case "point-type": convertText(false); return true;
+      case "wrap-make": setWrap(true); return true;
+      case "wrap-release": setWrap(false); return true;
+      case "sw-add": closePop(); addSwatch(); return true;
+      case "sw-edit": closePop(); swatchesDialog(); return true;
+      case "gsw-del": {
+        doc.swatches = doc.swatches.filter(s => s.id !== arg);
+        flat(cv.getObjects()).forEach(o => { if (o.fillSw === arg) o.fillSw = null; if (o.strokeSw === arg) o.strokeSw = null; });
+        note("Delete Swatch"); changed(); swatchesDialog(); return true;
+      }
+      case "units": prefs.units = arg; saveView(); drawRulers(); refreshUI(); return true;
+      default: return false;
+    }
   }
 
   /* =====================================================================
@@ -4514,7 +4791,7 @@ window.DSCanvas = function (kit) {
       case "default-paint": defaultPaint(); break;
       case "brief-start": startBrief(); break;
       case "brief-next": briefPick = (briefPick + 1 + Math.floor(Math.random() * (BRIEFS.length - 1))) % BRIEFS.length; renderLeft(); break;
-      default: if (!illoAct(name, arg)) phoneAct(name, arg); break;
+      default: if (!illoAct(name, arg) && !g2Act(name, arg)) phoneAct(name, arg); break;
     }
   }
   function toast(msg) {

@@ -5958,3 +5958,11 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
   .cx-alltools svg { width: 19px; height: 19px; }
   .cx-alltools-sep { display: block; }
 }
+
+/* Playground: global swatches (a white corner marks a swatch that updates everywhere) */
+.cx-swatches button.is-global { position: relative; }
+.cx-swatches button.is-global::after { content: ""; position: absolute; right: 0; bottom: 0; width: 0; height: 0; border-style: solid; border-width: 0 0 7px 7px; border-color: transparent transparent #fff transparent; border-bottom-right-radius: inherit; filter: drop-shadow(0 0 1px rgba(0, 0, 0, .5)); }
+.cx-swatches button.is-add { display: grid; place-items: center; background: transparent; color: var(--x-txt2); box-shadow: inset 0 0 0 1px var(--x-line2); }
+.cx-swatches button.is-add svg { width: 14px; height: 14px; }
+.cx-gsws { display: grid; gap: 8px; }
+.cx-gsw-row { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; }
