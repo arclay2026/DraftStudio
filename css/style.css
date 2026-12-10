@@ -5735,255 +5735,93 @@ html.ds-intro-run .ds-navload { display: none; }
 .ds-intro-stage.is-out { opacity: 0; pointer-events: none; }
 .ds-intro-logo { position: fixed; overflow: visible; transform-origin: 0 0; will-change: transform; }
 
-/* ---------- Glass buttons: the "glass-button" code from the zip, values unchanged.
-   Only its demo page body rule is left out, and `button` is the .lqb class so it also works on links. ---------- */
-@property --angle-1 {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: -75deg;
-}
-
-@property --angle-2 {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: -45deg;
-}
-
-:root {
-  --global--size: clamp(2rem, 4vw, 5rem);
-  --anim--hover-time: 400ms;
-  --anim--hover-ease: cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-
-.button-wrap {
-  position: relative;
-  z-index: 2;
-  border-radius: 999vw;
-  background: transparent;
-  pointer-events: none;
-  transition: all var(--anim--hover-time) var(--anim--hover-ease);
-}
-
-.button-shadow {
-  --shadow-cuttoff-fix: 2em;
-  position: absolute;
-  width: calc(100% + var(--shadow-cuttoff-fix));
-  height: calc(100% + var(--shadow-cuttoff-fix));
-  top: calc(0% - var(--shadow-cuttoff-fix) / 2);
-  left: calc(0% - var(--shadow-cuttoff-fix) / 2);
-  filter: blur(clamp(2px, 0.125em, 12px));
-  overflow: visible;
-  pointer-events: none;
-}
-
-.button-shadow::after {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  border-radius: 999vw;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.1));
-  width: calc(100% - var(--shadow-cuttoff-fix) - 0.25em);
-  height: calc(100% - var(--shadow-cuttoff-fix) - 0.25em);
-  top: calc(var(--shadow-cuttoff-fix) - 0.5em);
-  left: calc(var(--shadow-cuttoff-fix) - 0.875em);
-  padding: 0.125em;
-  box-sizing: border-box;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  transition: all var(--anim--hover-time) var(--anim--hover-ease);
-  overflow: visible;
-  opacity: 1;
-}
-
-.lqb {
-  --border-width: clamp(1px, 0.0625em, 4px);
-  all: unset;
-  cursor: pointer;
-  position: relative;
-  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
-  pointer-events: auto;
-  z-index: 3;
-  background: linear-gradient(
-    -75deg,
-    rgba(255, 255, 255, 0.05),
-    rgba(255, 255, 255, 0.2),
-    rgba(255, 255, 255, 0.05)
-  );
-  border-radius: 999vw;
-  box-shadow:
-    inset 0 0.125em 0.125em rgba(0, 0, 0, 0.05),
-    inset 0 -0.125em 0.125em rgba(255, 255, 255, 0.5),
-    0 0.25em 0.125em -0.125em rgba(0, 0, 0, 0.2),
-    0 0 0.1em 0.25em inset rgba(255, 255, 255, 0.2),
-    0 0 0 0 rgba(255, 255, 255, 1);
-  backdrop-filter: blur(clamp(1px, 0.125em, 4px));
-  transition: all var(--anim--hover-time) var(--anim--hover-ease);
-}
-
-.lqb:hover {
-  transform: scale(0.975);
-  backdrop-filter: blur(0.01em);
-  box-shadow:
-    inset 0 0.125em 0.125em rgba(0, 0, 0, 0.05),
-    inset 0 -0.125em 0.125em rgba(255, 255, 255, 0.5),
-    0 0.15em 0.05em -0.1em rgba(0, 0, 0, 0.25),
-    0 0 0.05em 0.1em inset rgba(255, 255, 255, 0.5),
-    0 0 0 0 rgba(255, 255, 255, 1);
-}
-
-.lqb > span {
-  position: relative;
-  display: block;
-  user-select: none;
-  font-family: "Inter", sans-serif;
-  letter-spacing: -0.05em;
-  font-weight: 500;
-  font-size: 1em;
-  color: rgba(50, 50, 50, 1);
-  text-shadow: 0em 0.25em 0.05em rgba(0, 0, 0, 0.1);
-  transition: all var(--anim--hover-time) var(--anim--hover-ease);
-  padding-inline: 1.5em;
-  padding-block: 0.875em;
-}
-
-.lqb:hover span {
-  text-shadow: 0.025em 0.025em 0.025em rgba(0, 0, 0, 0.12);
-}
-
-.lqb > span::after {
-  content: "";
-  display: block;
-  position: absolute;
-  width: calc(100% - var(--border-width));
-  height: calc(100% - var(--border-width));
-  top: calc(0% + var(--border-width) / 2);
-  left: calc(0% + var(--border-width) / 2);
-  box-sizing: border-box;
-  border-radius: 999vw;
-  overflow: clip;
-  background: linear-gradient(
-    var(--angle-2),
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.5) 40% 50%,
-    rgba(255, 255, 255, 0) 55%
-  );
-  z-index: 3;
-  mix-blend-mode: screen;
-  pointer-events: none;
-  background-size: 200% 200%;
-  background-position: 0% 50%;
-  background-repeat: no-repeat;
-  transition:
-    background-position calc(var(--anim--hover-time) * 1.25) var(--anim--hover-ease),
-    --angle-2 calc(var(--anim--hover-time) * 1.25) var(--anim--hover-ease);
-}
-
-.lqb:hover span::after {
-  background-position: 25% 50%;
-}
-
-.lqb:active span::after {
-  background-position: 50% 15%;
-  --angle-2: -15deg;
-}
-
-@media (hover: none) and (pointer: coarse) {
-  .lqb > span::after,
-  .lqb:active span::after {
-    --angle-2: -45deg;
+/* ---------- Phone dock: the zip's glass-button, values unchanged, mapped onto the dock:
+   the button's glass body and rim (button, button::after) are the dock itself, its sheen (span::after) is
+   the dock's ::before, and its shadow ring is a .button-shadow inside the dock. A little black is mixed in
+   so the dock stands out on white pages. Sizes in em follow a 20px base, so a 60px dock has the button's proportions. ---------- */
+@property --angle-1 { syntax: "<angle>"; inherits: false; initial-value: -75deg; }
+@property --angle-2 { syntax: "<angle>"; inherits: false; initial-value: -45deg; }
+.tabbar .button-shadow { display: none; }
+@media (max-width: 899.98px) {
+  .tabbar {
+    --border-width: clamp(1px, 0.0625em, 4px);
+    font-size: 20px;
+    background:
+      linear-gradient(-75deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05)),
+      rgba(0, 0, 0, 0.07) !important;
+    box-shadow:
+      inset 0 0.125em 0.125em rgba(0, 0, 0, 0.05),
+      inset 0 -0.125em 0.125em rgba(255, 255, 255, 0.5),
+      0 0.25em 0.125em -0.125em rgba(0, 0, 0, 0.2),
+      0 0 0.1em 0.25em inset rgba(255, 255, 255, 0.2),
+      0 0 0 0 rgba(255, 255, 255, 1) !important;
+    -webkit-backdrop-filter: blur(clamp(1px, 0.125em, 4px)) saturate(1.2) !important; backdrop-filter: blur(clamp(1px, 0.125em, 4px)) saturate(1.2) !important;
+    corner-shape: round;
   }
-}
-
-.lqb::after {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  border-radius: 999vw;
-  width: calc(100% + var(--border-width));
-  height: calc(100% + var(--border-width));
-  top: calc(0% - var(--border-width) / 2);
-  left: calc(0% - var(--border-width) / 2);
-  padding: var(--border-width);
-  box-sizing: border-box;
-  background:
-    conic-gradient(
-      from var(--angle-1) at 50% 50%,
-      rgba(0, 0, 0, 0.5),
-      rgba(0, 0, 0, 0) 5% 40%,
-      rgba(0, 0, 0, 0.5) 50%,
-      rgba(0, 0, 0, 0) 60% 95%,
-      rgba(0, 0, 0, 0.5)
-    ),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5));
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  transition:
-    all var(--anim--hover-time) var(--anim--hover-ease),
-    --angle-1 500ms ease;
-  box-shadow: inset 0 0 0 calc(var(--border-width) / 2) rgba(255, 255, 255, 0.5);
-}
-
-.lqb:hover::after {
-  --angle-1: -125deg;
-}
-
-.lqb:active::after {
-  --angle-1: -75deg;
-}
-
-@media (hover: none) and (pointer: coarse) {
-  .lqb::after,
-  .lqb:hover::after,
-  .lqb:active::after {
-    --angle-1: -75deg;
+  /* the rim (button::after) */
+  .tabbar::after {
+    content: ""; position: absolute; z-index: 1; inset: 0; border-radius: 999vw;
+    width: calc(100% + var(--border-width)); height: calc(100% + var(--border-width));
+    top: calc(0% - var(--border-width) / 2); left: calc(0% - var(--border-width) / 2);
+    padding: var(--border-width); box-sizing: border-box; pointer-events: none;
+    background:
+      conic-gradient(from var(--angle-1) at 50% 50%, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 5% 40%, rgba(0, 0, 0, 0.5) 50%, rgba(0, 0, 0, 0) 60% 95%, rgba(0, 0, 0, 0.5)),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.5));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+    box-shadow: inset 0 0 0 calc(var(--border-width) / 2) rgba(255, 255, 255, 0.5);
   }
+  /* the sheen (span::after) */
+  .tabbar::before {
+    content: ""; display: block; position: absolute; z-index: 3; pointer-events: none;
+    width: calc(100% - var(--border-width)); height: calc(100% - var(--border-width));
+    top: calc(0% + var(--border-width) / 2); left: calc(0% + var(--border-width) / 2);
+    box-sizing: border-box; border-radius: 999vw; overflow: clip;
+    background: linear-gradient(var(--angle-2), rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.5) 40% 50%, rgba(255, 255, 255, 0) 55%);
+    mix-blend-mode: screen; background-size: 200% 200%; background-position: 0% 50%; background-repeat: no-repeat;
+  }
+  /* the shadow ring (.button-shadow) */
+  .tabbar .button-shadow {
+    --shadow-cuttoff-fix: 2em; display: block; position: absolute; z-index: -1;
+    width: calc(100% + var(--shadow-cuttoff-fix)); height: calc(100% + var(--shadow-cuttoff-fix));
+    top: calc(0% - var(--shadow-cuttoff-fix) / 2); left: calc(0% - var(--shadow-cuttoff-fix) / 2);
+    filter: blur(clamp(2px, 0.125em, 12px)); overflow: visible; pointer-events: none;
+  }
+  .tabbar .button-shadow::after {
+    content: ""; position: absolute; z-index: 0; inset: 0; border-radius: 999vw;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.1));
+    width: calc(100% - var(--shadow-cuttoff-fix) - 0.25em); height: calc(100% - var(--shadow-cuttoff-fix) - 0.25em);
+    top: calc(var(--shadow-cuttoff-fix) - 0.5em); left: calc(var(--shadow-cuttoff-fix) - 0.875em);
+    padding: 0.125em; box-sizing: border-box;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+  }
+  /* tabs read dark on the clear glass (the button's text colour) */
+  .tab { position: relative; z-index: 2; color: rgba(50, 50, 50, 1); }
+  .tab:hover, .tab:focus-visible { color: #111; }
+  .tab:not(.is-on):active { background: rgba(0, 0, 0, .06); }
+  .tab.is-on { color: #fff; }
+  .tab-sep { position: relative; z-index: 2; background: rgba(0, 0, 0, .14); }
+  .tab-grid i { background: rgba(50, 50, 50, 1); }
 }
-
-.button-wrap:has(.lqb:hover) .button-shadow {
-  filter: blur(clamp(2px, 0.0625em, 6px));
-  transition: filter var(--anim--hover-time) var(--anim--hover-ease);
+/* dark theme: the same glass over dark pages, a touch more black, light icons */
+@media (max-width: 899.98px) {
+  :root[data-theme="dark"] .tabbar { background: linear-gradient(-75deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05)), rgba(0, 0, 0, 0.35) !important; }
+  :root[data-theme="dark"] .tab:not(.is-on) { color: #e4e4e6; }
+  :root[data-theme="dark"] .tab-grid i:not(:last-child) { background: #e4e4e6; }
+  :root[data-theme="dark"] .tab-sep { background: rgba(255, 255, 255, .18); }
 }
-
-.button-wrap:has(.lqb:hover) .button-shadow::after {
-  top: calc(var(--shadow-cuttoff-fix) - 0.875em);
-  opacity: 1;
+@media (max-width: 899.98px) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tabbar { background: linear-gradient(-75deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05)), rgba(0, 0, 0, 0.35) !important; }
+  :root:not([data-theme="light"]) .tab:not(.is-on) { color: #e4e4e6; }
+  :root:not([data-theme="light"]) .tab-grid i:not(:last-child) { background: #e4e4e6; }
+  :root:not([data-theme="light"]) .tab-sep { background: rgba(255, 255, 255, .18); }
 }
-
-.button-wrap:has(.lqb:active) {
-  transform: rotate3d(1, 0, 0, 25deg);
+/* the glass is clear, so the icons carry a faint halo to stay readable over any page behind */
+@media (max-width: 899.98px) {
+  .tab:not(.is-on) > *, .tab-grid { filter: drop-shadow(0 0 1px rgba(255, 255, 255, .95)) drop-shadow(0 0 4px rgba(255, 255, 255, .7)); }
+  :root[data-theme="dark"] .tab:not(.is-on) > *, :root[data-theme="dark"] .tab-grid { filter: drop-shadow(0 0 1px rgba(0, 0, 0, .9)) drop-shadow(0 0 4px rgba(0, 0, 0, .6)); }
 }
-
-.button-wrap:has(.lqb:active) .lqb {
-  box-shadow:
-    inset 0 0.125em 0.125em rgba(0, 0, 0, 0.05),
-    inset 0 -0.125em 0.125em rgba(255, 255, 255, 0.5),
-    0 0.125em 0.125em -0.125em rgba(0, 0, 0, 0.2),
-    0 0 0.1em 0.25em inset rgba(255, 255, 255, 0.2),
-    0 0.225em 0.05em 0 rgba(0, 0, 0, 0.05),
-    0 0.25em 0 0 rgba(255, 255, 255, 0.75),
-    inset 0 0.25em 0.05em 0 rgba(0, 0, 0, 0.15);
+@media (max-width: 899.98px) and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tab:not(.is-on) > *, :root:not([data-theme="light"]) .tab-grid { filter: drop-shadow(0 0 1px rgba(0, 0, 0, .9)) drop-shadow(0 0 4px rgba(0, 0, 0, .6)); }
 }
-
-.button-wrap:has(.lqb:active) .button-shadow {
-  filter: blur(clamp(2px, 0.125em, 12px));
-}
-
-.button-wrap:has(.lqb:active) .button-shadow::after {
-  top: calc(var(--shadow-cuttoff-fix) - 0.5em);
-  opacity: 0.75;
-}
-
-.button-wrap:has(.lqb:active) span {
-  text-shadow: 0.025em 0.25em 0.05em rgba(0, 0, 0, 0.12);
-}
-
-/* how the zip buttons sit on the site's pages (the button code above is untouched) */
-.button-wrap { width: fit-content; flex: none; }
-.button-wrap.is-full { width: 100%; }
-.button-wrap.is-full .lqb { display: block; text-align: center; }
-.lqb svg { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -.18em; margin-left: .3em; }
-.lqb > span { white-space: nowrap; }
-.wstrip .button-wrap { font-size: 12.5px !important; }

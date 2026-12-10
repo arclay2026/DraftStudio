@@ -4307,20 +4307,8 @@ window.dsGo = (href) => { location.href = href; };
   raf = requestAnimationFrame(tick);
 })();
 
-/* ---------- Glass buttons: give the frosted buttons the markup the zip's glass-button code expects
-   (div.button-wrap > .lqb > span, plus div.button-shadow). The wrap takes the button's own text size. ---------- */
+/* ---------- Phone dock glass: the zip's glass-button shadow ring sits under the dock ---------- */
 (function () {
-  const SEL = ".wstrip-btn, .hero-panel .btn-lg:not(.btn-dark), .pl-sky .pl.is-pop .pl-btn, .pl-cta .btn:not(.btn-light), .pb-btns .pb-try";
-  const make = el => {
-    if (el.closest(".button-wrap")) return;
-    const w = document.createElement("div"); w.className = "button-wrap"; w.style.fontSize = getComputedStyle(el).fontSize;
-    const par = el.parentElement, full = par && el.offsetWidth > 0 && el.offsetWidth >= par.clientWidth - parseFloat(getComputedStyle(par).paddingLeft) - parseFloat(getComputedStyle(par).paddingRight) - 2;
-    if (full) w.classList.add("is-full");
-    const s = document.createElement("span"); while (el.firstChild) s.appendChild(el.firstChild);
-    el.before(w); el.className = "lqb"; el.appendChild(s); w.appendChild(el);
-    const sh = document.createElement("div"); sh.className = "button-shadow"; w.appendChild(sh);
-  };
-  const scan = root => { if (root.matches && root.matches(SEL)) make(root); if (root.querySelectorAll) root.querySelectorAll(SEL).forEach(make); };
-  scan(document);
-  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && scan(n)))).observe(document.body, { childList: true, subtree: true });
+  const bar = document.querySelector(".tabbar"); if (!bar) return;
+  const sh = document.createElement("div"); sh.className = "button-shadow"; sh.setAttribute("aria-hidden", "true"); bar.prepend(sh);
 })();
