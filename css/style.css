@@ -5734,3 +5734,5 @@ html.ds-intro-run .ds-navload { display: none; }
 .ds-intro-stage { position: fixed; inset: 0; z-index: 2147483002; background: var(--bg); cursor: pointer; transition: opacity .3s ease; }
 .ds-intro-stage.is-out { opacity: 0; pointer-events: none; }
 .ds-intro-logo { position: fixed; overflow: visible; transform-origin: 0 0; will-change: transform; }
+/* stretched buttons (see site.js): no end tuck, so the label and arrow sit in the true centre */
+.btn.is-wide > .arr { margin-inline-end: 0; }

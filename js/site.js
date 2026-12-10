@@ -4306,3 +4306,27 @@ window.dsGo = (href) => { location.href = href; };
   addEventListener("pointerdown", finish, true); addEventListener("keydown", finish, true);
   raf = requestAnimationFrame(tick);
 })();
+
+/* ---------- Full-width buttons: the arrow badge tucks into the button's end padding (a negative margin),
+   which is right for a pill that hugs its label but pushes the label and arrow off centre once the
+   button is stretched to the row (phones). Stretched buttons drop the tuck so the pair sits dead centre. */
+(() => {
+  const free = btn => {
+    const cs = getComputedStyle(btn); const r = btn.getBoundingClientRect();
+    let used = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth);
+    let n = 0;
+    for (const ch of btn.childNodes) {
+      if (ch.nodeType === 3) { if (!ch.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(ch); used += rg.getBoundingClientRect().width; n++; }
+      else if (ch.nodeType === 1) { const s = getComputedStyle(ch); if (s.display === "none" || s.position === "absolute" || s.position === "fixed") continue; used += ch.getBoundingClientRect().width + parseFloat(s.marginLeft) + parseFloat(s.marginRight); n++; }
+    }
+    used += Math.max(0, n - 1) * (parseFloat(cs.columnGap) || 0);
+    return r.width - used;
+  };
+  const check = btn => { btn.classList.remove("is-wide"); if (btn.offsetWidth && free(btn) > 2) btn.classList.add("is-wide"); };
+  const ro = "ResizeObserver" in window ? new ResizeObserver(es => es.forEach(e => check(e.target))) : null;
+  const seen = new WeakSet();
+  const scan = () => document.querySelectorAll(".btn > .arr").forEach(a => { const b = a.parentElement; if (seen.has(b)) return; seen.add(b); check(b); if (ro) ro.observe(b); });
+  const go = () => { scan(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => document.querySelectorAll(".btn > .arr").forEach(a => check(a.parentElement))); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+  let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; scan(); }); }).observe(document.documentElement, { childList: true, subtree: true });
+})();
