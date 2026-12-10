@@ -507,6 +507,7 @@ window.dsGo = (href) => { location.href = href; };
   const CANVAS_MARK = `<svg class="side-mark" viewBox="107 107 786 786" aria-hidden="true"><path d="M490.39,820.79c-8.01,0,-15.98,-0.3,-23.85,-0.9,-152.81,-11.59,-274.85,-133.61,-286.43,-286.43,-0.6,-7.88,-0.9,-15.85,-0.9,-23.85,106.74,0,176.84,0,222.92,12.53,21.1,5.77,37.16,14.12,49.39,26.35,12.23,12.23,20.58,28.29,26.35,49.39v0.04c12.53,46.08,12.53,116.17,12.53,222.87Z" fill="currentColor"/><path d="M490.39,179.21c0,106.7,0,176.8,-12.53,222.87v0.04c-5.77,21.1,-14.12,37.16,-26.35,49.39,-12.23,12.23,-28.29,20.58,-49.39,26.35,-46.08,12.53,-116.17,12.53,-222.92,12.53,0,-8.01,0.3,-15.98,0.9,-23.85C191.7,313.73,313.73,191.7,466.54,180.11c7.88,-0.6,15.85,-0.9,23.85,-0.9Z" fill="currentColor"/><path d="M820.79,509.61c0,8.01,-0.3,15.98,-0.9,23.85,-11.59,152.81,-133.61,274.85,-286.43,286.43,-7.88,0.6,-15.85,0.9,-23.85,0.9,0,-106.7,0,-176.8,12.53,-222.87,5.73,-21.1,14.12,-37.2,26.35,-49.43,12.23,-12.23,28.29,-20.58,49.39,-26.35,46.08,-12.53,116.17,-12.53,222.92,-12.53Z" fill="currentColor"/><path d="M820.79,490.39c-106.74,0,-176.84,0,-222.92,-12.53,-21.1,-5.77,-37.16,-14.12,-49.39,-26.35,-12.23,-12.23,-20.63,-28.33,-26.35,-49.43v-0.04c-12.53,-46.08,-12.53,-116.17,-12.53,-222.83,8.01,0,15.98,0.3,23.85,0.9,152.81,11.59,274.85,133.61,286.43,286.43,0.6,7.88,0.9,15.85,0.9,23.85Z" fill="#1f7aff"/></svg>`;
   // The Tools in the menu: their original line icons, white on a small tile in each tool's own colours
   const TOOL_TILE = { palettes: ["#c59bff", "#6b5cff"], qr: ["#ffb36b", "#ff5f6d"], barcode: ["#2fe0b0", "#0e9fb8"], convert: ["#b8f05a", "#1fa65a"], watermark: ["#ff8fab", "#e8336d"], pdf: ["#6cb2ff", "#1f6bff"] };
+  window.DS_TOOLS = { tile: TOOL_TILE, icon: SIDE_ICONS };
   const sideTile = id => `<span class="side-tile" style="--t1:${TOOL_TILE[id][0]};--t2:${TOOL_TILE[id][1]}" aria-hidden="true"><svg viewBox="0 -960 960 960" fill="currentColor"><path d="${SIDE_ICONS[id]}"/></svg></span>`;
   const sideIcon = id => id === "canvas-mark" ? CANVAS_MARK : T3[id] && document.getElementById("t3-defs") ? `<svg class="t3" viewBox="0 0 120 120" aria-hidden="true"><use href="#t3-i-${T3[id]}"/></svg>`
     : `<svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="${SIDE_ICONS[id]}"/></svg>`;
@@ -3887,7 +3888,11 @@ window.dsGo = (href) => { location.href = href; };
       $$("[data-wp-close]", el).forEach(b => b.addEventListener("click", close));
       setTimeout(() => { const cd = $(".wp-card", el); if (cd) cd.focus({ preventScroll: true }); }, 60);
     };
-    setTimeout(open, forced ? 400 : 3500);
+    /* never over the first-visit intros: wait for them to finish, then give the page a moment */
+    const busy = () => { const c = document.documentElement.classList; return c.contains("ds-intro") || c.contains("ds-intro-run") || c.contains("ds-si-on"); };
+    let waited = false;
+    const later = () => { if (busy()) { waited = true; setTimeout(later, 800); return; } if (waited) { waited = false; setTimeout(later, 6000); return; } open(); };
+    setTimeout(forced ? open : later, forced ? 400 : 3500);
   }
 
   /* Back to top (in Drafty's spot while he's away): shows once you've scrolled a screen down. The ring
@@ -4285,6 +4290,8 @@ window.dsGo = (href) => { location.href = href; };
   at(L0, .75, "expoIO", t => place(big, lock, t));
   at(L0 + .25, .8, "out3", t => wipe.setAttribute("width", 560 * t));
   at(L0 + 1.25, .9, "expoIO", t => place(lock, home, t));
+  let landed = false; const land = () => { if (!landed) { landed = true; dispatchEvent(new Event("ds:intro-land")); } };
+  at(L0 + 1.2, .01, "lin", land);
   at(L0 + 1.5, .5, "lin", t => tr.el.setAttribute("fill", mix(AC.length === 7 || AC.length === 4 ? AC : "#1b82f0", INK, t)));
   at(L0 + 1.55, .55, "out2", t => { stage.style.backgroundColor = `color-mix(in srgb, var(--bg) ${100 - t * 100}%, transparent)`; });
   const END = L0 + 2.25;
@@ -4292,6 +4299,7 @@ window.dsGo = (href) => { location.href = href; };
   let t0 = 0, raf = 0, done = false;
   const finish = () => {
     if (done) return; done = true; cancelAnimationFrame(raf);
+    land();
     stage.classList.add("is-out"); root.classList.remove("ds-intro-run");
     setTimeout(() => stage.remove(), 320);
     removeEventListener("pointerdown", finish, true); removeEventListener("keydown", finish, true);
@@ -4329,4 +4337,86 @@ window.dsGo = (href) => { location.href = href; };
   const go = () => { scan(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => document.querySelectorAll(".btn > .arr").forEach(a => check(a.parentElement))); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
   let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; scan(); }); }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+
+/* ---------- Site intro, first visit only: plays below the header right after the logo intro lands.
+   Five scenes (mockups, logos, tools, Playground, websites), each with a moving picture, a word,
+   a line of what it is and a few facts. Skip button or Escape ends it. ?intro on any URL replays both intros. ---------- */
+(function () {
+  const root = document.documentElement;
+  try {
+    if (/[?&]intro\b/.test(location.search)) {
+      localStorage.removeItem("ds-intro"); localStorage.removeItem("ds-si");
+      location.replace(location.pathname + location.search.replace(/[?&]intro\b(=[^&]*)?/, "").replace(/^&/, "?") + location.hash); return;
+    }
+  } catch (_) {}
+  if (!root.classList.contains("ds-intro") && !root.classList.contains("ds-intro-run")) return;
+  try { if (localStorage.getItem("ds-si")) return; localStorage.setItem("ds-si", "1"); } catch (_) { return; }
+  const base = (document.querySelector('script[src*="js/site.js"]') || {}).src || location.href;
+  const url = p => new URL("../" + p, base).href;
+  const pv = id => url("previews/sm/" + id + ".webp");
+  const T = window.DS_TOOLS || { tile: {}, icon: {} };
+  const tile = (id, name) => { const c = T.tile[id] || ["#999", "#666"]; return `<div class="si-tool"><span style="--t1:${c[0]};--t2:${c[1]}"><svg viewBox="0 -960 960 960" fill="currentColor"><path d="${T.icon[id] || ""}"/></svg></span><b>${name}</b></div>`; };
+  const desk = matchMedia("(min-width: 900px)").matches;
+
+  const SC = [
+    { w: "Mockups.", s: "Photoshop mockups with smart objects. Drop your design in and download.", c: ["Free", "Commercial use", "No sign-up"], g: ["#ff9a6b", "#ff4f7b"],
+      h: `<div class="si-fan">${["magazine-cover-mockup", "business-card-mockup", "hoodie-mockup", "iphone-15-pro-max-mockup", "logo-sign-mockup"].map((id, i) => `<i style="--i:${i};--a:${Math.abs(i - 2) * 7}%"><img src="${pv(id)}" alt=""></i>`).join("")}</div>
+          <div class="si-file"><em>PSD</em>hoodie-mockup.psd</div><div class="si-tag">Smart object</div>` },
+    { w: "Logos.", s: "Original logos, ready to make yours. Every file you need, in any size.", c: ["AI", "EPS", "SVG", "PDF", "PNG"], g: ["#8d7bff", "#3fd0ff"],
+      h: `<div class="si-logos">${["luma-logo", "wiltz-logo", "kaven-logo", "mato-logo"].map((id, i) => `<i style="--i:${i}"><img src="${pv(id)}" alt=""></i>`).join("")}</div>` },
+    { w: "Tools.", s: "Six free design tools that run right in your browser.", c: ["Free", "Nothing to install"], g: ["#2fe0b0", "#1f6bff"],
+      h: `<div class="si-tools">${[["palettes", "Palettes"], ["qr", "QR codes"], ["barcode", "Barcodes"], ["convert", "Converter"], ["watermark", "Watermark"], ["pdf", "PDF editor"]].map(([id, n], i) => tile(id, n).replace('class="si-tool"', `class="si-tool" style="--i:${i}"`)).join("")}</div>` },
+    { w: "Playground.", s: "A design editor in your browser. Your designs save on this device.", c: ["Free", "Layers & text", "Saves as you go"], g: ["#ffd23f", "#e8336d"],
+      h: `<div class="si-pg"><img src="${url("assets/home/canvas-editor-phone.webp")}" alt=""><b class="si-sel"><i></i><i></i><i></i><i></i></b><svg class="si-cur" viewBox="0 0 24 24"><path d="M5 3l14 8-6.2 1.6L10 19z"/></svg></div>
+          <div class="si-saved">Saved on this device</div>` },
+    { w: "Websites.", s: "Need a website? I design, build and launch it for you.", c: ["From R3,500", "Mobile-first", "Launched for you"], g: ["#6cb2ff", "#1b82f0"],
+      h: `<div class="si-web"><div class="si-bar"><i></i><i></i><i></i><span>yourbusiness.co.za</span></div><div class="si-site"><b class="h1"></b><b class="h2"></b><b class="bt"></b><div class="cards"><b></b><b></b><b></b></div></div></div>` }
+  ];
+  const D = 2350;
+
+  const st = document.createElement("div"); st.className = "si"; st.setAttribute("role", "dialog"); st.setAttribute("aria-label", "Welcome to Drafty Labs");
+  st.innerHTML = `<div class="si-glow"><i></i><i></i></div>
+    <img class="si-brand" alt="Drafty Labs">
+    <div class="si-top"><div class="si-prog">${SC.map(() => "<i><b></b></i>").join("")}</div><button class="si-skip" type="button">Skip</button></div>
+    <div class="si-mid"><div class="si-win">${SC.map((x, i) => `<div class="si-sc si-sc${i}">${x.h}</div>`).join("")}</div>
+    <div class="si-word">${SC.map(x => `<span>${x.w}</span>`).join("")}</div>
+    <div class="si-sub">${SC.map(x => `<p>${x.s}</p>`).join("")}</div>
+    <div class="si-chips">${SC.map(x => `<div>${x.c.map((c, k) => `<em style="--k:${k}">${c}</em>`).join("")}</div>`).join("")}</div></div>`;
+
+  let started = false, ended = false, timer = 0;
+  const q = s => [...st.querySelectorAll(s)];
+  const parts = () => [q(".si-sc"), q(".si-word span"), q(".si-sub p"), q(".si-chips > div"), q(".si-prog i")];
+  const show = i => {
+    const [sc, w, sb, ch, pr] = parts();
+    [sc, w, sb, ch].forEach(list => list.forEach((n, k) => { n.classList.toggle("on", k === i); n.classList.toggle("was", k < i); }));
+    pr.forEach((n, k) => { n.classList.toggle("on", k === i); n.classList.toggle("done", k < i); });
+    st.style.setProperty("--g1", SC[i].g[0]); st.style.setProperty("--g2", SC[i].g[1]);
+  };
+  const end = fast => {
+    if (ended) return; ended = true; clearTimeout(timer);
+    removeEventListener("keydown", onKey, true);
+    st.classList.add(fast ? "is-skip" : "is-out"); root.classList.remove("ds-si-on");
+    setTimeout(() => st.remove(), fast ? 360 : 900);
+  };
+  const onKey = e => { if (e.key === "Escape") { e.preventDefault(); end(true); } };
+  const start = () => {
+    if (started) return; started = true;
+    /* full screen; the header logo the logo intro just landed on stays put, so the hand-off is seamless */
+    const lg = [...document.querySelectorAll(".logo img")].map(i => ({ i, r: i.getBoundingClientRect() }))
+      .find(o => o.r.width > 40 && o.r.left >= 0 && o.r.right <= innerWidth && o.r.top >= 0 && o.r.top < innerHeight / 3 && /logo-mono(-dark)?\.svg/.test(o.i.src));
+    if (lg) {
+      const b = st.querySelector(".si-brand"); b.src = lg.i.src; Object.assign(b.style, { left: lg.r.left + "px", top: lg.r.top + "px", width: lg.r.width + "px", height: lg.r.height + "px" });
+      st.style.setProperty("--si-bar", Math.round(lg.r.top + lg.r.height / 2) + "px");
+      st.style.setProperty("--si-bl", Math.round(lg.r.right) + "px");
+    } else st.querySelector(".si-brand").remove();
+    document.body.appendChild(st); root.classList.add("ds-si-on");
+    st.querySelector(".si-skip").addEventListener("click", () => end(true));
+    addEventListener("keydown", onKey, true);
+    let i = 0; st.offsetWidth; st.classList.add("is-in"); show(0);
+    const next = () => { i++; if (i < SC.length) { show(i); timer = setTimeout(next, D); } else { st.classList.add("is-final"); timer = setTimeout(() => end(false), 650); } };
+    timer = setTimeout(next, D + 250);
+  };
+  addEventListener("ds:intro-land", start, { once: true });
+  setTimeout(() => { if (!started && !document.querySelector(".ds-intro-stage")) start(); }, 6500);
 })();
