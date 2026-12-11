@@ -410,8 +410,18 @@ window.DSCanvas = function (kit) {
   const unit = () => { const a = ab(); return a ? Math.min(a.w, a.h) / 1080 : 1; };
   try { Object.assign(view, JSON.parse(localStorage.getItem("ds-canvas-view2") || "{}")); Object.assign(prefs, JSON.parse(localStorage.getItem("ds-canvas-prefs") || "{}")); } catch (e) { /* defaults */ }
   view.hideUI = false;
+  // the editor follows the site's Light / Dark / Device setting, and its own Light interface switch changes that setting
+  const siteLight = () => { const t = document.documentElement.dataset.theme; return t ? t !== "dark" : !matchMedia("(prefers-color-scheme: dark)").matches; };
+  view.light = siteLight();
+  const syncSiteTheme = () => {
+    if (!!view.light === siteLight()) return;
+    const t = view.light ? "light" : "dark";
+    try { localStorage.setItem("ds-theme", t); } catch (e) { /* private mode */ }
+    document.documentElement.dataset.theme = t;
+  };
   const saveView = () => { try { localStorage.setItem("ds-canvas-view2", JSON.stringify(Object.assign({}, view, { hideUI: false }))); localStorage.setItem("ds-canvas-prefs", JSON.stringify(prefs)); } catch (e) { /* private mode */ } };
   const applyViewClasses = () => {
+    syncSiteTheme();
     root.classList.toggle("has-rulers", !!view.rulers);
     root.classList.toggle("is-light", !!view.light);
     // the browser's own bar (and an installed app's status bar) matches the editor's top bar
@@ -3970,6 +3980,11 @@ window.DSCanvas = function (kit) {
         .map(([f, l]) => `<label class="cx-switch"><input type="checkbox" data-pref-view="${f}"${view[f] ? " checked" : ""}><i></i><span>${l}</span></label>`).join("")}</div>`, [["Done", "close-dialog", true]]);
   }
   dialog.addEventListener("change", e => { const v = e.target.dataset.prefView; if (v) { view[v] = e.target.checked; saveView(); applyViewClasses(); cv.requestRenderAll(); refreshUI(); } });
+  // a theme change made elsewhere (site Settings, another tab, the device switching at night) repaints the editor
+  const followSite = () => { const l = siteLight(); if (l === !!view.light) return; view.light = l; applyViewClasses(); cv.requestRenderAll(); refreshUI(); };
+  document.addEventListener("ds-pref", e => { if (e.detail && e.detail.name === "theme") followSite(); });
+  window.addEventListener("storage", e => { if (!e.key || e.key === "ds-theme") setTimeout(followSite, 0); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", followSite);
   const SHORTCUTS = [
     ["Tools", [["Move", "V"], ["Edit Points", "A"], ["Pen", "P"], ["Pencil", "N"], ["Brush", "B"], ["Text", "T"], ["Line", "\\"], ["Rectangle", "M"], ["Ellipse", "L"],
       ["Rotate", "R"], ["Scale", "S"], ["Eyedropper", "I"], ["Gradient", "G"], ["Artboard", "shift+O"], ["Hand", "H / Space"], ["Zoom", "Z"]]],

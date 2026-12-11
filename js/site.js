@@ -498,21 +498,26 @@ window.dsGo = (href) => { location.href = href; };
     const fillOf = (sum, n) => (W - gap * (n - 1)) / sum;   // the height that makes a row exactly full
     const size = (row, h) => row.forEach(c => { c.style.width = Math.floor(ar(c) * h * 100) / 100 + "px"; });
     // a row takes pictures while they can stay at least the target height, then fills the width
-    let row = [], sum = 0;
+    let row = [], sum = 0, prev = null, prevSum = 0;
     // (when the next picture would take the row just under the target, it joins if that's the closer fit)
     const off = h => Math.abs(Math.log(h / H));
+    const done = (r, sm) => { prev = r; prevSum = sm; };
     cards.forEach(c => {
       const withIt = fillOf(sum + ar(c), row.length + 1);
       if (row.length && withIt < H) {
-        if (off(withIt) < off(fillOf(sum, row.length))) { row.push(c); size(row, withIt); row = []; sum = 0; return; }
-        size(row, fillOf(sum, row.length)); row = []; sum = 0;
+        if (off(withIt) < off(fillOf(sum, row.length))) { row.push(c); size(row, withIt); done(row, sum + ar(c)); row = []; sum = 0; return; }
+        size(row, fillOf(sum, row.length)); done(row, sum); row = []; sum = 0;
       }
       row.push(c); sum += ar(c);
     });
     if (!row.length) { grid.classList.add("is-justified"); return; }
-    // the last row fills the width too, unless that would blow it up; then it stays at the target height
+    // the last row fills the width too. If that would blow it up, it joins the row above, so no picture is left
+    // alone at a different size (logos keep their plain grid)
     const last = fillOf(sum, row.length);
-    size(row, allLogos || last > H * 1.5 ? H : last);
+    if (allLogos) size(row, H);
+    else if (last <= H * 1.5) size(row, last);
+    else if (prev && fillOf(prevSum + sum, prev.length + row.length) >= H * .55) size(prev.concat(row), fillOf(prevSum + sum, prev.length + row.length));
+    else size(row, H);
     grid.classList.add("is-justified");
   };
   const justifyAll = () => $$(".grid").forEach(justify);
