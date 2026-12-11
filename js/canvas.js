@@ -198,7 +198,7 @@ window.DSCanvas = function (kit) {
     ["File", [["New Design", "mod+N", "new"], ["Your Designs", "", "home"], ["Open Project…", "mod+O", "open"], "-", ["Save", "mod+S", "save"], ["Save Project File…", "mod+shift+S", "save-file"], "-",
       ["Place Image…", "mod+shift+P", "place"], ["Insert QR Code…", "", "qr"], "-",
       ["Export…", "mod+shift+E", "export"], ["Export All Artboards (PNG)", "", "export-all"], ["Copy as PNG", "mod+shift+C", "copy-png"], ["Copy SVG Code", "", "copy-svg"], "-",
-      ["Document Setup…", "mod+alt+P", "doc-setup"]]],
+      ["Document Setup…", "mod+alt+P", "doc-setup"], ["Preflight", "", "print-panel:pre"]]],
     ["Edit", [["Undo", "mod+Z", "undo"], ["Redo", "mod+shift+Z", "redo"], "-", ["Cut", "mod+X", "cut"], ["Copy", "mod+C", "copy"], ["Paste", "mod+V", "paste"],
       ["Paste in Place", "mod+shift+V", "paste-in-place"], ["Paste in Front", "mod+F", "paste-front"], ["Paste in Back", "mod+B", "paste-back"], ["Duplicate", "mod+D", "duplicate"], ["Delete", "Del", "delete"], "-",
       ["Select All", "mod+A", "select-all"], ["Deselect", "mod+shift+A", "deselect"], ["Select Inverse", "", "select-inverse"], ["Global Swatches…", "", "sw-edit"],
@@ -227,6 +227,7 @@ window.DSCanvas = function (kit) {
       ["Preview", "mod+enter", "present"], ["Hide Interface", "mod+\\", "toggle:ui", "hideUI"], "-",
       ["Rulers", "shift+R", "toggle:rulers", "rulers"], ["Guides", "mod+;", "toggle:guides", "guides"], ["Lock Guides", "mod+alt+;", "toggle:lockGuides", "lockGuides"], ["Clear Guides", "", "clear-guides"], "-",
       ["Grid", "mod+'", "toggle:grid", "grid"], ["Snap to Grid", "mod+shift+'", "toggle:snapGrid", "snapGrid"], ["Smart Guides", "mod+U", "toggle:smart", "smart"], ["Snap to Whole Pixels", "", "toggle:pixel", "pixel"], "-",
+      ["Proof Colors", "", "toggle:proof", "proof"], ["Overprint Preview", "", "toggle:overprint", "overprint"], ["Separations Preview", "", "print-panel:sep"], ["Show Bleed", "", "toggle:bleed", "bleed"], "-",
       ["Units", [["Pixels", "", "units:px", "unit:px"], ["Points", "", "units:pt", "unit:pt"], ["Millimetres", "", "units:mm", "unit:mm"], ["Centimetres", "", "units:cm", "unit:cm"], ["Inches", "", "units:in", "unit:in"]]], "-", ["Minimap", "", "toggle:mini", "mini"], ["Artboard Names", "", "toggle:names", "names"], ["Light Interface", "", "toggle:light", "light"]]],
     ["Help", [["Command Palette", "mod+K", "palette"], ["Keyboard Shortcuts", "mod+/", "shortcuts"], "-", ["Design Basics course", "", "learn"], ["About Playground", "", "about"]]]
   ];
@@ -244,13 +245,15 @@ window.DSCanvas = function (kit) {
         <div class="cx-top-l">
           <button type="button" class="cx-brand" data-act="main-menu" aria-haspopup="true" aria-label="Main menu">${MARK_SVG}</button>
           <nav class="cx-mbar" data-mbar aria-label="Menu">${MENUS.map(([m], i) => `<button type="button" data-act="menu:${i}" aria-haspopup="true">${m}</button>`).join("")}</nav>
+          <div class="cx-doctabs" data-doctabs role="tablist" aria-label="Open designs"></div>
         </div>
         <div class="cx-top-c">
           <input class="cx-docname" data-name value="" aria-label="Design name" spellcheck="false" maxlength="60">
           <span class="cx-saved" data-saved><i></i><em></em></span>
         </div>
         <div class="cx-top-r">
-          <button type="button" class="cx-search" data-act="palette" aria-label="Command palette" data-tip="Command palette · ${keyLabel("mod+K")}">${ui("command")}<span>Search</span><kbd>${keyLabel("mod+K")}</kbd></button>
+          <button type="button" class="cx-wsbtn" data-act="ws-menu" aria-haspopup="true" aria-label="Workspace" data-tip="Workspace">${ui("panels")}<span data-wsname></span>${ui("chev")}</button>
+          <button type="button" class="cx-search" data-act="palette" aria-label="Command palette" data-tip="Command palette · ${keyLabel("mod+K")}">${ui("command")}<span>Search commands, layers, fonts</span><kbd>${keyLabel("mod+K")}</kbd></button>
           <span class="cx-pair2"><button type="button" class="cx-ico" data-act="undo" aria-label="Undo" data-tip="Undo · ${keyLabel("mod+Z")}">${ui("undo")}</button><button type="button" class="cx-ico" data-act="redo" aria-label="Redo" data-tip="Redo · ${keyLabel("mod+shift+Z")}">${ui("redo")}</button></span>
           <button type="button" class="cx-ico" data-act="present" aria-label="Preview" data-tip="Preview · ${keyLabel("mod+enter")}">${ui("play")}</button>
           <button type="button" class="cx-primary" data-act="export">${ui("export")}<span>Export</span></button>
@@ -271,6 +274,7 @@ window.DSCanvas = function (kit) {
         <div class="cx-insp-head" data-ihead></div>
         <div class="cx-panel-body" data-rbody></div>
       </aside>
+      <div class="cx-split" data-split role="separator" aria-orientation="horizontal" aria-label="Resize panels"></div>
       <nav class="cx-dock" data-dock aria-label="Tools">
         <button type="button" class="cx-tool cx-alltools" data-act="all-tools" aria-label="All tools" data-tip="All tools">${ui("grid")}<span>All</span></button><span class="cx-dock-sep cx-alltools-sep"></span>
         ${TOOL_GROUPS.map(g => (g === "|" ? `<span class="cx-dock-sep"></span>` : dockBtn(g))).join("")}
@@ -283,7 +287,7 @@ window.DSCanvas = function (kit) {
       </nav>
       <footer class="cx-status" data-status>
         <div class="cx-navcard" data-navcard>
-          <div class="cx-miniwrap"><canvas class="cx-minimap" data-mini aria-label="Minimap"></canvas></div>
+          <div class="cx-miniwrap"><div class="cx-navhead"><b>Navigator</b><span data-navz data-no-i18n></span></div><canvas class="cx-minimap" data-mini aria-label="Minimap"></canvas></div>
           <div class="cx-zoomrow">
             <button type="button" data-act="zoom-out" aria-label="Zoom out" data-tip="Zoom out · ${keyLabel("mod+-")}">${ui("minus")}</button>
             <button type="button" class="cx-zoomval" data-act="zoom-menu" data-zoomval aria-label="Zoom presets">100%</button>
@@ -292,10 +296,18 @@ window.DSCanvas = function (kit) {
           </div>
         </div>
         <span class="cx-st-sep"></span>
+        <button type="button" class="cx-st-arrow" data-act="ab-prev" aria-label="Previous artboard" data-tip="Previous artboard">${ui("left")}</button>
         <button type="button" class="cx-abchip" data-act="ab-menu" aria-haspopup="true" aria-label="Artboards"><span data-abchip></span>${ui("chev")}</button>
+        <button type="button" class="cx-st-arrow" data-act="ab-next" aria-label="Next artboard" data-tip="Next artboard">${ui("right")}</button>
         <span class="cx-st-sep"></span>
         <span class="cx-hint" data-hint></span>
         <span class="cx-st-xy" data-xy data-no-i18n></span>
+        <span class="cx-st-info" data-stinfo>
+          <span class="cx-st-sep"></span><button type="button" class="cx-st-btn" data-act="doc-setup" data-stmode data-tip="Document Setup"></button>
+          <span class="cx-st-sep"></span><button type="button" class="cx-st-btn" data-act="toggle:proof" data-stproof data-tip="Proof Colors"></button>
+          <span class="cx-st-sep"></span><span class="cx-st-perf" data-stperf data-no-i18n></span>
+          <span class="cx-st-sep"></span><span class="cx-st-saved" data-stsaved><i></i><em></em></span>
+        </span>
       </footer>
       <div class="cx-measure" data-measure data-no-i18n hidden></div>
       <div class="cx-drop" data-drop><span>${ui("upload")}Drop images to place them</span></div>
@@ -364,7 +376,7 @@ window.DSCanvas = function (kit) {
     });
   })();
   if (F.Canvas2dFilterBackend) F.filterBackend = new F.Canvas2dFilterBackend();
-  const PROPS = ["name", "locked", "kind", "kindRadius", "anchors", "closed", "hasControls", "lockMovementX", "lockMovementY", "lockScalingX", "lockScalingY", "lockRotation", "maskShape", "lockRatio", "strokeAlign", "arrowStart", "arrowEnd", "textWrap", "wrapOffset", "fillSw", "strokeSw", "innerGlow", "outerGlow", "feather", "symbolId", "widthPts", "paints"];
+  const PROPS = ["name", "locked", "kind", "kindRadius", "anchors", "closed", "hasControls", "lockMovementX", "lockMovementY", "lockScalingX", "lockScalingY", "lockRotation", "maskShape", "lockRatio", "strokeAlign", "arrowStart", "arrowEnd", "textWrap", "wrapOffset", "fillSw", "strokeSw", "innerGlow", "outerGlow", "feather", "symbolId", "widthPts", "paints", "opFill", "opStroke"];
   const cv = new F.Canvas($("canvas", stage), {
     preserveObjectStacking: true, stopContextMenu: true, fireRightClick: true, uniformScaling: false, uniScaleKey: "shiftKey",
     selectionColor: tint(UIC, .07), selectionBorderColor: UIC, selectionLineWidth: 1, targetFindTolerance: 4
@@ -392,9 +404,11 @@ window.DSCanvas = function (kit) {
   cv._shouldClearSelection = (e, target) => (["rotate", "scale", "reflect", "shear"].includes(tool) ? false : keepSelection(e, target));
 
   /* ---------- Document state ---------- */
-  const GUIDE = "#24c1ff", SMART = "#ff3fa4";
+  const GUIDE = "#24c1ff", SMART = "#ff4fd8";
+  // the desktop workspace's own typeface (also drawn on the canvas: rulers and artboard names)
+  const PRO_FONT = '"Encode Sans Condensed", Inter, system-ui, sans-serif';
   const doc = { name: tr("Untitled design"), artboards: [], active: 0, guides: { v: [], h: [] } };
-  const view = { alignAB: false, rulers: true, smart: true, guides: true, lockGuides: false, grid: false, snapGrid: false, pixel: true, names: true, mini: true, light: false, hideUI: false };
+  const view = { alignAB: false, rulers: true, smart: true, guides: true, lockGuides: false, grid: false, snapGrid: false, pixel: true, names: true, mini: true, light: false, hideUI: false, bleed: true, proof: false, overprint: false };
   const prefs = { nudge: 1, scaleStrokes: false, gridSize: 20, brush: 24, units: "px" };
   // sizes can show in px, pt, mm, cm or inches (72 per inch, like Illustrator)
   const UNITS = { px: 1, pt: 1, mm: 25.4 / 72, cm: 2.54 / 72, in: 1 / 72 };
@@ -441,7 +455,7 @@ window.DSCanvas = function (kit) {
      Pasteboard, artboards, grid (drawn under the artwork)
      ===================================================================== */
   const exporting = () => !cv.interactive;
-  let exportBg = true;
+  let exportBg = true, exportBleed = 0;
   cv._renderBackground = function (ctx) {
     const v = this.viewportTransform;
     if (!exporting()) {
@@ -456,7 +470,8 @@ window.DSCanvas = function (kit) {
       // a tight, crisp shadow, like a sheet of paper on the desk
       if (!exporting()) { ctx.shadowColor = view.light ? "rgba(0,0,0,.22)" : "rgba(0,0,0,.6)"; ctx.shadowBlur = 4 * (window.devicePixelRatio || 1); ctx.shadowOffsetY = 1 * (window.devicePixelRatio || 1); }
       ctx.fillStyle = a.bg || "#ffffff";
-      ctx.fillRect(a.x, a.y, a.w, a.h);
+      const eb = exporting() ? exportBleed : 0;
+      ctx.fillRect(a.x - eb, a.y - eb, a.w + 2 * eb, a.h + 2 * eb);
       ctx.shadowColor = "transparent";
     });
     if (view.grid && !exporting() && !present) {
@@ -494,13 +509,19 @@ window.DSCanvas = function (kit) {
       // a hairline round every artboard, on screen only: black for the one being edited, grey for the rest
       ctx.lineWidth = 1 / z; ctx.strokeStyle = on || sel ? "#000000" : "#a1a1a6";
       ctx.strokeRect(a.x - .5 / z, a.y - .5 / z, a.w + 1 / z, a.h + 1 / z);
+      if (doc.bleed > 0 && view.bleed !== false) {
+        ctx.save(); ctx.setLineDash([]); ctx.strokeStyle = "rgba(255,70,70,.9)"; ctx.lineWidth = 1 / z;
+        ctx.strokeRect(a.x - doc.bleed, a.y - doc.bleed, a.w + 2 * doc.bleed, a.h + 2 * doc.bleed);
+        if (doc.slug > 0) { ctx.setLineDash([4 / z, 3 / z]); ctx.strokeStyle = "rgba(60,140,255,.75)"; const sg = doc.bleed + doc.slug; ctx.strokeRect(a.x - sg, a.y - sg, a.w + 2 * sg, a.h + 2 * sg); }
+        ctx.restore();
+      }
       if (view.names) {
-        ctx.font = `${on ? 600 : 500} ${11.5 / z}px Inter, system-ui, sans-serif`;
+        ctx.font = `${on ? 600 : 500} ${(innerWidth >= 900 ? 12.5 : 11.5) / z}px ${innerWidth >= 900 ? PRO_FONT : "Inter, system-ui, sans-serif"}`;
         ctx.fillStyle = sel ? UIC : on ? (view.light ? "#1d1d1f" : "#f2f2f7") : "#8e8e93";
         ctx.fillText(a.name, a.x, a.y - 8 / z);
         const nameW = ctx.measureText(a.name).width;
         ctx.fillStyle = view.light ? "#aeaeb2" : "#636366";
-        ctx.font = `500 ${11 / z}px Inter, system-ui, sans-serif`;
+        ctx.font = `500 ${(innerWidth >= 900 ? 12 : 11) / z}px ${innerWidth >= 900 ? PRO_FONT : "Inter, system-ui, sans-serif"}`;
         ctx.fillText(`${a.w} × ${a.h}`, a.x + nameW + 8 / z, a.y - 8 / z);
       }
     });
@@ -543,7 +564,9 @@ window.DSCanvas = function (kit) {
     const phone = innerWidth < 900;
     if (present || view.hideUI || phone) return { l: 16, r: 16, t: present ? 24 : 24, b: present ? 80 : (phone ? 96 : 24) };
     const S = stage.getBoundingClientRect(), L = leftP.getBoundingClientRect(), R = rightP.getBoundingClientRect();
-    return { l: Math.max(16, L.right - S.left + 24), r: Math.max(16, S.right - R.left + 24), t: (view.rulers ? 18 : 0) + 40, b: 100 };
+    // the panels dock beside the artwork, so only a panel that overlaps it counts
+    const lo = L.left < S.left + 40 ? L.right - S.left : 0;
+    return { l: Math.max(16, lo) + (view.rulers ? 18 : 0) + 24, r: Math.max(16, S.right - R.left + 24), t: (view.rulers ? 18 : 0) + 40, b: 100 };
   }
   function fitRect(r) {
     const W = cv.width, H = cv.height;
@@ -569,6 +592,7 @@ window.DSCanvas = function (kit) {
     cv.getObjects().forEach(o => o.setCoords());
     const a = cv.getActiveObject(); if (a) a.setCoords();
     $("[data-zoomval]", root).textContent = round(zoom() * 100, zoom() < .1 ? 1 : 0) + "%";
+    if (typeof renderStatus === "function") { renderStatus(); renderTabs(); }
     cv.requestRenderAll();
   }
   const resize = () => {
@@ -705,7 +729,7 @@ window.DSCanvas = function (kit) {
       x.fillStyle = bg; x.fillRect(0, 0, W, H);
       const len = horiz ? W : H, off = horiz ? v[4] + a.x * z : v[5] + a.y * z;
       if (sb) { x.fillStyle = tint(UIC, .22); if (horiz) x.fillRect(sb.left, 0, sb.width, H); else x.fillRect(0, sb.top, W, sb.height); }
-      x.strokeStyle = tick; x.fillStyle = fg; x.lineWidth = 1; x.font = "500 9px Inter, system-ui, sans-serif";
+      x.strokeStyle = tick; x.fillStyle = fg; x.lineWidth = 1; x.font = innerWidth >= 900 ? `500 10px ${PRO_FONT}` : "500 9px Inter, system-ui, sans-serif";
       const start = Math.floor(-off / z / minor) * minor, end = (len - off) / z;
       x.beginPath();
       for (let u = start; u <= end; u += minor) {
@@ -972,6 +996,7 @@ window.DSCanvas = function (kit) {
   const note = l => { if (!pending && !hist.busy) pending = l; };
   const snapshot = () => JSON.stringify({
     app: "draft-studio-canvas", v: 2, name: doc.name, artboards: doc.artboards, active: doc.active, guides: doc.guides, swatches: doc.swatches, symbols: doc.symbols,
+    print: { color: doc.color, paper: doc.paper, tac: doc.tac, bleed: doc.bleed, slug: doc.slug },
     brief: brief ? BRIEFS.indexOf(brief) : -1, canvas: cv.toJSON(PROPS)
   });
   let commitT = 0, saveT = 0;
@@ -987,7 +1012,10 @@ window.DSCanvas = function (kit) {
     persist(s);
     refreshUI();
   }
-  const setSaved = (state, text) => { savedEl.dataset.state = state; $("em", savedEl).textContent = tr(text); };
+  const setSaved = (state, text) => {
+    savedEl.dataset.state = state; $("em", savedEl).textContent = tr(text);
+    const st = $("[data-stsaved]", root); if (st) { st.dataset.state = state; $("em", st).textContent = state === "ok" ? tr("Saved on this device") : tr(text); }
+  };
   let saveFn = null;
   const persist = s => {
     clearTimeout(saveT);
@@ -1035,6 +1063,7 @@ window.DSCanvas = function (kit) {
     doc.guides = d.guides || { v: [], h: [] };
     doc.swatches = d.swatches || [];
     doc.symbols = d.symbols || [];
+    printDefaults(); if (d.print) Object.assign(doc, { color: d.print.color === "cmyk" ? "cmyk" : "rgb", paper: d.print.paper || "coated", tac: d.print.tac || 300, bleed: d.print.bleed || 0, slug: d.print.slug || 0 });
     brief = BRIEFS[d.brief] || null;
     const json = Object.assign({}, d.canvas);
     delete json.background;
@@ -2498,6 +2527,7 @@ window.DSCanvas = function (kit) {
       if (k === "ab-name") t.name = v; else if (k === "ab-bg") t.bg = v; else t[k.slice(3)] = Math.max(k === "ab-x" || k === "ab-y" ? -1e6 : 1, round(+v));
       cv.requestRenderAll(); if (done) { note("Artboard"); changed(); } return;
     }
+    if (k.startsWith("ds-")) { setPrint(k, v); return; }
     if (k === "pref-nudge") { prefs.nudge = Math.max(.1, +v); saveView(); return; }
     if (k === "pref-brush") { prefs.brush = clamp(+v, 1, 2000); saveView(); topRender(); return; }
     if (k === "pref-strokes") { prefs.scaleStrokes = !!v; saveView(); cv.getObjects().forEach(x => x.set("strokeUniform", !prefs.scaleStrokes)); cv.requestRenderAll(); return; }
@@ -2668,10 +2698,11 @@ window.DSCanvas = function (kit) {
   let ltab = "layers", assetTab = "brief", leftKey = "";
   const ASSET_TABS = [["brief", "Brief"], ["templates", "Templates"], ["text", "Text"], ["shapes", "Shapes"], ["icons", "Icons"], ["images", "Images"], ["colours", "Colours"]];
   function renderLeft() {
-    lTabs.innerHTML = `<div class="cx-seg is-wide">${[["layers", "Layers"], ["assets", "Assets"], ["history", "History"]].map(([k, l]) => `<button type="button" data-ltab="${k}" class="${ltab === k ? "is-on" : ""}">${l}</button>`).join("")}</div>`
+    lTabs.innerHTML = `<div class="cx-seg is-wide">${[["layers", "Layers"], ["assets", "Assets"], ["history", "History"], ...(innerWidth >= 900 ? [["print", "Print"]] : [])].map(([k, l]) => `<button type="button" data-ltab="${k}" class="${ltab === k ? "is-on" : ""}">${l}</button>`).join("")}</div>`
       + `<button type="button" class="cx-ib cx-panel-x" data-act="toggle:ui" aria-label="Hide panels" data-tip="Hide panels · ${keyLabel("mod+\\")}">${ui("sidebar")}</button>`;
     const keep = lBody.scrollTop;
-    lBody.innerHTML = ltab === "layers" ? layersPanel() : ltab === "history" ? historyPanel() : assetsPanel();
+    if (ltab === "print" && innerWidth < 900) ltab = "layers";
+    lBody.innerHTML = ltab === "layers" ? layersPanel() : ltab === "history" ? historyPanel() : ltab === "print" ? printPanel() : assetsPanel();
     lBody.scrollTop = keep;
     leftKey = ltab + ":" + assetTab;
     if (ltab === "assets" && assetTab === "templates") thumbs();
@@ -2920,6 +2951,18 @@ window.DSCanvas = function (kit) {
 
   /* ---------- Minimap ---------- */
   let miniT = 0;
+  // the navigator shows a real picture of the artboards, redrawn a moment after each change
+  let miniPic = null, miniPicT = 0, miniVer = "";
+  const miniSnap = () => {
+    clearTimeout(miniPicT);
+    miniPicT = setTimeout(() => {
+      try {
+        const b = allBounds(), v = cv.viewportTransform, z = v[0], s2 = Math.min(1, 420 / Math.max(b.w, b.h));
+        const el = cv.toCanvasElement(s2 / z, { left: v[4] + b.x * z, top: v[5] + b.y * z, width: b.w * z, height: b.h * z });
+        miniPic = { el, b }; drawMini();
+      } catch (e) { miniPic = null; }
+    }, 350);
+  };
   function drawMini() {
     if (!view.mini || present || view.hideUI) return;
     const d = DPR(), Wc = mini.clientWidth, Hc = mini.clientHeight;
@@ -2935,6 +2978,23 @@ window.DSCanvas = function (kit) {
     const pad = 10, s = Math.min((Wc - pad * 2) / (R - L), (Hc - pad * 2) / (B - T));
     const ox = pad + ((Wc - pad * 2) - (R - L) * s) / 2 - L * s, oy = pad + ((Hc - pad * 2) - (B - T) * s) / 2 - T * s;
     mini.__map = { s, ox, oy };
+    const ver = `${hist.i}|${hist.stack.length}|${curId}|${doc.artboards.length}`;
+    if (ver !== miniVer) { miniVer = ver; miniSnap(); }
+    if (miniPic && innerWidth >= 900) {
+      // the artboards themselves, as they look
+      const pb = miniPic.b;
+      x.save(); x.beginPath(); doc.artboards.forEach(a => x.rect(ox + a.x * s, oy + a.y * s, a.w * s, a.h * s)); x.clip();
+      x.imageSmoothingQuality = "high";
+      x.drawImage(miniPic.el, ox + pb.x * s, oy + pb.y * s, pb.w * s, pb.h * s);
+      x.restore();
+      doc.artboards.forEach((a, i) => { if (i !== doc.active) { x.fillStyle = "rgba(0,0,0,.35)"; x.fillRect(ox + a.x * s, oy + a.y * s, a.w * s, a.h * s); } });
+      x.globalAlpha = 1;
+      x.strokeStyle = UIC; x.lineWidth = 1.5;
+      x.fillStyle = tint(UIC, .08);
+      x.fillRect(ox + tl.x * s, oy + tl.y * s, (br.x - tl.x) * s, (br.y - tl.y) * s);
+      x.strokeRect(ox + tl.x * s, oy + tl.y * s, (br.x - tl.x) * s, (br.y - tl.y) * s);
+      return;
+    }
     doc.artboards.forEach((a, i) => { x.fillStyle = a.bg || "#fff"; x.globalAlpha = i === doc.active ? 1 : .65; x.fillRect(ox + a.x * s, oy + a.y * s, a.w * s, a.h * s); });
     x.globalAlpha = .9;
     cv.getObjects().forEach(o => {
@@ -2972,6 +3032,111 @@ window.DSCanvas = function (kit) {
     });
   }
 
+
+  /* =====================================================================
+     Pro workspace (desktop): open designs as tabs, workspaces, a split right column
+     (inspector over Layers), the navigator card and a detailed status bar
+     ===================================================================== */
+  const tabsEl = $("[data-doctabs]", root), splitEl = $("[data-split]", root);
+  let tabs = [];
+  try { tabs = JSON.parse(sessionStorage.getItem("ds-canvas-tabs") || "[]").filter(x => typeof x === "string"); } catch (e) { tabs = []; }
+  const saveTabs = () => { try { sessionStorage.setItem("ds-canvas-tabs", JSON.stringify(tabs)); } catch (e) { /* private mode */ } };
+  const addTab = id => { if (id && !tabs.includes(id)) { tabs.push(id); saveTabs(); } renderTabs(); };
+  let tabsKey = "";
+  function renderTabs() {
+    if (!tabsEl) return;
+    tabs = tabs.filter(id => id === curId || entry(id));
+    if (curId && entry(curId) && !tabs.includes(curId) && homeEl && homeEl.hidden) { tabs.push(curId); saveTabs(); }
+    const list = tabs.slice(); if (!curId || !list.includes(curId)) list.push(curId || "");
+    const meta = `${round(zoom() * 100, 0)}% · ${doc.color === "cmyk" ? "CMYK" : "RGB"}`;
+    const key = list.map(id => id + ":" + (id === curId ? doc.name : (entry(id) || {}).name)).join("|") + "|" + curId + "|" + meta;
+    if (key === tabsKey) return; tabsKey = key;
+    tabsEl.innerHTML = list.map(id => {
+      const on = id === (curId || ""), name = on ? doc.name : (entry(id) || {}).name || tr("Untitled design");
+      return `<div class="cx-dtab${on ? " is-on" : ""}" role="tab" aria-selected="${on}" data-tabid="${esc(id)}">
+        <button type="button" class="cx-dtab-b" ${on ? `data-act="tab-rename" data-tip="${esc(tr("Double-click to rename"))}"` : `data-act="tab-open:${esc(id)}"`}><span class="cx-dtab-n">${esc(name)}</span>${on ? `<em data-no-i18n>${meta}</em>` : ""}</button>
+        <button type="button" class="cx-dtab-x" data-act="tab-close:${esc(id)}" aria-label="${esc(tr("Close") + " " + name)}">${ui("close")}</button></div>`;
+    }).join("") + `<button type="button" class="cx-dtab-new" data-act="tab-new" aria-label="${esc(tr("New or open a design"))}" data-tip="${esc(tr("New or open a design"))}">${ui("plus")}</button>`;
+  }
+  // double-click the open tab to rename the design in place
+  tabsEl && tabsEl.addEventListener("dblclick", e => {
+    const t = e.target.closest(".cx-dtab.is-on"); if (!t) return;
+    const n = $(".cx-dtab-n", t); if (!n || $("input", t)) return;
+    const input = document.createElement("input"); input.className = "cx-dtab-in"; input.value = doc.name; input.maxLength = 60; input.spellcheck = false;
+    n.replaceWith(input); input.focus(); input.select();
+    let done = false;
+    const end = ok => { if (done) return; done = true; if (ok) { const v = input.value.trim(); if (v && v !== doc.name) { doc.name = v; note("Rename"); changed(); } } tabsKey = ""; renderTabs(); renderTop(); };
+    input.addEventListener("keydown", ev => { if (ev.key === "Enter") end(true); if (ev.key === "Escape") end(false); ev.stopPropagation(); });
+    input.addEventListener("blur", () => end(true));
+  });
+  async function closeTab(id) {
+    const i = tabs.indexOf(id);
+    if (i >= 0) { tabs.splice(i, 1); saveTabs(); }
+    if (id === curId || !id) {
+      const next = tabs[Math.min(Math.max(i, 0), tabs.length - 1)];
+      if (next) await openDesign(next);
+      else { await flushSave().catch(() => {}); showHome(); }
+    }
+    tabsKey = ""; renderTabs();
+  }
+
+  // Workspaces arrange the panels for a kind of work, like Illustrator's
+  const WORKSPACES = {
+    essentials: { name: "Essentials", ltab: "layers", lh: .42, closed: [] },
+    typography: { name: "Typography", ltab: "assets", atab: "text", lh: .4, closed: ["effects", "actions", "appearance", "image"] },
+    illustration: { name: "Illustration", ltab: "layers", lh: .36, closed: ["text", "actions"] },
+    print: { name: "Print production", ltab: "print", lh: .5, closed: ["actions", "effects", "appearance"] }
+  };
+  let wsKey = "essentials";
+  try { const w = localStorage.getItem("ds-canvas-ws"); if (WORKSPACES[w]) wsKey = w; } catch (e) { /* private mode */ }
+  let lowerH = NaN;
+  try { lowerH = +localStorage.getItem("ds-canvas-lh"); } catch (e) { /* private mode */ }
+  const setLower = frac => {
+    const H = body.clientHeight || 700;
+    const px = frac > 1 ? frac : H * frac;
+    lowerH = clamp(Math.round(px), 140, Math.max(160, H - 180));
+    body.style.setProperty("--lh", lowerH + "px");
+  };
+  function applyWorkspace(k, fromUser) {
+    const w = WORKSPACES[k] || WORKSPACES.essentials; wsKey = WORKSPACES[k] ? k : "essentials";
+    const nm = $("[data-wsname]", root); if (nm) nm.textContent = tr(w.name);
+    if (!fromUser) { if (lowerH > 0) setLower(lowerH); else setLower(w.lh); return; }
+    try { localStorage.setItem("ds-canvas-ws", wsKey); } catch (e) { /* private mode */ }
+    setLower(w.lh); try { localStorage.setItem("ds-canvas-lh", lowerH); } catch (e) { /* private mode */ }
+    ltab = w.ltab; if (w.atab) assetTab = w.atab;
+    collapsed.clear(); w.closed.forEach(c => collapsed.add(c));
+    try { localStorage.setItem("ds-canvas-collapsed", JSON.stringify([...collapsed])); } catch (e) { /* private mode */ }
+    if (k === "print") { view.bleed = true; if (typeof printOn === "function") printOn(); saveView(); applyViewClasses(); }
+    renderLeft(); refreshUI(); cv.requestRenderAll();
+  }
+  // drag the bar between the inspector and the lower panel
+  splitEl && splitEl.addEventListener("pointerdown", e => {
+    e.preventDefault(); splitEl.setPointerCapture(e.pointerId); root.classList.add("is-splitting");
+    const r = body.getBoundingClientRect(), bottom = r.bottom - (parseFloat(getComputedStyle(body).getPropertyValue("--st")) || 24);
+    const mv = ev => setLower(bottom - ev.clientY);
+    const up = () => { splitEl.removeEventListener("pointermove", mv); root.classList.remove("is-splitting"); try { localStorage.setItem("ds-canvas-lh", lowerH); } catch (er) { /* private mode */ } };
+    splitEl.addEventListener("pointermove", mv); splitEl.addEventListener("pointerup", up, { once: true });
+  });
+  splitEl && splitEl.addEventListener("dblclick", () => { setLower((WORKSPACES[wsKey] || WORKSPACES.essentials).lh); try { localStorage.setItem("ds-canvas-lh", lowerH); } catch (er) { /* private mode */ } });
+
+  // Status bar: how long the last frame took to draw, and how much is on the canvas
+  const stPerf = $("[data-stperf]", root);
+  let rT0 = 0, rMs = 0, perfT = 0;
+  const countAll = list => list.reduce((n, o) => n + 1 + (o.type === "group" && o._objects ? countAll(o._objects) : 0), 0);
+  const updPerf = () => {
+    perfT = 0; if (!stPerf) return;
+    const n = countAll(cv.getObjects());
+    stPerf.textContent = `${n.toLocaleString()} ${n === 1 ? tr("object") : tr("objects")} · ${rMs < 10 ? rMs.toFixed(1) : Math.round(rMs)} ms`;
+    stPerf.dataset.slow = rMs > 33 ? "1" : "";
+  };
+  cv.on("before:render", () => { rT0 = performance.now(); });
+  cv.on("after:render", ({ ctx }) => { if (ctx !== cv.contextContainer || exporting()) return; rMs = performance.now() - rT0; if (!perfT) perfT = setTimeout(updPerf, 300); });
+  const renderStatus = () => {
+    const m = $("[data-stmode]", root); if (m) m.innerHTML = `<b>${doc.color === "cmyk" ? "CMYK" : "RGB"}</b>${doc.bleed ? ` · ${tr("Bleed")} ${round(doc.bleed * 25.4 / 72, 1)} mm` : ""}`;
+    const pr = $("[data-stproof]", root); if (pr) { pr.textContent = view.proof ? tr("Proof Colors on") : tr("Proof Colors off"); pr.classList.toggle("is-on", !!view.proof); }
+    const nz = $("[data-navz]", root); if (nz) nz.textContent = round(zoom() * 100, zoom() < .1 ? 1 : 0) + "%";
+  };
+
   /* ---------- Top bar ---------- */
   const renderTop = () => {
     const a = ab();
@@ -2981,6 +3146,7 @@ window.DSCanvas = function (kit) {
     $("[data-act=undo]", root).disabled = hist.i <= 0;
     $("[data-act=redo]", root).disabled = hist.i >= hist.stack.length - 1;
     $("[data-presentlabel]", root).textContent = `${doc.active + 1} / ${doc.artboards.length} · ${a.name}`;
+    renderTabs(); renderStatus();
   };
 
 
@@ -3125,7 +3291,7 @@ window.DSCanvas = function (kit) {
       }
       return;
     }
-    if (t.dataset.act) act(t.dataset.act, t, e);
+    if (t.dataset.act) { e.cxDone = true; act(t.dataset.act, t, e); }
   };
   [leftP, rightP, ctrl, dialog].forEach(box => {
     box.addEventListener("input", e => onInput(e, false));
@@ -3135,7 +3301,8 @@ window.DSCanvas = function (kit) {
   });
   // the top bar, navigator, preview bar and panels button
   [$(".cx-top", root), body].forEach(box => box.addEventListener("click", e => {
-    if (e.target.closest(".cx-dock, .cx-panel, .cx-ctrl")) return;
+    // a panel button that already ran (and maybe redrew its panel) doesn't run twice
+    if (e.cxDone || !e.target.isConnected || e.target.closest(".cx-dock, .cx-panel, .cx-ctrl")) return;
     const b = e.target.closest("[data-act]");
     if (b) act(b.dataset.act, b, e);
   }));
@@ -3257,7 +3424,7 @@ window.DSCanvas = function (kit) {
     <button type="button" class="cx-poplink" data-act="assets:colours">All colours and palettes</button>`;
   const UNIT_OPTS = [["px", "Pixels"], ["pt", "Points"], ["mm", "Millimetres"], ["cm", "Centimetres"], ["in", "Inches"]];
   const ARROWS = [["none", "No arrowhead"], ["arrow", "Arrow"], ["triangle", "Triangle"], ["circle", "Circle"], ["bar", "Bar"]];
-  const checked = flag => !!(flag && (flag.startsWith("unit:") ? (prefs.units || "px") === flag.slice(5) : view[flag]));
+  const checked = flag => !!(flag && (flag.startsWith("unit:") ? (prefs.units || "px") === flag.slice(5) : flag.startsWith("ws:") ? wsKey === flag.slice(3) : view[flag]));
   const enabled = a => {
     const o = cv.getActiveObject(), n = active().length;
     if (["cut", "copy", "duplicate", "delete", "lock", "hide", "front", "back", "forward", "backward", "flip-h", "flip-v", "reset-rot", "reset-scale", "fit-sel", "ratio"].includes(a) || a.startsWith("align:")) return n > 0;
@@ -3725,6 +3892,7 @@ window.DSCanvas = function (kit) {
     doc.name = name || tr("Untitled design");
     doc.artboards = [{ name: `${tr("Artboard")} 1`, x: 0, y: 0, w, h, bg: bg || "#ffffff" }];
     doc.active = 0; doc.guides = { v: [], h: [] };
+    printDefaults();
     hist.busy--;
     fitArtboard();
   }
@@ -3868,8 +4036,8 @@ window.DSCanvas = function (kit) {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 120000);
   };
-  async function renderArtboard(i, fmt, scale = 1, transparent = false) {
-    const a = doc.artboards[i];
+  async function renderArtboard(i, fmt, scale = 1, transparent = false, bleed = 0) {
+    const a0 = doc.artboards[i], a = bleed ? { x: a0.x - bleed, y: a0.y - bleed, w: a0.w + 2 * bleed, h: a0.h + 2 * bleed, bg: a0.bg } : a0;
     const keep = cv.getActiveObject();
     cv.discardActiveObject(); smart = [];
     await loadFontsOf(cv.getObjects());
@@ -3882,12 +4050,12 @@ window.DSCanvas = function (kit) {
       const bg = transparent ? "" : `<rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" fill="${a.bg}"/>`;
       out = svg.replace(/(<svg[^>]*>)/, `$1${css}`).replace(/(<\/defs>)/, `$1${bg}`);
     } else {
-      exportBg = !(transparent && fmt === "png");
+      exportBg = !(transparent && fmt === "png"); exportBleed = bleed;
       const wasPresent = present; present = false;
       const v = cv.viewportTransform, z = v[0];
       const url = cv.toDataURL({ format: fmt === "jpg" ? "jpeg" : "png", quality: .92, multiplier: scale / z, left: v[4] + a.x * z, top: v[5] + a.y * z, width: a.w * z, height: a.h * z });
       present = wasPresent;
-      exportBg = true;
+      exportBg = true; exportBleed = 0;
       out = await (await fetch(url)).blob();
     }
     if (keep && cv.getObjects().includes(keep)) cv.setActiveObject(keep);
@@ -3922,11 +4090,17 @@ window.DSCanvas = function (kit) {
           <div class="cx-seg is-wide" data-exfmt>${["png", "jpg", "svg", "pdf"].map(f => `<button type="button" data-v="${f}" class="${f === fmt ? "is-on" : ""}">${f.toUpperCase()}</button>`).join("")}</div>
           <label class="cx-field"><span>Scale</span>${sel("ex-scale", 1, [[0.5, "0.5×"], [1, "1×"], [2, "2×"], [3, "3×"], [4, "4×"]], "Scale")}</label>
           <label class="cx-field"><span>Artboards</span>${sel("ex-which", "current", [["current", `${tr("Current")} · ${esc(a.name)}`], ["all", `${tr("All")} (${doc.artboards.length})`]], "Artboards")}</label>
-          <label class="cx-switch"><input type="checkbox" data-ex-transp><i></i><span>Transparent background</span></label>
+          <label class="cx-switch" data-ex-tp><input type="checkbox" data-ex-transp><i></i><span>Transparent background</span></label>
+          <div class="cx-exprint" data-ex-print>
+            <label class="cx-switch"><input type="checkbox" data-ex-bleed${doc.bleed > 0 ? " checked" : " disabled"}><i></i><span>${doc.bleed > 0 ? `${tr("Use document bleed")} · ${round(pt2mm(doc.bleed), 1)} mm` : tr("Use document bleed (none set)")}</span></label>
+            <label class="cx-switch"><input type="checkbox" data-ex-crop${doc.color === "cmyk" ? " checked" : ""}><i></i><span>${tr("Crop marks")}</span></label>
+            <label class="cx-switch"><input type="checkbox" data-ex-reg><i></i><span>${tr("Registration marks")}</span></label>
+            <label class="cx-switch"><input type="checkbox" data-ex-info${doc.color === "cmyk" ? " checked" : ""}><i></i><span>${tr("Page information")}</span></label>
+          </div>
           <p class="cx-exsize" data-exsize></p>
         </div>
       </div>`, [["Copy PNG", "copy-png"], ["Cancel", "close-dialog"], ["Export", "do-export", true]], "is-wide");
-    const upd = () => { const s = +$("[data-k=ex-scale]", dialog).value; $("[data-exsize]", dialog).textContent = exFmt === "pdf" ? tr("Print quality (300 ppi), one page per artboard.") : exFmt === "svg" ? tr("Vector file, any size.") : `${round(a.w * s)} × ${round(a.h * s)} px`; };
+    const upd = () => { const s = +$("[data-k=ex-scale]", dialog).value; $("[data-ex-print]", dialog).hidden = exFmt !== "pdf"; $("[data-ex-tp]", dialog).hidden = exFmt === "pdf"; $("[data-exsize]", dialog).textContent = exFmt === "pdf" ? tr("Artwork at 300 ppi, one page per artboard. Trim and bleed boxes and the marks are exact vectors.") : exFmt === "svg" ? tr("Vector file, any size.") : `${round(a.w * s)} × ${round(a.h * s)} px`; };
     upd();
     $("[data-k=ex-scale]", dialog).addEventListener("change", upd);
     $("[data-exfmt]", dialog).addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; exFmt = b.dataset.v; $$("[data-exfmt] button", dialog).forEach(x => x.classList.toggle("is-on", x === b)); upd(); });
@@ -3934,9 +4108,11 @@ window.DSCanvas = function (kit) {
   }
   async function doExport() {
     const scale = +$("[data-k=ex-scale]", dialog).value, which = $("[data-k=ex-which]", dialog).value, tp = $("[data-ex-transp]", dialog).checked;
+    const chk = k => { const el = $(`[data-ex-${k}]`, dialog); return !!(el && el.checked && !el.disabled); };
+    const popts = { bleed: chk("bleed"), crop: chk("crop"), reg: chk("reg"), info: chk("info") };
     closeDialog();
     const list = which === "all" ? doc.artboards.map((_, i) => i) : [doc.active];
-    if (exFmt === "pdf") { await exportPdf(list); return; }
+    if (exFmt === "pdf") { await exportPdf(list, popts); return; }
     for (const i of list) await exportArtboard(i, exFmt, scale, tp);
     toast(tr("Exported"));
   }
@@ -3969,7 +4145,13 @@ window.DSCanvas = function (kit) {
     openDialog("Document Setup", `<div class="cx-form">
       <label class="cx-field"><span>Artboard</span>${presetSel(a)}</label>
       <div class="cx-g2">${num("ab-w", a.w, { label: "W", unit: "px", min: 1, d: 0 })}${num("ab-h", a.h, { label: "H", unit: "px", min: 1, d: 0 })}</div>
-      <div class="cx-row"><span class="cx-lbl">Background</span>${swatchIn("ab-bg", a.bg)}</div></div>`, [["Edit Artboards", "edit-artboards"], ["Done", "close-dialog", true]]);
+      <div class="cx-row"><span class="cx-lbl">Background</span>${swatchIn("ab-bg", a.bg)}</div>
+      <h4 class="cx-h4">${tr("Print")}</h4>
+      <div class="cx-row"><span class="cx-lbl">${tr("Colour mode")}</span><div class="cx-seg" data-dscolor>${[["rgb", "RGB"], ["cmyk", "CMYK"]].map(([k, l]) => `<button type="button" data-act="ds-color:${k}" class="${(doc.color || "rgb") === k ? "is-on" : ""}">${l}</button>`).join("")}</div></div>
+      <label class="cx-field"><span>${tr("Paper")}</span>${sel("ds-paper", doc.paper || "coated", Object.entries(PAPERS).map(([k, q]) => [k, tr(q.name)]), "Paper")}</label>
+      <div class="cx-g2">${num("ds-tac", doc.tac || 300, { label: tr("Ink limit"), unit: "%", min: 180, max: 400, d: 0, step: 5 })}${num("ds-bleed", round(pt2mm(doc.bleed || 0), 2), { label: tr("Bleed"), unit: "mm", min: 0, max: 50, d: 1, step: .5 })}</div>
+      <div class="cx-g2">${num("ds-slug", round(pt2mm(doc.slug || 0), 2), { label: tr("Slug"), unit: "mm", min: 0, max: 100, d: 1, step: 1 })}<span></span></div>
+      <p class="cx-pp-note">${tr("Bleed is the artwork past the trim that's cut away. 3 mm is standard. The slug is space outside it for notes and marks.")}</p></div>`, [["Edit Artboards", "edit-artboards"], ["Done", "close-dialog", true]]);
   }
   function prefsDialog() {
     openDialog("Preferences", `<div class="cx-form">
@@ -4825,23 +5007,339 @@ window.DSCanvas = function (kit) {
 
   // --- PDF export: one page per artboard, sized in points like Illustrator (1 px = 1 pt)
   const ensurePdf = () => (window.PDFLib ? Promise.resolve() : loadScript("js/vendor/pdf-lib.min.js"));
-  async function exportPdf(list) {
+  async function exportPdf(list, o = {}) {
     try { await ensurePdf(); } catch (e) { toast(tr("Couldn't load the PDF tools. Check your connection.")); return; }
     toast(tr("Making your PDF…"));
-    const pdf = await window.PDFLib.PDFDocument.create();
-    pdf.setTitle(doc.name); pdf.setCreator("Drafty Labs Playground");
+    const L = window.PDFLib, pdf = await L.PDFDocument.create();
+    pdf.setTitle(doc.name); pdf.setCreator("Drafty Labs Playground"); pdf.setProducer("Drafty Labs Playground");
+    const b = o.bleed ? doc.bleed || 0 : 0, marks = o.crop || o.reg || o.info;
+    // crop marks start just outside the bleed and run 18 pt, like Illustrator's
+    const off = Math.max(b, 6), ML = 18, m = marks ? off + ML + 8 : b;
+    const font = o.info ? await pdf.embedFont(L.StandardFonts.Helvetica) : null;
+    const black = L.rgb(0, 0, 0), thin = .25;
+    const ascii = t => String(t).replace(/[^\x20-\x7e]/g, "?");
     for (const i of list) {
-      const a = doc.artboards[i], s = Math.min(300 / 72, 9000 / Math.max(a.w, a.h));
-      const blob = await renderArtboard(i, "png", s, false);
+      const a = doc.artboards[i], s = Math.min(300 / 72, 9000 / Math.max(a.w + 2 * b, a.h + 2 * b));
+      const blob = await renderArtboard(i, "png", s, false, b);
       const img = await pdf.embedPng(await blob.arrayBuffer());
-      const page = pdf.addPage([a.w, a.h]);
-      page.drawImage(img, { x: 0, y: 0, width: a.w, height: a.h });
+      const W = a.w + 2 * m, H = a.h + 2 * m;
+      const page = pdf.addPage([W, H]);
+      page.drawImage(img, { x: m - b, y: m - b, width: a.w + 2 * b, height: a.h + 2 * b });
+      page.setTrimBox(m, m, a.w, a.h); page.setBleedBox(m - b, m - b, a.w + 2 * b, a.h + 2 * b); page.setArtBox(m, m, a.w, a.h);
+      const line = (x1, y1, x2, y2) => page.drawLine({ start: { x: x1, y: y1 }, end: { x: x2, y: y2 }, thickness: thin, color: black });
+      if (o.crop) {
+        [m, m + a.h].forEach(y => { line(m - off - ML, y, m - off, y); line(m + a.w + off, y, m + a.w + off + ML, y); });
+        [m, m + a.w].forEach(x => { line(x, m - off - ML, x, m - off); line(x, m + a.h + off, x, m + a.h + off + ML); });
+      }
+      if (o.reg) {
+        const t = (cx, cy) => { page.drawCircle({ x: cx, y: cy, size: 4, borderColor: black, borderWidth: thin }); page.drawCircle({ x: cx, y: cy, size: 2, color: black }); line(cx - 7, cy, cx + 7, cy); line(cx, cy - 7, cx, cy + 7); };
+        const d = off + ML / 2;
+        t(m + a.w / 2, m - d); t(m + a.w / 2, m + a.h + d); t(m - d, m + a.h / 2); t(m + a.w + d, m + a.h / 2);
+      }
+      if (o.info) page.drawText(ascii(`${doc.name}   |   ${a.name}   |   ${round(pt2mm(a.w), 1)} x ${round(pt2mm(a.h), 1)} mm   |   ${b ? `bleed ${round(pt2mm(b), 1)} mm   |   ` : ""}${new Date().toISOString().slice(0, 16).replace("T", " ")}`), { x: m, y: Math.max(4, m - off - ML - 2), size: 6, font, color: black });
     }
     const bytes = await pdf.save();
     saveBlob(new Blob([bytes], { type: "application/pdf" }), `${slug(doc.name)}.pdf`);
     toast(tr("Exported"));
   }
 
+  /* =====================================================================
+     Print production: the document's colour mode, paper and bleed, Proof Colors,
+     Overprint Preview, Separations with an ink readout, Preflight, and PDF marks.
+     The press is simulated from the paper settings (solid inks and their overprints
+     mixed in linear light, with dot gain); it is not an ICC colour conversion.
+     ===================================================================== */
+  const PAPERS = {
+    coated: { name: "Coated paper", paper: [252, 252, 250], tac: 300, gain: .14 },
+    uncoated: { name: "Uncoated paper", paper: [246, 244, 237], tac: 260, gain: .2 },
+    news: { name: "Newsprint", paper: [235, 231, 218], tac: 240, gain: .26 }
+  };
+  const PRIM = { c: [0, 158, 224], m: [226, 0, 122], y: [255, 237, 0], cm: [46, 49, 146], cy: [0, 150, 64], my: [230, 31, 36], cmy: [52, 47, 44], k: [35, 31, 32] };
+  const INK_NAMES = { c: "Cyan", m: "Magenta", y: "Yellow", k: "Black" };
+  const s2l = v => { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
+  const l2s = v => { if (v <= 0) return 0; if (v >= 1) return 255; v = v <= .0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - .055; return Math.round(v * 255); };
+  const mm2pt = v => v * 72 / 25.4, pt2mm = v => v * 25.4 / 72;
+  const printDefaults = () => { doc.color = "rgb"; doc.paper = "coated"; doc.tac = 300; doc.bleed = 0; doc.slug = 0; };
+  printDefaults();
+  const pv = { plates: { c: true, m: true, y: true, k: true }, tacHi: false, sub: "sep" };
+  let pm = null;
+  function printModel() {
+    const P = PAPERS[doc.paper] || PAPERS.coated, tacL = (doc.tac || P.tac) / 100;
+    const key = `${doc.paper}|${tacL}`;
+    if (pm && pm.key === key) return pm;
+    const W = P.paper.map(s2l), pr = {};
+    // solids are measured on white stock: the paper's tint carries through them
+    Object.keys(PRIM).forEach(k => { pr[k] = PRIM[k].map(s2l).map((v, i) => v * W[i]); });
+    const g = P.gain;
+    const gain = c => c + 4 * g * c * (1 - c);
+    const ungain = e => (e <= 0 ? 0 : e >= 1 ? 1 : ((1 + 4 * g) - Math.sqrt((1 + 4 * g) ** 2 - 16 * g * e)) / (8 * g));
+    const Kt = pr.k.map((v, i) => v / W[i]);
+    const model = (c, m, y, k, out) => {
+      c = gain(c); m = gain(m); y = gain(y); k = gain(k);
+      const C = 1 - c, M = 1 - m, Y = 1 - y;
+      const w0 = C * M * Y, wc = c * M * Y, wm = C * m * Y, wy = C * M * y, wcm = c * m * Y, wcy = c * M * y, wmy = C * m * y, wcmy = c * m * y;
+      for (let i = 0; i < 3; i++) out[i] = (w0 * W[i] + wc * pr.c[i] + wm * pr.m[i] + wy * pr.y[i] + wcm * pr.cm[i] + wcy * pr.cy[i] + wmy * pr.my[i] + wcmy * pr.cmy[i]) * (1 - k + k * Kt[i]);
+      return out;
+    };
+    const L = v => .2126 * v[0] + .7152 * v[1] + .0722 * v[2], Lw = L(W), Lk = L(pr.k);
+    const enc = v => Math.pow(Math.max(0, v), 1 / 2.2);
+    const o0 = [0, 0, 0], o1 = [0, 0, 0];
+    // separate one sRGB colour into C, M, Y, K (0..1): black from lightness (most for greys,
+    // none in highlights), then C, M and Y solved so the printed colour matches as closely as the inks allow
+    const sep = (r, gg, b) => {
+      const t = [s2l(r), s2l(gg), s2l(b)], te = t.map(enc);
+      const chroma = (Math.max(r, gg, b) - Math.min(r, gg, b)) / 255;
+      let ke = (Lw - L(t)) / (Lw - Lk); ke = ke < 0 ? 0 : ke > 1 ? 1 : ke;
+      const amt = Math.max(.3, 1 - chroma * 1.25), hi = ke < .22 ? 0 : ke < .5 ? (ke - .22) / .28 : 1;
+      const k = ungain(ke) * amt * hi;
+      let x = [Math.max(0, 1 - r / 255 - k), Math.max(0, 1 - gg / 255 - k), Math.max(0, 1 - b / 255 - k)];
+      for (let it = 0; it < 12; it++) {
+        model(x[0], x[1], x[2], k, o0);
+        const f = [enc(o0[0]) - te[0], enc(o0[1]) - te[1], enc(o0[2]) - te[2]];
+        if (Math.abs(f[0]) + Math.abs(f[1]) + Math.abs(f[2]) < 1e-3) break;
+        const J = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], h = 1e-3;
+        for (let j = 0; j < 3; j++) {
+          const xs = x.slice(); xs[j] = Math.min(1, xs[j] + h); const hh = xs[j] - x[j] || -h; if (!(xs[j] - x[j])) xs[j] = x[j] - h;
+          model(xs[0], xs[1], xs[2], k, o1);
+          for (let i = 0; i < 3; i++) J[i][j] = (enc(o1[i]) - enc(o0[i])) / hh;
+        }
+        // solve J·d = -f (Cramer), damped
+        const det = J[0][0] * (J[1][1] * J[2][2] - J[1][2] * J[2][1]) - J[0][1] * (J[1][0] * J[2][2] - J[1][2] * J[2][0]) + J[0][2] * (J[1][0] * J[2][1] - J[1][1] * J[2][0]);
+        if (Math.abs(det) < 1e-9) break;
+        const col = (j, v) => J.map((row, i) => row.map((q, jj) => (jj === j ? v[i] : q)));
+        const d3 = Mx => Mx[0][0] * (Mx[1][1] * Mx[2][2] - Mx[1][2] * Mx[2][1]) - Mx[0][1] * (Mx[1][0] * Mx[2][2] - Mx[1][2] * Mx[2][0]) + Mx[0][2] * (Mx[1][0] * Mx[2][1] - Mx[1][1] * Mx[2][0]);
+        const nf = f.map(v => -v);
+        for (let j = 0; j < 3; j++) x[j] = Math.min(1, Math.max(0, x[j] + .8 * d3(col(j, nf)) / det));
+      }
+      let [c, m, y] = x;
+      const tot = c + m + y + k;
+      if (tot > tacL) { const s = Math.max(0, tacL - k) / Math.max(1e-6, c + m + y); c *= s; m *= s; y *= s; }
+      return [c, m, y, k];
+    };
+    // a 17³ grid of separations, spread to a 64³ table (6 bits a channel) for the pixel pass
+    const N = 17, grid = new Float32Array(N * N * N * 4), step = 255 / (N - 1);
+    for (let ri = 0; ri < N; ri++) for (let gi = 0; gi < N; gi++) for (let bi = 0; bi < N; bi++) {
+      const v = sep(ri * step, gi * step, bi * step), q = ((ri * N + gi) * N + bi) * 4;
+      grid[q] = v[0]; grid[q + 1] = v[1]; grid[q + 2] = v[2]; grid[q + 3] = v[3];
+    }
+    const lerpGrid = (r, gg, b, out) => {
+      const fr = r / step, fg = gg / step, fb = b / step;
+      const r0 = Math.min(N - 2, fr | 0), g0 = Math.min(N - 2, fg | 0), b0 = Math.min(N - 2, fb | 0), dr = fr - r0, dg = fg - g0, db = fb - b0;
+      for (let ch = 0; ch < 4; ch++) {
+        const at = (a, bb, cc) => grid[((a * N + bb) * N + cc) * 4 + ch];
+        const c00 = at(r0, g0, b0) * (1 - db) + at(r0, g0, b0 + 1) * db, c01 = at(r0, g0 + 1, b0) * (1 - db) + at(r0, g0 + 1, b0 + 1) * db;
+        const c10 = at(r0 + 1, g0, b0) * (1 - db) + at(r0 + 1, g0, b0 + 1) * db, c11 = at(r0 + 1, g0 + 1, b0) * (1 - db) + at(r0 + 1, g0 + 1, b0 + 1) * db;
+        out[ch] = (c00 * (1 - dg) + c01 * dg) * (1 - dr) + (c10 * (1 - dg) + c11 * dg) * dr;
+      }
+      return out;
+    };
+    const CT = new Uint8Array(262144 * 4), tmp = [0, 0, 0, 0];
+    for (let i = 0; i < 262144; i++) {
+      lerpGrid(((i >> 12) << 2) + 2, (((i >> 6) & 63) << 2) + 2, ((i & 63) << 2) + 2, tmp);
+      const q = i * 4; CT[q] = tmp[0] * 255 + .5; CT[q + 1] = tmp[1] * 255 + .5; CT[q + 2] = tmp[2] * 255 + .5; CT[q + 3] = tmp[3] * 255 + .5;
+    }
+    pm = { key, model, sep, lerpGrid, CT, PT: null, ptKey: "", tac: tacL, paper: P };
+    return pm;
+  }
+  // the printed look of every table entry, for the plates that are switched on
+  function proofTable() {
+    const m = printModel(), pl = pv.plates, key = `${pl.c}${pl.m}${pl.y}${pl.k}`;
+    if (m.PT && m.ptKey === key) return m.PT;
+    const PT = new Uint8Array(262144 * 3), o = [0, 0, 0], CT = m.CT;
+    for (let i = 0; i < 262144; i++) {
+      const q = i * 4;
+      m.model(pl.c ? CT[q] / 255 : 0, pl.m ? CT[q + 1] / 255 : 0, pl.y ? CT[q + 2] / 255 : 0, pl.k ? CT[q + 3] / 255 : 0, o);
+      PT[i * 3] = l2s(o[0]); PT[i * 3 + 1] = l2s(o[1]); PT[i * 3 + 2] = l2s(o[2]);
+    }
+    m.PT = PT; m.ptKey = key;
+    return PT;
+  }
+  const allPlates = () => pv.plates.c && pv.plates.m && pv.plates.y && pv.plates.k;
+  const printViewOn = () => !present && (!!view.proof || !allPlates() || pv.tacHi);
+  // the proof is painted over the artwork, under the selection handles
+  const proofCv = document.createElement("canvas");
+  proofCv.className = "cx-proofcv"; proofCv.setAttribute("aria-hidden", "true"); proofCv.hidden = true;
+  if (cv.upperCanvasEl && cv.upperCanvasEl.parentNode) cv.upperCanvasEl.parentNode.insertBefore(proofCv, cv.upperCanvasEl);
+  let proofRaf = 0;
+  function proofPass() {
+    proofRaf = 0;
+    if (!printViewOn()) { proofCv.hidden = true; return; }
+    const src = cv.lowerCanvasEl, W = src.width, H = src.height;
+    if (!W || !H) return;
+    if (proofCv.width !== W || proofCv.height !== H) { proofCv.width = W; proofCv.height = H; }
+    proofCv.style.width = src.style.width; proofCv.style.height = src.style.height;
+    const im = cv.contextContainer.getImageData(0, 0, W, H), d = im.data, n = d.length;
+    const PT = proofTable(), CT = pm.CT, lim = Math.round(pm.tac * 255), hi = pv.tacHi;
+    // a 4×4 ordered dither before the 6-bit lookup keeps smooth gradients from banding
+    const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+    for (let p = 0, px = 0; p < n; p += 4, px++) {
+      const xx = px % W, t = B4[((((px - xx) / W) & 3) << 2) | (xx & 3)] >> 2;
+      const r = Math.min(255, d[p] + t), g = Math.min(255, d[p + 1] + t), bb = Math.min(255, d[p + 2] + t);
+      const i = ((r >> 2) << 12) | ((g >> 2) << 6) | (bb >> 2), q = i * 3;
+      if (hi) { const c4 = i * 4; if (CT[c4] + CT[c4 + 1] + CT[c4 + 2] + CT[c4 + 3] > lim - 3) { d[p] = 0; d[p + 1] = 214; d[p + 2] = 120; continue; } }
+      d[p] = PT[q]; d[p + 1] = PT[q + 1]; d[p + 2] = PT[q + 2];
+    }
+    proofCv.getContext("2d").putImageData(im, 0, 0);
+    proofCv.hidden = false;
+  }
+  cv.on("after:render", ({ ctx }) => {
+    if (ctx !== cv.contextContainer || exporting()) return;
+    if (printViewOn()) { if (!proofRaf) proofRaf = requestAnimationFrame(proofPass); }
+    else if (!proofCv.hidden) proofCv.hidden = true;
+  });
+  // Overprint Preview: inks marked to overprint mix with what's under them instead of knocking it out
+  const baseRender = F.Object.prototype.render;
+  F.Object.prototype.render = function (ctx) {
+    if (view.overprint && (this.opFill || this.opStroke) && !exporting() && (!this.globalCompositeOperation || this.globalCompositeOperation === "source-over")) {
+      this.globalCompositeOperation = "multiply"; baseRender.call(this, ctx); this.globalCompositeOperation = "source-over"; return;
+    }
+    return baseRender.call(this, ctx);
+  };
+  // the ink under the pointer, in the Separations panel
+  let inkRaf = 0, inkEv = null;
+  stage.addEventListener("pointermove", e => {
+    if (ltab !== "print" || pv.sub !== "sep" || innerWidth < 900) return;
+    inkEv = e; if (inkRaf) return;
+    inkRaf = requestAnimationFrame(() => {
+      inkRaf = 0; const box = $("[data-inks]", leftP); if (!box || !inkEv) return;
+      const r = cv.lowerCanvasEl.getBoundingClientRect(), d = cv.lowerCanvasEl.width / r.width;
+      const x = Math.floor((inkEv.clientX - r.left) * d), y = Math.floor((inkEv.clientY - r.top) * d);
+      if (x < 0 || y < 0 || x >= cv.lowerCanvasEl.width || y >= cv.lowerCanvasEl.height) return;
+      const px = cv.contextContainer.getImageData(x, y, 1, 1).data, v = printModel().sep(px[0], px[1], px[2]);
+      ["c", "m", "y", "k"].forEach((k, i) => { const el = $(`[data-ink="${k}"]`, box); if (el) el.textContent = Math.round(v[i] * 100) + "%"; });
+      const tot = Math.round((v[0] + v[1] + v[2] + v[3]) * 100), t = $("[data-ink=total]", box);
+      if (t) { t.textContent = tot + "%"; t.classList.toggle("is-over", tot > (doc.tac || 300)); }
+    });
+  });
+  stage.addEventListener("pointerleave", () => { const box = $("[data-inks]", leftP); if (box) $$("[data-ink]", box).forEach(el => { el.textContent = "–"; el.classList.remove("is-over"); }); });
+
+  /* ---------- Preflight ---------- */
+  const SEV = { error: 0, warn: 1, info: 2 };
+  let pfCache = null, pfKey = "";
+  const abOf = o => { const b = o.getBoundingRect(true, true), cx2 = b.left + b.width / 2, cy2 = b.top + b.height / 2; return doc.artboards.find(a => cx2 >= a.x && cx2 <= a.x + a.w && cy2 >= a.y && cy2 <= a.y + a.h) || null; };
+  const fontOk = o => { const f = o.fontFamily; try { return !f || /^(Georgia|Arial|Helvetica|Times New Roman|Courier New|system-ui|sans-serif|serif|monospace)$/i.test(f) || document.fonts.check(`${o.fontStyle === "italic" ? "italic " : ""}${o.fontWeight || 400} 16px "${f}"`) || document.fonts.check(`16px "${f}"`); } catch (e) { return true; } };
+  const solidOf = c => { const h = toHex(typeof c === "string" ? c : null); return h ? [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)] : null; };
+  function preflight() {
+    const key = `${hist.i}|${hist.stack.length}|${curId}|${doc.bleed}|${doc.tac}|${doc.paper}|${doc.color}`;
+    if (pfCache && key === pfKey) return pfCache;
+    const out = [], add = (sev, title, detail, o, fix) => out.push({ sev, title, detail, o, fix });
+    const tops = cv.getObjects(), all = flat(tops), b = doc.bleed || 0, safe = mm2pt(3), lbl = o => o.name || (isText(o) ? `"${String(o.text || "").slice(0, 24)}"` : o.type);
+    let edgeNoBleed = false;
+    tops.forEach(o => {
+      if (o.visible === false) { add("info", "Hidden object", `${lbl(o)} won't print.`, o); return; }
+      const r = o.getBoundingRect(true, true), a = abOf(o);
+      const onAny = doc.artboards.some(q => r.left < q.x + q.w && r.left + r.width > q.x && r.top < q.y + q.h && r.top + r.height > q.y);
+      if (!onAny) { add("info", "Outside every artboard", `${lbl(o)} sits on the pasteboard and won't print.`, o); return; }
+      if (!a) return;
+      const e = .5, touches = [r.left <= a.x + e, r.top <= a.y + e, r.left + r.width >= a.x + a.w - e, r.top + r.height >= a.y + a.h - e];
+      if (touches.some(Boolean) && !isText(o)) {
+        if (!b) edgeNoBleed = true;
+        else {
+          const short = [touches[0] && r.left > a.x - b + e, touches[1] && r.top > a.y - b + e, touches[2] && r.left + r.width < a.x + a.w + b - e, touches[3] && r.top + r.height < a.y + a.h + b - e];
+          if (short.some(Boolean)) add("warn", "Doesn't reach the bleed", `${lbl(o)} stops at the trim. Extend it ${round(pt2mm(b), 1)} mm past the edge so no white shows after cutting.`, o);
+        }
+      }
+      if (isText(o)) {
+        const near = r.left < a.x + safe || r.top < a.y + safe || r.left + r.width > a.x + a.w - safe || r.top + r.height > a.y + a.h - safe;
+        if (near) add("warn", "Text near the trim", `${lbl(o)} is within 3 mm of the edge and could be cut.`, o);
+      }
+    });
+    all.forEach(o => {
+      if (o.visible === false) return;
+      const sc = Math.max(Math.abs(o.scaleX || 1), Math.abs(o.scaleY || 1));
+      if (o.type === "image") {
+        const w = o.width || 0, sw = o.getScaledWidth(), ppi = sw ? Math.round(w * 72 / sw) : 0;
+        if (ppi && ppi < 150) add("error", `Low resolution image · ${ppi} ppi`, `${lbl(o)} will print soft. Use an image at least ${Math.ceil(sw * 300 / 72)} px wide at this size, or make it smaller.`, o);
+        else if (ppi && ppi < 300) add("warn", `Image below 300 ppi · ${ppi} ppi`, `${lbl(o)} may look soft in print.`, o);
+      }
+      if (o.stroke && o.strokeWidth && !isText(o)) {
+        const sw = o.strokeWidth * (o.strokeUniform ? 1 : sc);
+        if (sw < .25) add("warn", `Hairline stroke · ${round(sw, 2)} pt`, `${lbl(o)} is thinner than 0.25 pt and may break up or vanish.`, o, "pf-stroke");
+      }
+      if (isText(o)) {
+        const size = (o.fontSize || 0) * Math.abs(o.scaleY || 1);
+        if (size < 6) add("warn", `Very small text · ${round(size, 1)} pt`, `${lbl(o)} is under 6 pt.`, o);
+        if (!fontOk(o)) add("error", "Font not loaded", `${o.fontFamily} isn't available, so ${lbl(o)} would print in a fallback font.`, o);
+        const rgb = solidOf(o.fill);
+        if (rgb && size < 14) {
+          const v = printModel().sep(...rgb);
+          if (v[3] > .8 && v[0] + v[1] + v[2] > .2) add("warn", "Rich black on small text", `${lbl(o)} prints in four inks (C${Math.round(v[0] * 100)} M${Math.round(v[1] * 100)} Y${Math.round(v[2] * 100)} K${Math.round(v[3] * 100)}). A slight misregister would blur it.`, o, "pf-kblack");
+        }
+      }
+      if (o.opFill) { const rgb = solidOf(o.fill); if (rgb && rgb[0] > 248 && rgb[1] > 248 && rgb[2] > 248) add("error", "White set to overprint", `${lbl(o)} would disappear on press.`, o, "pf-noop"); }
+    });
+    if (edgeNoBleed) out.push({ sev: "warn", title: "Artwork touches the edge, no bleed", detail: "Printers trim with a small tolerance. Add 3 mm of bleed and extend edge artwork into it.", o: null, fix: "pf-bleed" });
+    out.sort((p, q) => SEV[p.sev] - SEV[q.sev]);
+    pfCache = out; pfKey = key;
+    return out;
+  }
+  const pfCounts = list => ({ error: list.filter(x => x.sev === "error").length, warn: list.filter(x => x.sev === "warn").length, info: list.filter(x => x.sev === "info").length });
+
+  /* ---------- The Print panel (lower dock) ---------- */
+  const tg = (act2, on, label, icon) => `<button type="button" class="cx-toggle${on ? " is-on" : ""}" data-act="${act2}" aria-pressed="${!!on}">${icon ? ui(icon) : ""}<span>${label}</span></button>`;
+  function printPanel() {
+    const P = PAPERS[doc.paper] || PAPERS.coated, o = cv.getActiveObject(), objs = o ? active() : [];
+    const head = `<div class="cx-pp-doc"><div><b>${doc.color === "cmyk" ? "CMYK" : "RGB"}</b> · <span>${tr(P.name)}</span> · <span>${tr("Ink limit")} ${doc.tac || P.tac}%</span> · <span>${tr("Bleed")} ${round(pt2mm(doc.bleed || 0), 1)} mm</span></div><button type="button" class="cx-btn" data-act="doc-setup">${tr("Setup…")}</button></div>
+      <div class="cx-seg is-wide cx-pp-sub">${[["sep", "Separations"], ["pre", "Preflight"]].map(([k, l]) => `<button type="button" data-act="pp-sub:${k}" class="${pv.sub === k ? "is-on" : ""}">${tr(l)}${k === "pre" ? pfBadge() : ""}</button>`).join("")}</div>`;
+    if (pv.sub === "pre") {
+      const list = preflight(), n = pfCounts(list);
+      return head + `<div class="cx-pf-sum"><span class="is-error"><i></i>${n.error} ${n.error === 1 ? tr("error") : tr("errors")}</span><span class="is-warn"><i></i>${n.warn} ${n.warn === 1 ? tr("warning") : tr("warnings")}</span><span class="is-info"><i></i>${n.info} ${tr("info")}</span></div>
+        ${list.length ? `<ul class="cx-pf">${list.map((x, i) => `<li class="is-${x.sev}"><button type="button" class="cx-pf-go" data-act="pf-go:${i}"${x.o ? "" : " disabled"}><i></i><span><b>${esc(tr(x.title))}</b><em>${esc(x.detail)}</em></span></button>${x.fix ? `<button type="button" class="cx-btn" data-act="${x.fix}:${i}">${tr("Fix")}</button>` : ""}</li>`).join("")}</ul>`
+          : `<div class="cx-empty">${ui("check")}<b>${tr("Ready for print")}</b><span>${tr("No problems found in resolution, strokes, text, fonts, bleed or overprint.")}</span></div>`}`;
+    }
+    const plate = (k, label, sw) => `<li><button type="button" class="cx-pl-eye${k === "all" ? (allPlates() ? " is-on" : "") : pv.plates[k] ? " is-on" : ""}" data-act="plate:${k}" aria-label="${esc(tr("Show") + " " + label)}">${ui(k === "all" ? "eye" : (pv.plates[k] ? "eye" : "eye-off"))}</button><span class="cx-pl-sw" style="background:${sw}"></span><span class="cx-pl-n">${tr(label)}</span><output data-ink="${k === "all" ? "total" : k}">–</output></li>`;
+    return head + `<div class="cx-pp-tg">${tg("toggle:proof", view.proof, "Proof Colors")}${tg("toggle:overprint", view.overprint, "Overprint Preview")}</div>
+      <ul class="cx-plates" data-inks>
+        ${plate("all", "CMYK", "conic-gradient(#00a0e0 0 25%, #e2007a 0 50%, #ffed00 0 75%, #231f20 0)")}
+        ${plate("c", "Cyan", "#00a0e0")}${plate("m", "Magenta", "#e2007a")}${plate("y", "Yellow", "#ffed00")}${plate("k", "Black", "#231f20")}
+      </ul>
+      <p class="cx-pp-hint">${tr("Point at the artwork to read its inks. The last row is the total.")}</p>
+      <div class="cx-pp-tg">${tg("pp-tac", pv.tacHi, `${tr("Highlight ink over")} ${doc.tac || P.tac}%`)}</div>
+      ${objs.length ? `<h4 class="cx-h4">${tr("Attributes")}</h4><div class="cx-pp-tg">${tg("op:fill", objs.every(x => x.opFill), "Overprint Fill")}${tg("op:stroke", objs.every(x => x.opStroke), "Overprint Stroke")}</div>` : ""}
+      <p class="cx-pp-note">${tr("Simulated from the paper settings in Document Setup: solid inks and their overprints with dot gain. It's a close preview, not an ICC conversion.")}</p>`;
+  }
+  const pfBadge = () => { const n = pfCounts(preflight()); return n.error ? `<em class="cx-pf-badge is-error">${n.error}</em>` : n.warn ? `<em class="cx-pf-badge is-warn">${n.warn}</em>` : ""; };
+  function printOn() { pv.sub = pv.sub || "sep"; }
+  function setPrint(k, v) {
+    if (k === "ds-color") doc.color = v === "cmyk" ? "cmyk" : "rgb";
+    else if (k === "ds-paper") { doc.paper = PAPERS[v] ? v : "coated"; doc.tac = PAPERS[doc.paper].tac; }
+    else if (k === "ds-tac") doc.tac = clamp(Math.round(+v) || 300, 180, 400);
+    else if (k === "ds-bleed") doc.bleed = mm2pt(clamp(+v || 0, 0, 50));
+    else if (k === "ds-slug") doc.slug = mm2pt(clamp(+v || 0, 0, 100));
+    pm = pm && pm.key === `${doc.paper}|${(doc.tac || 300) / 100}` ? pm : null;
+    note("Document Setup"); changed(); cv.requestRenderAll(); refreshUI();
+  }
+  function printAct(name, arg) {
+    switch (name) {
+      case "pp-sub": pv.sub = arg; renderLeft(); return true;
+      case "plate":
+        if (arg === "all") { const on = !allPlates(); Object.keys(pv.plates).forEach(k => { pv.plates[k] = on; }); }
+        else pv.plates[arg] = !pv.plates[arg];
+        renderLeft(); cv.requestRenderAll(); return true;
+      case "pp-tac": pv.tacHi = !pv.tacHi; renderLeft(); cv.requestRenderAll(); return true;
+      case "print-panel": pv.sub = arg || "sep"; ltab = "print"; if (view.hideUI) { view.hideUI = false; applyViewClasses(); } renderLeft(); return true;
+      case "op": active().forEach(o => { const k2 = arg === "stroke" ? "opStroke" : "opFill"; o[k2] = !active().every(x => x[k2]); if (!o[k2]) delete o[k2]; o.dirty = true; }); if (!view.overprint && active().some(o => o.opFill || o.opStroke)) toast(tr("Turn on Overprint Preview to see it.")); note("Overprint"); changed(); cv.requestRenderAll(); renderLeft(); return true;
+      case "ds-color": setPrint("ds-color", arg); if (dialog.querySelector("[data-dscolor]")) $$("[data-dscolor] button", dialog).forEach(b => b.classList.toggle("is-on", b.dataset.act === "ds-color:" + arg)); return true;
+      case "pf-go": { const x = (pfCache || [])[+arg]; if (x && x.o) { if (x.o.visible === false) { x.o.set("visible", true); } if (tool !== "select") setTool("select"); cv.setActiveObject(x.o); act("fit-sel"); cv.requestRenderAll(); refreshUI(); } return true; }
+      case "pf-stroke": { const x = (pfCache || [])[+arg]; if (x && x.o) { x.o.set({ strokeWidth: .25, strokeUniform: true }); x.o.dirty = true; note("Stroke Weight"); changed(); cv.requestRenderAll(); refreshUI(); } return true; }
+      case "pf-noop": { const x = (pfCache || [])[+arg]; if (x && x.o) { delete x.o.opFill; note("Overprint"); changed(); cv.requestRenderAll(); refreshUI(); } return true; }
+      case "pf-kblack": { const x = (pfCache || [])[+arg]; if (x && x.o) { x.o.set("fill", "#231f20"); note("Black Ink Only"); changed(); cv.requestRenderAll(); refreshUI(); } return true; }
+      case "pf-bleed": doc.bleed = mm2pt(3); note("Document Setup"); changed(); cv.requestRenderAll(); refreshUI(); return true;
+      default: return false;
+    }
+  }
+
+  function proAct(name, arg, el) {
+    switch (name) {
+      case "tab-open": openDesign(arg); return true;
+      case "tab-close": closeTab(arg); return true;
+      case "tab-new": flushSave().catch(() => {}).then(showHome); return true;
+      case "tab-rename": return true;
+      case "ws-menu": openMenuAt(el, menuItems([...Object.entries(WORKSPACES).map(([k, w]) => [w.name, "", "ws:" + k, "ws:" + k]), "-", ["Reset Workspace", "", "ws:" + wsKey]])); return true;
+      case "ws": applyWorkspace(arg, true); return true;
+      default: return printAct(name, arg);
+    }
+  }
   function g4Act(name, arg) {
     switch (name) {
       case "trace": traceOpen(); return true;
@@ -5450,7 +5948,7 @@ window.DSCanvas = function (kit) {
       case "default-paint": defaultPaint(); break;
       case "brief-start": startBrief(); break;
       case "brief-next": briefPick = (briefPick + 1 + Math.floor(Math.random() * (BRIEFS.length - 1))) % BRIEFS.length; renderLeft(); break;
-      default: if (!illoAct(name, arg) && !g2Act(name, arg) && !g3Act(name, arg) && !g4Act(name, arg)) phoneAct(name, arg); break;
+      default: if (!illoAct(name, arg) && !g2Act(name, arg) && !g3Act(name, arg) && !g4Act(name, arg) && !proAct(name, arg, el)) phoneAct(name, arg); break;
     }
   }
   function toast(msg) {
@@ -5623,6 +6121,7 @@ window.DSCanvas = function (kit) {
     if (homeEl.hidden) return;
     homeEl.hidden = true;
     root.classList.remove("is-home");
+    addTab(curId);
     setTitle();
     requestAnimationFrame(() => { resize(); refreshUI(); });
   }
@@ -5716,6 +6215,8 @@ window.DSCanvas = function (kit) {
   setSaved("ok", "Saved");
   setTool("select");
   resize();
+  applyWorkspace(wsKey, false);
+  if (innerWidth >= 900 && document.fonts) document.fonts.load('500 12px "Encode Sans Condensed"').then(() => { drawRulers(); cv.requestRenderAll(); }).catch(() => {});
   const qBrief = new URLSearchParams(location.search).get("brief");
   if (qBrief != null && BRIEFS[+qBrief]) { briefPick = +qBrief; ltab = "assets"; assetTab = "brief"; }
   const blank = () => { fitArtboard(); freshHistory("New Design"); refreshUI(); };
