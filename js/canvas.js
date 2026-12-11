@@ -409,7 +409,7 @@ window.DSCanvas = function (kit) {
   const PRO_FONT = '"Encode Sans Condensed", Inter, system-ui, sans-serif';
   const doc = { name: tr("Untitled design"), artboards: [], active: 0, guides: { v: [], h: [] } };
   const view = { alignAB: false, rulers: true, smart: true, guides: true, lockGuides: false, grid: false, snapGrid: false, pixel: true, names: true, mini: true, light: false, hideUI: false, bleed: true, proof: false, overprint: false };
-  const prefs = { nudge: 1, scaleStrokes: false, gridSize: 20, brush: 24, units: "px" };
+  const prefs = { nudge: 1, scaleStrokes: false, gridSize: 20, brush: 24, units: "px", engine: true };
   // sizes can show in px, pt, mm, cm or inches (72 per inch, like Illustrator)
   const UNITS = { px: 1, pt: 1, mm: 25.4 / 72, cm: 2.54 / 72, in: 1 / 72 };
   const UNIT_KEYS = new Set(["x", "y", "w", "h", "rx", "ab-w", "ab-h", "ab-x", "ab-y"]);
@@ -578,10 +578,15 @@ window.DSCanvas = function (kit) {
   }
   const fitArtboard = () => fitRect(ab());
   const allBounds = () => {
-    const rs = doc.artboards.map(a => ({ l: a.x, t: a.y, r: a.x + a.w, b: a.y + a.h }));
-    cv.getObjects().forEach(o => { const b = o.getBoundingRect(true, true); rs.push({ l: b.left, t: b.top, r: b.left + b.width, b: b.top + b.height }); });
-    const l = Math.min(...rs.map(r => r.l)), t = Math.min(...rs.map(r => r.t));
-    return { x: l, y: t, w: Math.max(...rs.map(r => r.r)) - l, h: Math.max(...rs.map(r => r.b)) - t };
+    let l = Infinity, t = Infinity, r = -Infinity, bt = -Infinity;
+    const add = (x0, y0, x1, y1) => { if (x0 < l) l = x0; if (y0 < t) t = y0; if (x1 > r) r = x1; if (y1 > bt) bt = y1; };
+    doc.artboards.forEach(a => add(a.x, a.y, a.x + a.w, a.y + a.h));
+    // the engine already knows every box in a big file
+    const known = engBoxes && engBoxes();
+    if (known) known.forEach(q => add(q[0], q[1], q[2], q[3]));
+    else cv.getObjects().forEach(o => { const b = o.getBoundingRect(true, true); add(b.left, b.top, b.left + b.width, b.top + b.height); });
+    if (!isFinite(l)) return { x: 0, y: 0, w: 1, h: 1 };
+    return { x: l, y: t, w: r - l, h: bt - t };
   };
   let navT = 0;
   // the minimap shows while the view moves, then fades away
@@ -1000,7 +1005,8 @@ window.DSCanvas = function (kit) {
     brief: brief ? BRIEFS.indexOf(brief) : -1, canvas: cv.toJSON(PROPS)
   });
   let commitT = 0, saveT = 0;
-  const changed = () => { if (hist.busy) return; clearTimeout(commitT); commitT = setTimeout(commit, 180); };
+  let engHook = null, engView = null, engMini = null, engBoxes = null;
+  const changed = () => { if (engHook) engHook(); if (hist.busy) return; clearTimeout(commitT); commitT = setTimeout(commit, 180); };
   function commit() {
     const s = snapshot();
     const label = pending || "Change"; pending = "";
@@ -1008,6 +1014,9 @@ window.DSCanvas = function (kit) {
     hist.stack = hist.stack.slice(0, hist.i + 1); hist.meta = hist.meta.slice(0, hist.i + 1);
     hist.stack.push(s); hist.meta.push({ label, time: Date.now() });
     if (hist.stack.length > 100) { hist.stack.shift(); hist.meta.shift(); }
+    // a very big file keeps fewer steps, so the undo history stays under about 160 MB
+    let total = hist.stack.reduce((n, x) => n + x.length, 0);
+    while (total > 80e6 && hist.stack.length > 2) { total -= hist.stack[0].length; hist.stack.shift(); hist.meta.shift(); }
     hist.i = hist.stack.length - 1;
     persist(s);
     refreshUI();
@@ -1482,7 +1491,13 @@ window.DSCanvas = function (kit) {
     const a = ab();
     if (a) { xs.push(a.x, a.x + a.w / 2, a.x + a.w); ys.push(a.y, a.y + a.h / 2, a.y + a.h); }
     if (view.guides) { xs.push(...doc.guides.v); ys.push(...doc.guides.h); }
-    cv.getObjects().forEach(t => {
+    // in a big file, only what's on screen is a target, and the engine already knows every box
+    const known = engView && engView();
+    if (known) known.forEach(([t, r]) => {
+      if (exclude(t) || !t.visible) return;
+      xs.push(r[0], (r[0] + r[2]) / 2, r[2]); ys.push(r[1], (r[1] + r[3]) / 2, r[3]);
+    });
+    else cv.getObjects().forEach(t => {
       if (exclude(t) || !t.visible) return;
       const r = t.getBoundingRect(true, true);
       xs.push(r.left, r.left + r.width / 2, r.left + r.width); ys.push(r.top, r.top + r.height / 2, r.top + r.height);
@@ -1514,7 +1529,7 @@ window.DSCanvas = function (kit) {
     smart = [];
     if (view.smart) {
       const b = o.getBoundingRect(true, true);
-      const { xs, ys } = snapTargets(t => t === o || (o.type === "activeSelection" && o.contains(t))), th = 6 / zoom();
+      const { xs, ys } = o.__snapT || (o.__snapT = snapTargets(t => t === o || (o.type === "activeSelection" && o.contains(t)))), th = 6 / zoom();
       const bx = nearest(xs, [b.left, b.left + b.width / 2, b.left + b.width], th);
       const by = nearest(ys, [b.top, b.top + b.height / 2, b.top + b.height], th);
       if (bx) { o.left += bx.d; smart.push({ x: bx.v }); }
@@ -1525,7 +1540,7 @@ window.DSCanvas = function (kit) {
   });
   cv.on("object:scaling", e => { const o = e.target; showMeasure(e.e, `W  ${round(o.getScaledWidth())}\nH  ${round(o.getScaledHeight())}`); });
   cv.on("object:rotating", e => { showMeasure(e.e, `${round(e.target.angle, 1)}°`); });
-  cv.on("before:transform", e => { const o = e.transform.target; o.__start = { left: o.left, top: o.top }; });
+  cv.on("before:transform", e => { const o = e.transform.target; o.__start = { left: o.left, top: o.top }; o.__snapT = null; });
   cv.on("before:render", () => { if (cv.contextTop && !cv.isDrawingMode) cv.clearContext(cv.contextTop); });
   cv.on("after:render", () => drawTop());
   function drawTop() {
@@ -2532,6 +2547,7 @@ window.DSCanvas = function (kit) {
     if (k === "pref-brush") { prefs.brush = clamp(+v, 1, 2000); saveView(); topRender(); return; }
     if (k === "pref-strokes") { prefs.scaleStrokes = !!v; saveView(); cv.getObjects().forEach(x => x.set("strokeUniform", !prefs.scaleStrokes)); cv.requestRenderAll(); return; }
     if (k === "pref-units") { g2Act("units", v); return; }
+    if (k === "pref-engine") { prefs.engine = !!v; saveView(); cv.requestRenderAll(); return; }
     if (k === "pref-grid") { prefs.gridSize = Math.max(2, +v); saveView(); cv.requestRenderAll(); return; }
     if (!list.length) {
       if (k === "strokeWidth") paint.strokeWidth = +v;
@@ -2711,11 +2727,29 @@ window.DSCanvas = function (kit) {
   const KIND_ICON = { text: "type", image: "image", icon: "smile", group: "group", masked: "mask", shape: "rect", path: "pen", multi: "group" };
   const SHAPE_ICON = { Rectangle: "rect", Ellipse: "ellipse", Circle: "ellipse", Line: "line", Star: "star", Polygon: "polygon", Badge: "star", "Rounded Rectangle": "rounded", "Brush Stroke": "brush", "Pencil Line": "pencil", "QR Code": "qr" };
   const layerIcon = o => SHAPE_ICON[o.name] || (o.type === "ellipse" || o.type === "circle" ? "ellipse" : o.type === "line" ? "line" : KIND_ICON[kindOf(o)] || "rect");
+  // a long list only builds the rows in view (a file can have tens of thousands of layers)
+  const LY_WIN = 400;
+  let lyPitch = 35, lyRaf = 0;
+  const layersWindow = () => {
+    if (ltab !== "layers" || cv.getObjects().length <= LY_WIN) return;
+    const keep = lBody.scrollTop; lBody.innerHTML = layersPanel(); lBody.scrollTop = keep;
+    const lis = lBody.querySelectorAll("[data-ly]");
+    if (lis.length > 1) { const p = lis[1].offsetTop - lis[0].offsetTop; if (p > 10 && Math.abs(p - lyPitch) > .5) { lyPitch = p; layersWindow(); } }
+  };
+  lBody.addEventListener("scroll", () => { if (ltab !== "layers" || cv.getObjects().length <= LY_WIN || lyRaf) return; lyRaf = requestAnimationFrame(() => { lyRaf = 0; layersWindow(); }); }, { passive: true });
   function layersPanel() {
     const objs = cv.getObjects(), selList = active();
     if (!objs.length) return `<div class="cx-empty">${ui("layers")}<b>No layers yet</b><span>Draw with the tools below, or open Assets for templates, text and icons.</span><button type="button" class="cx-btn" data-ltab="assets">Open Assets</button></div>`;
-    return `<ul class="cx-layers" data-layers>${objs.map((o, i) => [o, i]).reverse().map(([o, i]) => `
-      <li draggable="true" data-ly="${i}" class="${selList.includes(o) ? "is-on" : ""}${o.visible === false ? " is-hidden" : ""}${o.locked ? " is-locked" : ""}">
+    const sel = new Set(selList), n = objs.length;
+    let k0 = 0, k1 = n, padT = 0, padB = 0;
+    if (n > LY_WIN) {
+      const top = lBody.scrollTop, h = lBody.clientHeight || 700;
+      k0 = Math.max(0, Math.floor(top / lyPitch) - 20); k1 = Math.min(n, Math.ceil((top + h) / lyPitch) + 20);
+      padT = k0 * lyPitch; padB = (n - k1) * lyPitch;
+    }
+    const rows = []; for (let k = k0; k < k1; k++) rows.push([objs[n - 1 - k], n - 1 - k]);
+    return `<ul class="cx-layers" data-layers${n > LY_WIN ? ` style="padding-top:${padT}px;padding-bottom:${padB}px"` : ""}>${rows.map(([o, i]) => `
+      <li draggable="true" data-ly="${i}" class="${sel.has(o) ? "is-on" : ""}${o.visible === false ? " is-hidden" : ""}${o.locked ? " is-locked" : ""}">
         <span class="cx-ly-ic" style="--c:${paintCss(o.kind === "icon" ? iconParts(o)[0].stroke : o.fill || o.stroke)}">${ui(layerIcon(o))}</span>
         <span class="cx-ly-name"${isText(o) ? " data-no-i18n" : ""}>${esc(isText(o) ? (o.text || "").slice(0, 32) || o.name : o.name || typeName(o))}</span>
         <button type="button" data-ly-lock aria-label="${o.locked ? "Unlock" : "Lock"}" class="${o.locked ? "is-on" : ""}">${ui(o.locked ? "lock" : "unlock")}</button>
@@ -2958,6 +2992,8 @@ window.DSCanvas = function (kit) {
     miniPicT = setTimeout(() => {
       try {
         const b = allBounds(), v = cv.viewportTransform, z = v[0], s2 = Math.min(1, 420 / Math.max(b.w, b.h));
+        // a big file builds its picture a strip at a time, between frames
+        if (engMini && engMini(b, s2, el => { miniPic = { el, b }; drawMini(); })) return;
         const el = cv.toCanvasElement(s2 / z, { left: v[4] + b.x * z, top: v[5] + b.y * z, width: b.w * z, height: b.h * z });
         miniPic = { el, b }; drawMini();
       } catch (e) { miniPic = null; }
@@ -4158,6 +4194,7 @@ window.DSCanvas = function (kit) {
       <div class="cx-g2">${num("pref-nudge", prefs.nudge, { label: "Nudge", unit: "px", min: .1 })}${num("pref-grid", prefs.gridSize, { label: "Grid", unit: "px", min: 2, d: 0 })}</div>
       <div class="cx-row"><span class="cx-lbl">Units</span>${sel("pref-units", prefs.units || "px", UNIT_OPTS, "Units")}</div>
       <label class="cx-switch"><input type="checkbox" data-k="pref-strokes"${prefs.scaleStrokes ? " checked" : ""}><i></i><span>Scale strokes with objects</span></label>
+      ${innerWidth >= 900 ? `<label class="cx-switch"><input type="checkbox" data-k="pref-engine"${prefs.engine !== false ? " checked" : ""}><i></i><span>${tr("Tiled rendering (keeps big files fast)")}</span></label>` : ""}
       ${[["smart", "Smart guides"], ["pixel", "Snap to whole pixels"], ["names", "Show artboard names"], ["mini", "Show minimap"], ["light", "Light interface"]]
         .map(([f, l]) => `<label class="cx-switch"><input type="checkbox" data-pref-view="${f}"${view[f] ? " checked" : ""}><i></i><span>${l}</span></label>`).join("")}</div>`, [["Done", "close-dialog", true]]);
   }
@@ -6250,5 +6287,318 @@ window.DSCanvas = function (kit) {
     // the editor opens on Your designs, except when a brief was asked for
     if (qBrief == null) showHome();
   })().catch(blank);
+
+  /* =====================================================================
+     Engine: tiled rendering for big documents (desktop)
+     The scene is drawn into 512px tiles at the current zoom and kept.
+     Panning only moves tiles, an edit redraws just the tiles it touches,
+     and each tile draws only the objects that overlap it (a spatial grid).
+     While zooming, the last tiles are stretched until the new ones are ready.
+     ===================================================================== */
+  {
+    const qEng = (location.search.match(/[?&]engine=(on|off)\b/) || [])[1];
+    const engWanted = () => qEng ? qEng === "on" : prefs.engine !== false && innerWidth >= 900;
+    const TS = 512, MAXT = 120, CELL = 256;
+    const tiles = new Map(), pool = [];
+    let frame = 0, curLvl = "", fbLvl = "", bgSig = "", zoomAt = 0, settleT = 0, engStats = { tiles: 0, drawn: 0, ms: 0 };
+    // per-object records live on the object itself; the grid maps world cells to records
+    const grid = new Map(), big = new Set();
+    let recs = [], lifted = null;
+    const NUM = ["left", "top", "width", "height", "scaleX", "scaleY", "angle", "skewX", "skewY", "opacity", "strokeWidth", "fontSize", "charSpacing", "lineHeight", "cropX", "cropY", "rx", "ry", "radius"];
+    const REF = ["fill", "stroke", "path", "points", "shadow", "clipPath", "text", "globalCompositeOperation", "innerGlow", "outerGlow", "feather", "paints", "flipX", "flipY", "visible", "group", "opFill", "opStroke", "fontFamily", "fontWeight", "fontStyle", "textAlign", "underline", "linethrough", "strokeDashArray", "strokeLineJoin", "strokeLineCap", "_element", "filters", "styles", "textBackgroundColor", "fillRule", "strokeUniform", "maskShape"];
+    const cellKey = (x, y) => x * 1048576 + y;
+    // how far an object draws past its box: strokes, shadows, glows, feather, extra strokes, text overhang
+    const padOf = (o, depth = 0) => {
+      let p = 1;
+      if (o.stroke && o.strokeWidth) p += o.strokeWidth * (o.strokeLineJoin === "miter" || !o.strokeLineJoin ? 3 : 1.2);
+      const sh = o.shadow; if (sh) p += (sh.blur || 0) * 1.5 + Math.max(Math.abs(sh.offsetX || 0), Math.abs(sh.offsetY || 0));
+      if (o.outerGlow && o.outerGlow.b) p += o.outerGlow.b * 2.2;
+      if (o.feather) p += o.feather * 3;
+      if (Array.isArray(o.paints)) o.paints.forEach(q => { if (q && q.k === "stroke") p += (q.w || 0); });
+      if (o.fontSize) p += o.fontSize * .4;
+      if (o._objects && depth < 4) { let m = 0; for (const c of o._objects) m = Math.max(m, padOf(c, depth + 1) * Math.max(Math.abs(c.scaleX || 1), Math.abs(c.scaleY || 1))); p += m; }
+      return p;
+    };
+    const boundsOf = o => {
+      let r; try { r = o.getBoundingRect(true, true); } catch (e) { r = { left: -1e6, top: -1e6, width: 2e6, height: 2e6 }; }
+      const g = o.group, sc = Math.max(Math.abs(o.scaleX || 1), Math.abs(o.scaleY || 1)) * (g ? Math.max(Math.abs(g.scaleX || 1), Math.abs(g.scaleY || 1)) : 1);
+      const p = padOf(o) * sc;
+      const b = [r.left - p, r.top - p, r.left + r.width + p, r.top + r.height + p];
+      b.raw = [r.left, r.top, r.left + r.width, r.top + r.height];
+      return b;
+    };
+    const cellsOf = b => { const x0 = Math.floor(b[0] / CELL), y0 = Math.floor(b[1] / CELL), x1 = Math.floor(b[2] / CELL), y1 = Math.floor(b[3] / CELL); return [x0, y0, x1, y1]; };
+    const unplace = r => {
+      if (r.big) { big.delete(r); r.big = false; return; }
+      const c = r.cells; if (!c) return;
+      for (let x = c[0]; x <= c[2]; x++) for (let y = c[1]; y <= c[3]; y++) { const s = grid.get(cellKey(x, y)); if (s) { s.delete(r); if (!s.size) grid.delete(cellKey(x, y)); } }
+      r.cells = null;
+    };
+    const place = r => {
+      const c = cellsOf(r.b);
+      if (!isFinite(c[0]) || !isFinite(c[3]) || (c[2] - c[0] + 1) * (c[3] - c[1] + 1) > 400) { r.big = true; big.add(r); return; }
+      r.cells = c;
+      for (let x = c[0]; x <= c[2]; x++) for (let y = c[1]; y <= c[3]; y++) { const k = cellKey(x, y); let s = grid.get(k); if (!s) grid.set(k, (s = new Set())); s.add(r); }
+    };
+    const sigOf = (r, o, gk) => {
+      const n = r.n || (r.n = new Array(NUM.length)), f = r.r || (r.r = new Array(REF.length));
+      for (let k = 0; k < NUM.length; k++) n[k] = +o[NUM[k]] || 0;
+      for (let k = 0; k < REF.length; k++) f[k] = o[REF[k]];
+      r.pd = o.dirty === true; r.gk = gk; r.gl = o._objects ? o._objects.length : -1;
+    };
+    // tiles
+    const tileRect = t => { const s = TS / (t.z * t.d); return [t.i * s, t.j * s, (t.i + 1) * s, (t.j + 1) * s]; };
+    const hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+    const drop = (k, t) => { tiles.delete(k); pool.push(t.c); };
+    const dropAll = () => { tiles.forEach((t, k) => drop(k, t)); };
+    const staleAll = () => { tiles.forEach(t => { t.stale = true; }); };
+    const invalidate = (b, hard) => { tiles.forEach((t, k) => { if (hit(tileRect(t), b)) { if (hard) drop(k, t); else t.stale = true; } }); };
+    const touch = (r, nb) => { invalidate(r.b, true); if (nb) invalidate(nb, true); };
+    // every Fabric property write bumps a version on the object and on its top-level parent,
+    // so the per-frame check is one number per object; a full compare runs after each edit
+    const set0 = F.Object.prototype._set;
+    F.Object.prototype._set = function (k, v) {
+      this.__v = (this.__v || 0) + 1;
+      let t = this; while (t.group && t.group.type !== "activeSelection") t = t.group;
+      if (t !== this) t.__v = (t.__v || 0) + 1;
+      return set0.call(this, k, v);
+    };
+    let fullDue = true;
+    const differs = (o, r, ag, agk) => {
+      const v = r.n; for (let k = 0; k < NUM.length; k++) if (v[k] !== (+o[NUM[k]] || 0)) return true;
+      const w = r.r; for (let k = 0; k < REF.length; k++) if (w[k] !== o[REF[k]]) return true;
+      if (o.group && o.group === ag && r.gk !== agk) return true;
+      return !!o._objects && r.gl !== o._objects.length;
+    };
+    const sync = () => {
+      const objs = cv._objects, n = objs.length;
+      const ag = cv._activeObject && cv._activeObject.type === "activeSelection" ? cv._activeObject : null;
+      const agk = ag ? `${ag.left},${ag.top},${ag.scaleX},${ag.scaleY},${ag.angle},${ag.skewX},${ag.skewY},${ag.flipX},${ag.flipY}` : "";
+      let order = n === recs.length;
+      if (order) for (let i = 0; i < n; i++) if (objs[i].__eng !== recs[i]) { order = false; break; }
+      if (!order) {
+        // something was added, removed or reordered
+        const keep = new Set(), next = new Array(n);
+        let last = -1, mono = true;
+        for (let i = 0; i < n; i++) {
+          const o = objs[i]; let r = o.__eng;
+          if (r && r.o === o && recs[r.idx] === r) { if (r.idx < last) mono = false; last = r.idx; keep.add(r); }
+          else { r = o.__eng = { o, idx: i, b: boundsOf(o), v: o.__v }; sigOf(r, o, o.group === ag ? agk : ""); place(r); invalidate(r.b, true); }
+          next[i] = r;
+        }
+        recs.forEach(r => { if (!keep.has(r)) { invalidate(r.b, true); unplace(r); if (r.o.__eng === r) delete r.o.__eng; } });
+        if (!mono) dropAll();
+        next.forEach((r, i) => { r.idx = i; });
+        recs = next;
+      }
+      // what's selected is always compared in full; the rest by version, or in full after an edit
+      const hot = new Set();
+      const act = cv.getActiveObjects();
+      if (act.length <= 400) act.forEach(o => { let t = o; while (t.group && t.group.type !== "activeSelection") t = t.group; if (t.__eng) hot.add(t.__eng); });
+      const full = fullDue; fullDue = false;
+      for (let i = 0; i < n; i++) {
+        const o = objs[i], r = recs[i];
+        const ch = o.__v !== r.v || ((full || hot.has(r) || o.group === ag && ag) && differs(o, r, ag, agk));
+        if (!ch) continue;
+        r.v = o.__v;
+        const nb = boundsOf(o); if (!r.lift) touch(r, nb); unplace(r); r.b = nb; place(r); sigOf(r, o, o.group === ag ? agk : "");
+      }
+    };
+    // which objects overlap a tile, in canvas order
+    let stamp = 0;
+    const query = b => {
+      const out = [], s = ++stamp;
+      const x0 = Math.floor(b[0] / CELL), y0 = Math.floor(b[1] / CELL), x1 = Math.floor(b[2] / CELL), y1 = Math.floor(b[3] / CELL);
+      for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) { const set = grid.get(cellKey(x, y)); if (set) set.forEach(r => { if (r.st !== s) { r.st = s; if (hit(r.b, b)) out.push(r); } }); }
+      big.forEach(r => { if (r.st !== s) { r.st = s; if (hit(r.b, b)) out.push(r); } });
+      return out.sort((a, c) => a.idx - c.idx);
+    };
+    const renderTile = t => {
+      const c = t.c, x = c.getContext("2d");
+      x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, TS, TS);
+      F.util.setImageSmoothing(x, cv.imageSmoothingEnabled);
+      const keepV = cv.viewportTransform, keepSkip = cv.skipOffscreen;
+      const v = [t.z, 0, 0, t.z, -t.i * TS / t.d, -t.j * TS / t.d];
+      cv.viewportTransform = v; cv.skipOffscreen = false;
+      try {
+        x.setTransform(t.d, 0, 0, t.d, 0, 0);
+        cv._renderBackground(x);
+        x.save(); x.transform(v[0], v[1], v[2], v[3], v[4], v[5]);
+        const tr0 = tileRect(t), pad = 2 / (t.z * t.d);
+        const list = query([tr0[0] - pad, tr0[1] - pad, tr0[2] + pad, tr0[3] + pad]);
+        for (let i = 0; i < list.length; i++) { const r = list[i]; if (r.o && !r.lift) r.o.render(x); }
+        x.restore();
+        engStats.drawn += list.length;
+      } finally { cv.viewportTransform = keepV; cv.skipOffscreen = keepSkip; }
+      t.stale = false; engStats.tr = (engStats.tr || 0) + 1;
+    };
+    const newTile = (lvl, z, d, i, j) => {
+      let c = pool.pop(); if (!c) { c = document.createElement("canvas"); c.width = c.height = TS; }
+      const t = { c, lvl, z, d, i, j, stale: true, used: frame };
+      tiles.set(lvl + "|" + i + "|" + j, t);
+      return t;
+    };
+    const evict = () => {
+      if (tiles.size <= MAXT) return;
+      [...tiles.entries()].filter(([, t]) => t.used !== frame).sort((a, b) => a[1].used - b[1].used).slice(0, tiles.size - MAXT).forEach(([k, t]) => drop(k, t));
+    };
+    const background = () => `${present}|${view.grid}|${prefs.gridSize}|${pasteColour()}|${view.light}|${UIC}|${view.overprint}|${iso ? 1 : 0}|` + doc.artboards.map(a => `${a.x},${a.y},${a.w},${a.h},${a.bg}`).join(";");
+    const covered = (z, d, i, j) => {
+      if (!fbLvl) return false;
+      const t0 = [...tiles.values()].find(t => t.lvl === fbLvl); if (!t0) return false;
+      const k = (t0.z * t0.d) / (z * d), cx = (i + .5) * TS * k, cy = (j + .5) * TS * k;
+      return tiles.has(fbLvl + "|" + Math.floor(cx / TS) + "|" + Math.floor(cy / TS));
+    };
+    const draw = ctx => {
+      const t0 = performance.now(); frame++; engStats.drawn = 0;
+      const v = cv.viewportTransform, d = cv.getRetinaScaling(), z = v[0];
+      const W = ctx.canvas.width, H = ctx.canvas.height;
+      const sig = background(); if (sig !== bgSig) { bgSig = sig; dropAll(); }
+      // while something is being dragged, scaled or turned, it's lifted out of the tiles and drawn on top,
+      // the way Illustrator previews a move; it drops back in place when the mouse is let go
+      const ct = cv._currentTransform, tg = ct && ct.actionPerformed && ct.target;
+      const live = tg ? (tg.type === "activeSelection" ? tg._objects : [tg]) : null;
+      if (live && !lifted) { lifted = live.map(o => o.__eng).filter(r => r && r.o.canvas === cv && recs[r.idx] === r); lifted.forEach(r => { r.lift = true; invalidate(r.b, true); }); }
+      sync();
+      if (!live && lifted) { lifted.forEach(r => { r.lift = false; invalidate(r.b, true); }); lifted = null; }
+      const lvl = z.toFixed(6) + "@" + d;
+      if (lvl !== curLvl) { if (curLvl && [...tiles.values()].some(t => t.lvl === curLvl)) fbLvl = curLvl; curLvl = lvl; zoomAt = t0; }
+      const zooming = t0 - zoomAt < 140;
+      const ox = Math.round(v[4] * d), oy = Math.round(v[5] * d);
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = pasteColour(); ctx.fillRect(0, 0, W, H);
+      // while the new zoom isn't drawn yet, stretch the last one
+      if (fbLvl && fbLvl !== lvl) tiles.forEach(t => {
+        if (t.lvl !== fbLvl) return;
+        const k = (z * d) / (t.z * t.d), dx = t.i * TS * k + ox, dy = t.j * TS * k + oy, s = TS * k;
+        if (dx < W && dy < H && dx + s > 0 && dy + s > 0) { ctx.drawImage(t.c, dx, dy, s, s); t.used = frame; }
+      });
+      const i0 = Math.floor(-ox / TS), j0 = Math.floor(-oy / TS), i1 = Math.floor((W - 1 - ox) / TS), j1 = Math.floor((H - 1 - oy) / TS);
+      const want = [];
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) want.push([i, j]);
+      const ci = (i0 + i1) / 2, cj = (j0 + j1) / 2; want.sort((a, b) => Math.hypot(a[0] - ci, a[1] - cj) - Math.hypot(b[0] - ci, b[1] - cj));
+      let missing = 0;
+      for (const [i, j] of want) {
+        let t = tiles.get(lvl + "|" + i + "|" + j);
+        const spent = performance.now() - t0;
+        if (!t) {
+          if ((zooming || spent > 40) && covered(z, d, i, j)) { missing++; continue; }
+          t = newTile(lvl, z, d, i, j); renderTile(t);
+        } else if (t.stale) {
+          // a background refresh waits while something is being dragged
+          if (!lifted && spent < 10) renderTile(t); else missing++;
+        }
+        t.used = frame;
+        ctx.drawImage(t.c, i * TS + ox, j * TS + oy);
+      }
+      ctx.restore();
+      if (lifted && lifted.length) {
+        ctx.save(); ctx.transform(v[0], v[1], v[2], v[3], v[4], v[5]);
+        lifted.slice().sort((a, b) => a.idx - b.idx).forEach(r => { if (r.o.canvas === cv) r.o.render(ctx); });
+        ctx.restore();
+      }
+      if (!missing && fbLvl !== lvl && !zooming) fbLvl = "";
+      evict();
+      engStats.tiles = tiles.size; engStats.ms = performance.now() - t0; engStats.missing = missing;
+      // finish the rest on the next frames
+      if (missing) { clearTimeout(settleT); settleT = setTimeout(() => cv.requestRenderAll(), zooming ? 150 : 0); }
+    };
+    // the viewport moves in whole device pixels, so tiles line up exactly; and objects' screen
+    // positions are worked out when they're needed, not for every object on every pan step
+    const svt = cv.setViewportTransform;
+    cv.setViewportTransform = function (v) {
+      if (!engWanted() || !v) return svt.call(this, v);
+      const d = this.getRetinaScaling();
+      v = [v[0], v[1], v[2], v[3], Math.round(v[4] * d) / d, Math.round(v[5] * d) / d];
+      const a = this._activeObject;
+      if (this.renderOnAddRemove && a && a.isEditing) a.clearContextTop();
+      this.viewportTransform = v; this.__ce = (this.__ce || 0) + 1;
+      if (a) a.setCoords();
+      this.calcViewportBoundaries();
+      if (this.renderOnAddRemove) this.requestRenderAll();
+      return this;
+    };
+    const setC = F.Object.prototype.setCoords, getC = F.Object.prototype._getCoords;
+    F.Object.prototype.setCoords = function (skip) { const r = setC.call(this, skip); if (this.canvas) this.__ce = this.canvas.__ce; return r; };
+    F.Object.prototype._getCoords = function (abs, calc) {
+      if (!calc && !this.group && this.canvas && this.canvas.__ce && this.__ce !== this.canvas.__ce) setC.call(this, true), this.__ce = this.canvas.__ce;
+      return getC.call(this, abs, calc);
+    };
+    // finding what's under the pointer only tests the objects near it
+    const search = cv._searchPossibleTargets;
+    cv._searchPossibleTargets = function (objects, pointer) {
+      if (objects !== this._objects || !engWanted() || present || recs.length < 200 || recs.length !== objects.length) return search.call(this, objects, pointer);
+      const v = this.viewportTransform, z = v[0], wx = (pointer.x - v[4]) / z, wy = (pointer.y - v[5]) / z, tol = (this.targetFindTolerance + 4) / z;
+      const near = query([wx - tol, wy - tol, wx + tol, wy + tol]).map(r => r.o);
+      return search.call(this, near, pointer);
+    };
+    const baseCanvas = cv.renderCanvas;
+    cv.renderCanvas = function (ctx, objects) {
+      if (ctx !== this.contextContainer || !this.interactive || present || !engWanted()) {
+        if (tiles.size && (present || !engWanted())) { dropAll(); bgSig = ""; }
+        return baseCanvas.call(this, ctx, objects);
+      }
+      this.cancelRequestedRender(); this.calcViewportBoundaries(); this.clearContext(ctx);
+      F.util.setImageSmoothing(ctx, this.imageSmoothingEnabled);
+      this.fire("before:render", { ctx });
+      draw(ctx);
+      if (!this.controlsAboveOverlay && this.interactive) this.drawControls(ctx);
+      this._renderOverlay(ctx);
+      if (this.controlsAboveOverlay && this.interactive) this.drawControls(ctx);
+      this.fire("after:render", { ctx });
+    };
+    // anything an edit changes that the per-frame check can't see gets redrawn in the background
+    engBoxes = () => (engWanted() && !present && recs.length >= 200 && recs.length === cv._objects.length ? recs.map(r => r.b.raw) : null);
+    // the navigator's picture of a big file, drawn in strips while the editor is idle
+    let miniGen = 0;
+    engMini = (b, s2, done) => {
+      if (!engWanted() || recs.length < 1500 || recs.length !== cv._objects.length) return false;
+      const gen = ++miniGen, W = Math.max(1, Math.round(b.w * s2)), H = Math.max(1, Math.round(b.h * s2));
+      const STRIP = 32;
+      const el = document.createElement("canvas"); el.width = W; el.height = H;
+      const x = el.getContext("2d");
+      let y = 0;
+      const step = () => {
+        if (gen !== miniGen) return;
+        // it waits while something is being dragged
+        if (cv._currentTransform || lifted) { setTimeout(step, 250); return; }
+        const t0 = performance.now();
+        while (y < H && performance.now() - t0 < 8) {
+          const keepV = cv.viewportTransform, keepI = cv.interactive, keepSkip = cv.skipOffscreen;
+          const v = [s2, 0, 0, s2, -b.x * s2, -b.y * s2];
+          try {
+            cv.viewportTransform = v; cv.interactive = false; cv.skipOffscreen = false;
+            x.save(); x.beginPath(); x.rect(0, y, W, STRIP); x.clip();
+            cv._renderBackground(x);
+            x.transform(v[0], v[1], v[2], v[3], v[4], v[5]);
+            const w0 = b.x - 4, w1 = b.x + b.w + 4, h0 = b.y + y / s2 - 4, h1 = b.y + (y + STRIP) / s2 + 4;
+            const list = query([w0, h0, w1, h1]);
+            for (let i = 0; i < list.length; i++) if (list[i].o) list[i].o.render(x);
+            x.restore();
+          } finally { cv.viewportTransform = keepV; cv.interactive = keepI; cv.skipOffscreen = keepSkip; }
+          y += STRIP;
+        }
+        if (y < H) (window.requestIdleCallback || setTimeout)(step, { timeout: 120 }); else done(el);
+      };
+      step();
+      return true;
+    };
+    // the objects on screen with their boxes, for snapping (only once the engine has drawn this file)
+    engView = () => {
+      if (!engWanted() || present || recs.length < 200 || recs.length !== cv._objects.length) return null;
+      const v = cv.viewportTransform, z = v[0], W = cv.width, H = cv.height;
+      return query([-v[4] / z, -v[5] / z, (W - v[4]) / z, (H - v[5]) / z]).filter(r => !r.lift).map(r => [r.o, r.b.raw]);
+    };
+    engHook = () => {
+      if (!tiles.size) return;
+      fullDue = true;
+      const act = cv.getActiveObjects();
+      if (act.length && act.length <= 400) act.forEach(o => { let t = o; while (t.group && t.group.type !== "activeSelection") t = t.group; if (t.__eng && !t.__eng.lift) invalidate(t.__eng.b, false); });
+      cv.requestRenderAll();
+    };
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", () => { staleAll(); cv.requestRenderAll(); });
+    window.addEventListener("resize", () => { cv.requestRenderAll(); });
+    if (/[?&]cxdebug\b/.test(location.search) && window.__cx) Object.defineProperty(window.__cx, "eng", { get: () => Object.assign({ on: engWanted(), recs: recs.length, cells: grid.size, big: big.size }, engStats) });
+  }
   refreshUI();
 };
