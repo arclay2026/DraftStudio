@@ -2175,7 +2175,19 @@ window.dsGo = (href) => { location.href = href; };
       const seg = $("[data-fseg]"), fdd = $("[data-fdd]"), fbtn = $("[data-fbtn]"), fmenu = $("[data-fmenu]"), chips = $("[data-fchips]");
       const ORI = [["", "Any"], ["horizontal", "Horizontal"], ["vertical", "Vertical"], ["square", "Square"], ["panoramic", "Panoramic"]];
       const FMTS = Array.from(fmts.options).map(o => [o.value, o.value ? o.text : "Any"]);
-      const chip = (k, v, label, on, more = "") => `<button type="button" class="fpill" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}"${more}>${label}</button>`;
+      // small pictures beside the words, so beginners see what each choice means
+      const svg = d => `<svg class="fpill-i" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
+      const FICO = {
+        "ori:": svg('<rect x="2.5" y="7" width="9" height="7" rx="1.8"/><rect x="10.5" y="4" width="7" height="12" rx="1.8"/>'),
+        "ori:horizontal": svg('<rect x="2.5" y="5.5" width="15" height="9" rx="2.2"/>'),
+        "ori:vertical": svg('<rect x="5.5" y="2.5" width="9" height="15" rx="2.2"/>'),
+        "ori:square": svg('<rect x="4" y="4" width="12" height="12" rx="2.6"/>'),
+        "ori:panoramic": svg('<rect x="1.5" y="7" width="17" height="6" rx="2"/>'),
+        "lic:": svg('<rect x="3" y="3" width="6" height="6" rx="1.6"/><rect x="11" y="3" width="6" height="6" rx="1.6"/><rect x="3" y="11" width="6" height="6" rx="1.6"/><rect x="11" y="11" width="6" height="6" rx="1.6"/>'),
+        "lic:free": svg('<path d="M10.6 3H16a1 1 0 0 1 1 1v5.4a1 1 0 0 1-.3.7l-6.9 6.9a1 1 0 0 1-1.4 0L3 11.6a1 1 0 0 1 0-1.4l6.9-6.9a1 1 0 0 1 .7-.3Z"/><circle cx="13.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/>'),
+        "lic:premium": svg('<path d="M3 7l3.6 3L10 4.5l3.4 5.5L17 7l-1.6 8H4.6Z"/>')
+      };
+      const chip = (k, v, label, on, more = "") => `<button type="button" class="fpill${FICO[k + ":" + v] ? " has-i" : ""}" data-k="${k}" data-v="${esc(v)}" aria-pressed="${on}"${more}>${FICO[k + ":" + v] || ""}${label}</button>`;
       const group = (title, inner, cls = "") => `<section class="fgroup${cls ? " " + cls : ""}"><h3>${title}</h3><div class="fgroup-c">${inner}</div></section>`;
       // how many filters are on; on a phone the license switch lives in the sheet too, so it counts
       const active = () => [state.ori, state.color, state.letter, state.type, state.fmt].filter(Boolean).length + (PHONE.matches && state.lic ? 1 : 0);

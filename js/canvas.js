@@ -53,7 +53,10 @@ window.DSCanvas = function (kit) {
     typepath: '<path d="M3 20C7 13 17 13 21 20"/><path d="M8 3.5h8M12 3.5v8"/>'
   };
   const PH = window.DS_UI_ICONS || {};
-  const ui = (id, cls = "") => (window.DS_MAT_SVG && window.DS_MAT_SVG(id, cls)) || (PH[id]
+  // the gradient tool shows a real black-to-grey gradient swatch, so it's easy to spot
+  let gradN = 0;
+  const GRAD_SVG = cls => { const g = "cx-gsw-g" + (++gradN); return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#111"/><stop offset="1" stop-color="#d6d6d9"/></linearGradient></defs><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="url(#${g})" stroke="currentColor" stroke-opacity=".35" stroke-width="1"/></svg>`; };
+  const ui = (id, cls = "") => (id === "gradient" ? GRAD_SVG(cls) : null) || (window.DS_MAT_SVG && window.DS_MAT_SVG(id, cls)) || (PH[id]
     ? `<svg class="${cls}" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">${PH[id]}</svg>`
     : UI[id]
       ? `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${UI[id]}</svg>`

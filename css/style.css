@@ -5979,3 +5979,16 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
 .cx-aprow { display: grid; grid-template-columns: auto minmax(0, 1fr) 96px auto; gap: 6px; align-items: center; margin-bottom: 6px; }
 .cx-aprow .cx-num { min-width: 0; }
 .cx-aprow .cx-dd { min-width: 0; }
+
+/* filter chips: a small picture beside the word */
+.fpill.has-i { display: inline-flex; align-items: center; gap: 6px; padding-left: 10px; }
+.fpill-i { flex: none; width: 16px; height: 16px; opacity: .85; }
+.fpill[aria-pressed="true"] .fpill-i { opacity: 1; }
+/* the lines between filter groups run the full width of the panel */
+.f-menu .fgroup { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+@media (max-width: 899.98px) {
+  .sh-body .f-menu { overflow: visible; }
+  .sh-body .fgroup { margin: 0 -18px; padding-left: 18px; padding-right: 18px; }
+  .sh-body .fpill.has-i { padding-left: 12px; gap: 7px; }
+  .sh-body .fpill-i { width: 18px; height: 18px; }
+}
