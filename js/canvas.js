@@ -212,7 +212,7 @@ window.DSCanvas = function (kit) {
       ["Blend", [["Make Blend…", "mod+alt+B", "blend"]]],
       ["Crop Image", "", "crop-image"], ["Image Trace…", "", "trace"],
       "-", ["Group", "mod+G", "group"], ["Ungroup", "mod+shift+G", "ungroup"], ["Edit Inside Group", "", "iso"], ["Make Clipping Mask", "mod+7", "mask"], ["Release Clipping Mask", "mod+alt+7", "unmask"], "-",
-      ["Text Wrap", [["Make", "", "wrap-make"], ["Release", "", "wrap-release"]]], ["Symbols", [["New Symbol", "F8", "sym-new"], ["Symbols Panel…", "", "symbols"], ["Edit Symbol", "", "iso"], ["Break Link to Symbol", "", "sym-break"]]], ["Repeat Grid…", "", "repeat"], ["Recolour Artwork…", "", "recolor"], ["Expand to Editable Path", "", "expand"], "-",
+      ["Text Wrap", [["Make", "", "wrap-make"], ["Release", "", "wrap-release"]]], ["Symbols", [["New Symbol", "F8", "sym-new"], ["Symbols Panel…", "", "symbols"], ["Edit Symbol", "", "iso"], ["Break Link to Symbol", "", "sym-break"]]], ["Repeat Grid…", "", "repeat"], ["Recolour Artwork…", "", "recolor"], ["Gradient Mesh", [["Create Gradient Mesh", "", "mesh-make"], ["Edit Mesh Points", "", "mesh-edit"], ["Release Mesh", "", "mesh-release"]]], ["Perspective", [["Attach to Left Plane…", "", "persp-attach:l"], ["Attach to Right Plane…", "", "persp-attach:r"], "-", ["Show Perspective Grid", "", "toggle:persp", "persp"]]], ["Pattern", [["Make Pattern…", "", "pattern-make"]]], ["Expand to Editable Path", "", "expand"], "-",
       ["Lock Selection", "mod+2", "lock"], ["Unlock All", "mod+alt+2", "unlock-all"], ["Hide Selection", "mod+3", "hide"], ["Show All", "mod+alt+3", "show-all"], "-",
       ["Artboards", [["New Artboard", "", "ab-new"], ["Duplicate Artboard", "", "ab-dup"], ["Fit to Artwork Bounds", "", "ab-fit"], ["Delete Artboard", "", "ab-delete"]]]]],
     ["Text", [["Change Case", [["UPPERCASE", "", "case:upper"], ["lowercase", "", "case:lower"], ["Title Case", "", "case:title"], ["Sentence case", "", "case:sentence"]]],
@@ -221,13 +221,13 @@ window.DSCanvas = function (kit) {
       ["Threaded Text", [["Create", "", "thread-make"], ["Add Linked Box", "", "thread-add"], ["Release Selection", "", "thread-release"], ["Remove Threading", "", "thread-remove"]]], ["Glyphs", "", "glyphs"], ["Fill With Placeholder Text", "", "lorem"], ["Font Pairs", "", "assets:text"]]],
     ["Effect", [["Drop Shadow", "", "fx:shadow"], ["Remove Drop Shadow", "", "fx:noshadow"], "-",
       ["Warp", [["Arc…", "", "warp:arc"], ["Arc Lower…", "", "warp:arc-lower"], ["Arc Upper…", "", "warp:arc-upper"], ["Bulge…", "", "warp:bulge"], ["Flag…", "", "warp:flag"], ["Wave…", "", "warp:wave"], ["Rise…", "", "warp:rise"], ["Squeeze…", "", "warp:squeeze"], ["Inflate…", "", "warp:inflate"], ["Twist…", "", "warp:twist"]]],
-      ["Distort & Transform", [["Pucker & Bloat…", "", "fxp:pucker"], ["Roughen…", "", "fxp:roughen"], ["Zig Zag…", "", "fxp:zigzag"], ["Transform Each…", "", "transform-each"]]],
+      ["Distort & Transform", [["Pucker & Bloat…", "", "fxp:pucker"], ["Roughen…", "", "fxp:roughen"], ["Zig Zag…", "", "fxp:zigzag"], ["Perspective…", "", "fxp:perspective"], ["Transform Each…", "", "transform-each"]]],
       ["Stylize", [["Round Corners…", "", "fxp:round-corners"], ["Inner Glow…", "", "glow:innerGlow"], ["Outer Glow…", "", "glow:outerGlow"], ["Feather…", "", "glow:feather"], "-", ["Clear Glow & Feather", "", "fx-clear"]]], "-",
       ["Image", [["Black and White", "", "fx:gray"], ["Sepia", "", "fx:sepia"], ["Invert", "", "fx:invert"], ["Blur", "", "fx:blur"], ["Clear Image Effects", "", "fx:clear"]]]]],
     ["View", [["Zoom In", "mod+=", "zoom-in"], ["Zoom Out", "mod+-", "zoom-out"], ["Zoom to Fit", "shift+1", "fit-all"], ["Zoom to Artboard", "shift+2", "fit"], ["Zoom to Selection", "shift+3", "fit-sel"], ["Actual Size", "mod+1", "actual"], "-",
       ["Preview", "mod+enter", "present"], ["Hide Interface", "mod+\\", "toggle:ui", "hideUI"], "-",
       ["Rulers", "shift+R", "toggle:rulers", "rulers"], ["Guides", "mod+;", "toggle:guides", "guides"], ["Lock Guides", "mod+alt+;", "toggle:lockGuides", "lockGuides"], ["Clear Guides", "", "clear-guides"], "-",
-      ["Grid", "mod+'", "toggle:grid", "grid"], ["Snap to Grid", "mod+shift+'", "toggle:snapGrid", "snapGrid"], ["Smart Guides", "mod+U", "toggle:smart", "smart"], ["Snap to Whole Pixels", "", "toggle:pixel", "pixel"], "-",
+      ["Perspective Grid", "", "toggle:persp", "persp"], ["Grid", "mod+'", "toggle:grid", "grid"], ["Snap to Grid", "mod+shift+'", "toggle:snapGrid", "snapGrid"], ["Smart Guides", "mod+U", "toggle:smart", "smart"], ["Snap to Whole Pixels", "", "toggle:pixel", "pixel"], "-",
       ["Proof Colors", "", "toggle:proof", "proof"], ["Overprint Preview", "", "toggle:overprint", "overprint"], ["Separations Preview", "", "print-panel:sep"], ["Show Bleed", "", "toggle:bleed", "bleed"], "-",
       ["Units", [["Pixels", "", "units:px", "unit:px"], ["Points", "", "units:pt", "unit:pt"], ["Millimetres", "", "units:mm", "unit:mm"], ["Centimetres", "", "units:cm", "unit:cm"], ["Inches", "", "units:in", "unit:in"]]], "-", ["Minimap", "", "toggle:mini", "mini"], ["Artboard Names", "", "toggle:names", "names"], ["Light Interface", "", "toggle:light", "light"]]],
     ["Help", [["Command Palette", "mod+K", "palette"], ["Keyboard Shortcuts", "mod+/", "shortcuts"], "-", ["Design Basics course", "", "learn"], ["About Playground", "", "about"]]]
@@ -377,7 +377,7 @@ window.DSCanvas = function (kit) {
     });
   })();
   if (F.Canvas2dFilterBackend) F.filterBackend = new F.Canvas2dFilterBackend();
-  const PROPS = ["name", "locked", "kind", "kindRadius", "anchors", "closed", "hasControls", "lockMovementX", "lockMovementY", "lockScalingX", "lockScalingY", "lockRotation", "maskShape", "lockRatio", "strokeAlign", "arrowStart", "arrowEnd", "textWrap", "wrapOffset", "fillSw", "strokeSw", "innerGlow", "outerGlow", "feather", "symbolId", "widthPts", "paints", "opFill", "opStroke", "otf", "tid", "tnext", "frameH", "tsep", "tover"];
+  const PROPS = ["mesh", "name", "locked", "kind", "kindRadius", "anchors", "closed", "hasControls", "lockMovementX", "lockMovementY", "lockScalingX", "lockScalingY", "lockRotation", "maskShape", "lockRatio", "strokeAlign", "arrowStart", "arrowEnd", "textWrap", "wrapOffset", "fillSw", "strokeSw", "innerGlow", "outerGlow", "feather", "symbolId", "widthPts", "paints", "opFill", "opStroke", "otf", "tid", "tnext", "frameH", "tsep", "tover"];
   const cv = new F.Canvas($("canvas", stage), {
     preserveObjectStacking: true, stopContextMenu: true, fireRightClick: true, uniformScaling: false, uniScaleKey: "shiftKey",
     selectionColor: tint(UIC, .07), selectionBorderColor: UIC, selectionLineWidth: 1, targetFindTolerance: 4
@@ -409,7 +409,7 @@ window.DSCanvas = function (kit) {
   // the desktop workspace's own typeface (also drawn on the canvas: rulers and artboard names)
   const PRO_FONT = '"Encode Sans Condensed", Inter, system-ui, sans-serif';
   const doc = { name: tr("Untitled design"), artboards: [], active: 0, guides: { v: [], h: [] } };
-  const view = { alignAB: false, rulers: true, smart: true, guides: true, lockGuides: false, grid: false, snapGrid: false, pixel: true, names: true, mini: true, light: false, hideUI: false, bleed: true, proof: false, overprint: false };
+  const view = { alignAB: false, rulers: true, smart: true, guides: true, lockGuides: false, grid: false, snapGrid: false, pixel: true, names: true, mini: true, light: false, hideUI: false, bleed: true, proof: false, overprint: false, persp: false };
   const prefs = { nudge: 1, scaleStrokes: false, gridSize: 20, brush: 24, units: "px", engine: true, gpu: true };
   // sizes can show in px, pt, mm, cm or inches (72 per inch, like Illustrator)
   const UNITS = { px: 1, pt: 1, mm: 25.4 / 72, cm: 2.54 / 72, in: 1 / 72 };
@@ -1433,7 +1433,7 @@ window.DSCanvas = function (kit) {
     const c = cv.toJSON(PROPS), objs = c.objects || [];
     c.objects = OBJ_SLOT;
     const head = JSON.stringify({
-      app: "draft-studio-canvas", v: 2, name: doc.name, artboards: doc.artboards, active: doc.active, guides: doc.guides, swatches: doc.swatches, symbols: doc.symbols,
+      app: "draft-studio-canvas", v: 2, name: doc.name, artboards: doc.artboards, active: doc.active, guides: doc.guides, swatches: doc.swatches, symbols: doc.symbols, patterns: doc.patterns, persp: doc.persp || null,
       print: { color: doc.color, paper: doc.paper, tac: doc.tac, bleed: doc.bleed, slug: doc.slug },
       brief: brief ? BRIEFS.indexOf(brief) : -1, canvas: c
     });
@@ -1533,6 +1533,7 @@ window.DSCanvas = function (kit) {
     doc.guides = d.guides || { v: [], h: [] };
     doc.swatches = d.swatches || [];
     doc.symbols = d.symbols || [];
+    doc.patterns = d.patterns || []; doc.persp = d.persp || null; meshEd = null;
     printDefaults(); if (d.print) Object.assign(doc, { color: d.print.color === "cmyk" ? "cmyk" : "rgb", paper: d.print.paper || "coated", tac: d.print.tac || 300, bleed: d.print.bleed || 0, slug: d.print.slug || 0 });
     brief = BRIEFS[d.brief] || null;
     const json = Object.assign({}, d.canvas);
@@ -2012,6 +2013,7 @@ window.DSCanvas = function (kit) {
     c.save();
     c.transform(v[0], v[1], v[2], v[3], v[4], v[5]);
     const z = v[0];
+    drawPro(c, z);
     if (smart.length) {
       c.strokeStyle = SMART; c.lineWidth = 1 / z;
       const inv = F.util.invertTransform(v), tl = F.util.transformPoint(new F.Point(0, 0), inv), br = F.util.transformPoint(new F.Point(cv.width, cv.height), inv);
@@ -2995,6 +2997,7 @@ window.DSCanvas = function (kit) {
   const targetAb = () => doc.artboards[abSelected > -1 && tool === "artboard" ? abSelected : doc.active];
   // a change to a threaded box (type size, frame size, font) reflows its whole story
   function apply(k, v, done) {
+    if ((k === "mesh-c" || k === "mesh-smooth") && meshSet(k, v)) { if (k === "mesh-smooth") refreshUI(); return; }
     const r = apply0(k, v, done);
     const seen = new Set();
     active().forEach(o => { if (o.type === "textbox" && o.frameH > 0 && !o.isEditing && !seen.has(o)) { chainOf(o).forEach(b => seen.add(b)); tResize({ target: o }); } });
@@ -3211,7 +3214,7 @@ window.DSCanvas = function (kit) {
   const paintRow = (label, k, c) => `
     <div class="cx-paintrow">
       ${swatchIn(k, c, true)}
-      <div class="cx-paintinfo"><b>${label}</b><span>${!c ? tr("None") : isGrad(c) ? tr("Gradient") : isPattern(c) ? tr("Pattern") : (toHex(c) || "").toUpperCase()}</span></div>
+      <div class="cx-paintinfo"><b>${label}</b><span>${!c ? tr("None") : isGrad(c) ? tr("Gradient") : isPattern(c) ? (k === "fill" && meshOn(cv.getActiveObject()) ? tr("Gradient mesh") : tr("Pattern")) : (toHex(c) || "").toUpperCase()}</span></div>
       <button type="button" class="cx-tiny" data-act="swatch-pop:${k}" aria-label="Swatches" data-tip="Swatches">${ui("swatches")}</button>
       ${k === "fill" ? `<button type="button" class="cx-tiny${isGrad(c) ? " is-on" : ""}" data-act="paint-gradient" aria-label="Gradient" data-tip="Gradient"><i class="cx-gsw"></i></button>` : ""}
       <button type="button" class="cx-tiny${!c ? " is-on" : ""}" data-act="paint-none:${k}" aria-label="None" data-tip="None">${ui("none")}</button>
@@ -3516,7 +3519,7 @@ window.DSCanvas = function (kit) {
         ${paintRow(tr("Fill"), "fill", fill)}
         ${isGrad(target.fill) ? `<div class="cx-grad"><div class="cx-gradbar" style="--c:${paintCss(target.fill)}">${swatchIn("grad-0", gradStops(target.fill)[0])}${swatchIn("grad-1", gradStops(target.fill).slice(-1)[0])}</div>
           <div class="cx-g2">${sel("grad-type", target.fill.type, [["linear", "Linear"], ["radial", "Radial"]], "Type")}${num("grad-angle", target.fill.angle || 0, { label: "∠", unit: "°", d: 0 })}</div></div>` : ""}
-        ${isPattern(target.fill) ? num("pat-scale", round(((target.fill.patternTransform || [1])[0]) * 100), { label: tr("Pattern scale"), unit: "%", min: 5, max: 1000, wide: true, d: 0 }) : ""}
+        ${isPattern(target.fill) && !meshOn(target) ? num("pat-scale", round(((target.fill.patternTransform || [1])[0]) * 100), { label: tr("Pattern scale"), unit: "%", min: 5, max: 1000, wide: true, d: 0 }) : ""}
         ${k !== "icon" ? paintRow(tr("Stroke"), "stroke", stroke) : ""}
         ${stroke || k === "icon" ? `<div class="cx-g2">${num("strokeWidth", (target.kind === "icon" ? iconParts(target)[0].strokeWidth : target.strokeWidth) || 0, { label: "Weight", unit: "px", min: 0, step: .5 })}
           ${k !== "icon" ? sel("dash", target.strokeDashArray ? (target.strokeDashArray[0] < .1 ? "dotted" : "dashed") : "solid", [["solid", "Solid"], ["dashed", "Dashed"], ["dotted", "Dotted"]], "Dash") : ""}</div>
@@ -3526,6 +3529,7 @@ window.DSCanvas = function (kit) {
           ${k !== "multi" && isOpenPath(target) && (target.type === "path" || target.type === "line") ? `<div class="cx-row"><span class="cx-lbl">${tr("Width profile")}</span>${sel("widthProfile", profileOf(target), PROFILE_OPTS, "Width profile")}</div>` : ""}
           ${k !== "multi" && isOpenPath(target) ? `<div class="cx-g2">${sel("arrowStart", target.arrowStart || "none", ARROWS, "Start arrowhead")}${sel("arrowEnd", target.arrowEnd || "none", ARROWS, "End arrowhead")}</div>` : ""}` : ""}`);
     }
+    if (k !== "multi" && meshOn(o)) h += sec("mesh", tr("Gradient Mesh"), meshSection(o));
     if (k !== "multi" && !isText(o) && o.type !== "image" && o.type !== "group" && k !== "icon") h += sec("appearance", "Appearance", appearanceHtml(o));
     h += sec("effects", "Effects", `
       <div class="cx-g2">${num("opacity", round((o.opacity ?? 1) * 100), { label: "Opacity", unit: "%", min: 0, max: 100, d: 0 })}${sel("blend", target.globalCompositeOperation || "source-over", BLENDS, "Blend mode")}</div>
@@ -3942,6 +3946,7 @@ window.DSCanvas = function (kit) {
     if (t.dataset.swatch) { setPaint(paint.focus, t.dataset.swatch === "none" ? null : t.dataset.swatch); refreshUI(); return; }
     if (t.dataset.gsw) { useSwatch(t.dataset.gsw); return; }
     if (t.dataset.pattern) { usePattern(+t.dataset.pattern); return; }
+    if (t.dataset.upat) { useUPattern(t.dataset.upat); return; }
     if (t.dataset.gradient != null) { if (active().length) setGradient(GRADIENTS[+t.dataset.gradient]); else toast(tr("Select an object first.")); return; }
     if (t.dataset.focus) { paint.focus = t.dataset.focus; syncPaint(); renderLeft(); return; }
     if (t.dataset.tpl != null) { useTemplate(+t.dataset.tpl); return; }
@@ -4077,6 +4082,7 @@ window.DSCanvas = function (kit) {
       }
       if (t.dataset.swatch) { setPaint(paint.focus, t.dataset.swatch === "none" ? null : t.dataset.swatch); refreshUI(); closePop(); }
       if (t.dataset.gsw) { useSwatch(t.dataset.gsw); closePop(); }
+      if (t.dataset.upat) { useUPattern(t.dataset.upat); closePop(); }
       if (t.dataset.pattern) { usePattern(+t.dataset.pattern); closePop(); }
       else if (t.dataset.gradient != null) { if (active().length) setGradient(GRADIENTS[+t.dataset.gradient]); closePop(); }
       else if (t.dataset.font) { setFont(t.dataset.font); closePop(); }
@@ -5384,7 +5390,292 @@ window.DSCanvas = function (kit) {
       const was = paint.focus; paint.focus = "fill"; setPaint("fill", pat); paint.focus = was; refreshUI();
     });
   }
-  const patRow = () => `<div class="cx-pop-title">${tr("Patterns")}</div><div class="cx-swatches">${PATTERNS.map(([n], i) => `<button type="button" class="is-pattern" style="--c:url('${patternUrl(i, "#9aa0a6", "#2a2a2a")}') center/12px" data-pattern="${i}" aria-label="${tr(n)}" data-tip="${tr(n)}"></button>`).join("")}</div>`;
+  const patRow = () => `<div class="cx-pop-title">${tr("Patterns")}</div><div class="cx-swatches">${upatBtns()}${PATTERNS.map(([n], i) => `<button type="button" class="is-pattern" style="--c:url('${patternUrl(i, "#9aa0a6", "#2a2a2a")}') center/12px" data-pattern="${i}" aria-label="${tr(n)}" data-tip="${tr(n)}"></button>`).join("")}</div>`;
+
+
+  /* =====================================================================
+     Pro drawing: gradient mesh, perspective grid and pattern maker
+     ===================================================================== */
+  // --- Gradient mesh (freeform): colour points anywhere in a shape, blended smoothly between them
+  const MESH_N = 96;
+  const rgbOf = h => { h = toHex(h) || "#000000"; return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); };
+  const toLin = c => { c /= 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; };
+  const fromLin = v => Math.round(255 * Math.max(0, Math.min(1, v <= .0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - .055)));
+  const hexOf = c => "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
+  // the blended colour at a point, in linear light so blends don't go muddy
+  function meshAt(m, u, v, P) {
+    P = P || m.pts.map(p => ({ x: p.x, y: p.y, c: rgbOf(p.c).map(toLin) }));
+    const pw = m.smooth || 2.5; let wS = 0, r = 0, g = 0, b = 0;
+    for (const p of P) { const d2 = (u - p.x) ** 2 + (v - p.y) ** 2; if (d2 < 1e-10) return p.c; const w = 1 / d2 ** (pw / 2); wS += w; r += w * p.c[0]; g += w * p.c[1]; b += w * p.c[2]; }
+    return [r / wS, g / wS, b / wS];
+  }
+  function meshCanvas(m) {
+    const n = MESH_N, cnv = document.createElement("canvas"); cnv.width = cnv.height = n;
+    const x = cnv.getContext("2d"), img = x.createImageData(n, n), P = m.pts.map(p => ({ x: p.x, y: p.y, c: rgbOf(p.c).map(toLin) }));
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const c = meshAt(m, (i + .5) / n, (j + .5) / n, P), k = (j * n + i) * 4;
+      img.data[k] = fromLin(c[0]); img.data[k + 1] = fromLin(c[1]); img.data[k + 2] = fromLin(c[2]); img.data[k + 3] = 255;
+    }
+    x.putImageData(img, 0, 0); return cnv;
+  }
+  const meshOn = o => !!(o && o.mesh && o.mesh.pts && isPattern(o.fill));
+  function meshApply(o) {
+    o.set("fill", new F.Pattern({ source: meshCanvas(o.mesh), repeat: "no-repeat", patternTransform: [o.width / MESH_N, 0, 0, o.height / MESH_N, 0, 0] }));
+    o.set("dirty", true); cv.requestRenderAll();
+  }
+  const meshable = o => o && !isText(o) && o.type !== "image" && o.type !== "group" && o.type !== "activeSelection" && o.type !== "line";
+  var meshEd = null;
+  function meshMake() {
+    const o = cv.getActiveObject();
+    if (!meshable(o)) { toast(tr("Select one shape or path to give it a gradient mesh.")); return; }
+    const cur = isGrad(o.fill) ? o.fill.colorStops[0].color : isPattern(o.fill) ? "#4f7cff" : o.fill || "#4f7cff";
+    const c = rgbOf(cur), mix = (t, w) => hexOf(c.map(v => Math.round(v + (w - v) * t)));
+    o.mesh = { smooth: 2.5, pts: [{ x: .12, y: .12, c: mix(.55, 255) }, { x: .88, y: .14, c: hexOf(c) }, { x: .5, y: .52, c: mix(.2, 255) }, { x: .14, y: .88, c: hexOf(c) }, { x: .88, y: .88, c: mix(.45, 0) }] };
+    meshApply(o); meshEd = { o, sel: 2 };
+    note("Gradient Mesh"); changed(); refreshUI();
+    toast(tr("Drag the points to shape the blend. Click inside the shape to add one."));
+  }
+  function meshRelease() {
+    const o = cv.getActiveObject(); if (!o || !o.mesh) return;
+    const first = o.mesh.pts[0]; o.mesh = null; meshEd = null;
+    o.set("fill", first ? first.c : "#000000"); o.set("dirty", true);
+    cv.requestRenderAll(); note("Release Mesh"); changed(); refreshUI();
+  }
+  function meshPt(o, p) { return F.util.transformPoint(new F.Point((p.x - .5) * o.width, (p.y - .5) * o.height), o.calcTransformMatrix()); }
+  const meshPt0 = (o, p) => F.util.transformPoint(new F.Point((p.x - .5) * o.width, (p.y - .5) * o.height), o.calcTransformMatrix());
+  const meshLocal = (o, sp) => { const q = F.util.transformPoint(sp, F.util.invertTransform(o.calcTransformMatrix())); return { x: q.x / o.width + .5, y: q.y / o.height + .5 }; };
+  function meshSection(o) {
+    const ed = meshEd && meshEd.o === o, m = o.mesh, p = ed ? m.pts[meshEd.sel] : null;
+    if (!ed) return `<div class="cx-g2"><button type="button" class="cx-btn" data-act="mesh-edit">${tr("Edit points")}</button><button type="button" class="cx-btn" data-act="mesh-release">${tr("Release")}</button></div>
+      <p class="cx-pp-note">${m.pts.length} ${tr("colour points")}</p>`;
+    return `<div class="cx-row"><span class="cx-lbl">${tr("Point")} ${p ? meshEd.sel + 1 : "–"} ${tr("of")} ${m.pts.length}</span>${p ? swatchIn("mesh-c", p.c) : ""}</div>
+      ${num("mesh-smooth", m.smooth || 2.5, { label: tr("Blend"), min: 1, max: 6, d: 1, step: .5, wide: true })}
+      <div class="cx-g2"><button type="button" class="cx-btn" data-act="mesh-del"${p && m.pts.length > 2 ? "" : " disabled"}>${tr("Delete point")}</button><button type="button" class="cx-btn is-blue" data-act="mesh-done">${tr("Done")}</button></div>
+      <p class="cx-pp-note">${tr("Click inside the shape to add a point. Drag points to move them.")}</p>`;
+  }
+  function meshSet(k, v) {
+    const o = meshEd && meshEd.o; if (!o) return false;
+    if (k === "mesh-c") { const p = o.mesh.pts[meshEd.sel]; if (p) { p.c = toHex(v) || p.c; meshApply(o); } }
+    else if (k === "mesh-smooth") { o.mesh.smooth = clamp(+v || 2.5, 1, 6); meshApply(o); }
+    else return false;
+    note("Gradient Mesh"); changed(); return true;
+  }
+  var meshDrag = null;
+  cv.upperCanvasEl.addEventListener("pointerdown", e => {
+    if (!meshEd || e.button !== 0) return;
+    const o = meshEd.o;
+    if (!cv.getObjects().includes(o) || cv.getActiveObject() !== o) { meshEd = null; return; }
+    const r = cv.upperCanvasEl.getBoundingClientRect(), v = cv.viewportTransform;
+    const sp = F.util.transformPoint(new F.Point(e.clientX - r.left, e.clientY - r.top), F.util.invertTransform(v)), tol = 9 / v[0];
+    let hit = -1;
+    o.mesh.pts.forEach((p, i) => { const q = meshPt(o, p); if (Math.abs(q.x - sp.x) < tol && Math.abs(q.y - sp.y) < tol) hit = i; });
+    if (hit < 0) {
+      const l = meshLocal(o, sp);
+      if (l.x < 0 || l.x > 1 || l.y < 0 || l.y > 1 || !o.containsPoint(F.util.transformPoint(sp, v))) { meshEd = null; refreshUI(); cv.requestRenderAll(); return; }
+      const c = meshAt(o.mesh, l.x, l.y).map(fromLin);
+      o.mesh.pts.push({ x: l.x, y: l.y, c: hexOf(c) }); hit = o.mesh.pts.length - 1; meshApply(o); note("Add Mesh Point"); changed();
+    }
+    meshEd.sel = hit; meshDrag = { id: e.pointerId };
+    e.preventDefault(); e.stopImmediatePropagation();
+    try { cv.upperCanvasEl.setPointerCapture(e.pointerId); } catch (er) { /* not capturable */ }
+    refreshUI(); cv.requestRenderAll();
+  }, true);
+  cv.upperCanvasEl.addEventListener("pointermove", e => {
+    if (!meshDrag || !meshEd) return;
+    e.stopImmediatePropagation();
+    const o = meshEd.o, r = cv.upperCanvasEl.getBoundingClientRect(), v = cv.viewportTransform;
+    const l = meshLocal(o, F.util.transformPoint(new F.Point(e.clientX - r.left, e.clientY - r.top), F.util.invertTransform(v)));
+    const p = o.mesh.pts[meshEd.sel]; p.x = clamp(l.x, 0, 1); p.y = clamp(l.y, 0, 1); meshApply(o);
+  }, true);
+  const meshUp = e => { if (!meshDrag) return; meshDrag = null; e.stopImmediatePropagation(); note("Move Mesh Point"); changed(); refreshUI(); };
+  cv.upperCanvasEl.addEventListener("pointerup", meshUp, true);
+  cv.upperCanvasEl.addEventListener("pointercancel", meshUp, true);
+  document.addEventListener("keydown", e => {
+    if (!meshEd || e.target.closest && e.target.closest("input, textarea, [contenteditable]")) return;
+    if (e.key === "Escape") { meshEd = null; refreshUI(); cv.requestRenderAll(); e.stopImmediatePropagation(); e.preventDefault(); }
+    else if ((e.key === "Delete" || e.key === "Backspace") && meshEd.o.mesh.pts.length > 2) { meshEd.o.mesh.pts.splice(meshEd.sel, 1); meshEd.sel = Math.max(0, meshEd.sel - 1); meshApply(meshEd.o); note("Delete Mesh Point"); changed(); refreshUI(); e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
+  cv.on("selection:cleared", () => { meshEd = null; });
+  // a path edit changes the shape's box, so the blend is redrawn to fit it again
+  cv.on("object:modified", e => { const o = e.target; if (meshOn(o)) { const m = o.fill.patternTransform || []; if (Math.abs((m[0] || 0) - o.width / MESH_N) > 1e-6 || Math.abs((m[3] || 0) - o.height / MESH_N) > 1e-6) meshApply(o); } });
+  cv.on("selection:updated", () => { if (meshEd && cv.getActiveObject() !== meshEd.o) meshEd = null; });
+
+  // --- Perspective grid: a two-point grid on the artboard; artwork can be attached to its left or right plane
+  function persp() { doc.persp = doc.persp || { h: .42, l: -.4, r: 1.4 }; return doc.persp; }
+  function perspGeo() {
+    const a = ab(), p = persp(), Y = a.y + p.h * a.h;
+    return { a, Y, L: { x: a.x + p.l * a.w, y: Y }, R: { x: a.x + p.r * a.w, y: Y } };
+  }
+  function drawPersp(c, z) {
+    if (!view.persp || exporting()) return;
+    const { a, Y, L, R } = perspGeo();
+    c.save();
+    c.beginPath(); c.rect(a.x, a.y, a.w, a.h); c.clip();
+    c.lineWidth = 1 / z;
+    const rays = (V, x, col) => {
+      c.strokeStyle = col; c.beginPath();
+      for (let k = -12; k <= 24; k++) { const ty = a.y + a.h * (k / 12); c.moveTo(V.x, V.y); c.lineTo(x, Y + (ty - Y) * ((x - V.x) / ((a.x + a.w / 2) - V.x || 1)) ); }
+      c.stroke();
+    };
+    rays(L, a.x + a.w * 3, "rgba(46, 116, 255, .32)");
+    rays(R, a.x - a.w * 2, "rgba(255, 122, 26, .32)");
+    c.strokeStyle = "rgba(120, 120, 120, .25)"; c.beginPath();
+    for (let k = 1; k < 12; k++) { const x = a.x + a.w * k / 12; c.moveTo(x, a.y); c.lineTo(x, a.y + a.h); }
+    c.stroke();
+    c.restore();
+    c.save(); c.lineWidth = 1.5 / z;
+    c.strokeStyle = UIC; c.beginPath(); c.moveTo(Math.min(L.x, a.x), Y); c.lineTo(Math.max(R.x, a.x + a.w), Y); c.stroke();
+    [[L, "rgb(46, 116, 255)"], [R, "rgb(255, 122, 26)"]].forEach(([V, col]) => { c.fillStyle = "#fff"; c.strokeStyle = col; c.beginPath(); c.arc(V.x, V.y, 6 / z, 0, Math.PI * 2); c.fill(); c.stroke(); });
+    const hx = a.x + a.w / 2, s = 8 / z; c.fillStyle = "#fff"; c.strokeStyle = UIC;
+    c.beginPath(); c.moveTo(hx, Y - s); c.lineTo(hx + s, Y); c.lineTo(hx, Y + s); c.lineTo(hx - s, Y); c.closePath(); c.fill(); c.stroke();
+    c.restore();
+  }
+  var perspDrag = null;
+  cv.upperCanvasEl.addEventListener("pointerdown", e => {
+    if (!view.persp || e.button !== 0 || meshEd) return;
+    const r = cv.upperCanvasEl.getBoundingClientRect(), v = cv.viewportTransform;
+    const sp = F.util.transformPoint(new F.Point(e.clientX - r.left, e.clientY - r.top), F.util.invertTransform(v)), tol = 10 / v[0];
+    const { a, Y, L, R } = perspGeo(), near = (x, y) => Math.abs(sp.x - x) < tol && Math.abs(sp.y - y) < tol;
+    const what = near(L.x, L.y) ? "l" : near(R.x, R.y) ? "r" : near(a.x + a.w / 2, Y) ? "h" : "";
+    if (!what) return;
+    perspDrag = { what }; e.preventDefault(); e.stopImmediatePropagation();
+    try { cv.upperCanvasEl.setPointerCapture(e.pointerId); } catch (er) { /* not capturable */ }
+  }, true);
+  cv.upperCanvasEl.addEventListener("pointermove", e => {
+    if (!perspDrag) return;
+    e.stopImmediatePropagation();
+    const r = cv.upperCanvasEl.getBoundingClientRect(), v = cv.viewportTransform, a = ab(), p = persp();
+    const sp = F.util.transformPoint(new F.Point(e.clientX - r.left, e.clientY - r.top), F.util.invertTransform(v));
+    p.h = clamp((sp.y - a.y) / a.h, -1, 2);
+    if (perspDrag.what === "l") p.l = Math.min((sp.x - a.x) / a.w, p.r - .05);
+    if (perspDrag.what === "r") p.r = Math.max((sp.x - a.x) / a.w, p.l + .05);
+    cv.requestRenderAll();
+  }, true);
+  const perspUp = e => { if (!perspDrag) return; perspDrag = null; e.stopImmediatePropagation(); note("Perspective Grid"); changed(); };
+  cv.upperCanvasEl.addEventListener("pointerup", perspUp, true);
+  cv.upperCanvasEl.addEventListener("pointercancel", perspUp, true);
+  // the projective map that takes four points to four others
+  function homography(src, dst) {
+    const A = [], b = [];
+    for (let i = 0; i < 4; i++) {
+      const [x, y] = src[i], [u, v] = dst[i];
+      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+      A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+    }
+    for (let c = 0; c < 8; c++) {
+      let m = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[m][c])) m = r;
+      [A[c], A[m]] = [A[m], A[c]]; [b[c], b[m]] = [b[m], b[c]];
+      for (let r = 0; r < 8; r++) { if (r === c) continue; const f = A[r][c] / A[c][c]; for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k]; b[r] -= f * b[c]; }
+    }
+    const h = b.map((x, i) => x / A[i][i]);
+    return (x, y) => { const w = h[6] * x + h[7] * y + 1; return [(h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w]; };
+  }
+  FX.perspective = {
+    title: "Attach to Perspective", fields: [["plane", "Plane", "r", [["l", "Left plane"], ["r", "Right plane"]]], ["depth", "Depth", 100, { unit: "%", min: 10, max: 300, d: 0 }]],
+    run: (item, v) => {
+      const b = item.bounds, { L, R } = perspGeo(), V = v.plane === "l" ? L : R;
+      const toward = V.x >= b.center.x, xa = toward ? b.left : b.right, xf0 = toward ? b.right : b.left;
+      const span = V.x - xa; if (Math.abs(span) < 1) return item.clone({ insert: false });
+      // the far edge, pulled toward the vanishing point by the depth
+      let t = Math.min(.92, ((xf0 - xa) / span) * (v.depth / 100));
+      const A = [xa, b.top], B = [xa, b.bottom], C = [xa + t * (V.x - xa), b.top + t * (V.y - b.top)], D = [xa + t * (V.x - xa), b.bottom + t * (V.y - b.bottom)];
+      const H = homography([[xa, b.top], [xf0, b.top], [xf0, b.bottom], [xa, b.bottom]], [A, C, D, B]);
+      const step = Math.max(b.width, b.height) / 90, tol = Math.max(b.width, b.height) / 700;
+      return fxEach(item, p => {
+        const pts = [];
+        p.curves.forEach(cu => { const n = Math.max(2, Math.ceil(cu.length / step)); for (let i = 0; i < n; i++) { const loc = cu.getLocationAt(cu.length * i / n); if (loc) pts.push(loc.point); } });
+        if (!p.closed) pts.push(p.lastSegment.point);
+        const r = newPath(pts.map(q => { const [x, y] = H(q.x, q.y); return fxP(x, y); }), p.closed);
+        r.simplify(tol); return r;
+      });
+    }
+  };
+
+  // overlays: the perspective grid and the mesh points being edited
+  function drawPro(c, z) {
+    drawPersp(c, z);
+    if (!meshEd || !meshEd.o.mesh || cv.getActiveObject() !== meshEd.o) return;
+    const o = meshEd.o, r = 5.5 / z;
+    c.save(); c.lineWidth = 1.5 / z;
+    o.mesh.pts.forEach((p, i) => {
+      const q = meshPt(o, p), on = i === meshEd.sel;
+      c.beginPath(); c.arc(q.x, q.y, on ? r * 1.35 : r, 0, Math.PI * 2);
+      c.fillStyle = p.c; c.fill();
+      c.strokeStyle = "#fff"; c.lineWidth = (on ? 3 : 2) / z; c.stroke();
+      c.strokeStyle = on ? UIC : "rgba(0, 0, 0, .55)"; c.lineWidth = 1 / z;
+      c.beginPath(); c.arc(q.x, q.y, (on ? r * 1.35 : r) + 1.5 / z, 0, Math.PI * 2); c.stroke();
+    });
+    c.restore();
+  }
+  // --- Make Pattern: selected artwork tiles into a reusable pattern swatch, saved with the design
+  doc.patterns = doc.patterns || [];
+  const PAT_TILES = [["grid", "Grid"], ["brick-row", "Brick by row"], ["brick-col", "Brick by column"]];
+  var patLive = null;
+  function patTile(v) {
+    const { parts, B } = patLive, sh = Math.max(0, +v.sh || 0), sv = Math.max(0, +v.sv || 0);
+    const W = B.width + sh, H = B.height + sv, s = Math.min(3, 900 / Math.max(W, H) / (v.type === "grid" ? 1 : 2));
+    const tw = Math.max(1, Math.round(W * s * (v.type === "brick-col" ? 2 : 1))), th = Math.max(1, Math.round(H * s * (v.type === "brick-row" ? 2 : 1)));
+    const cnv = document.createElement("canvas"); cnv.width = tw; cnv.height = th;
+    const x = cnv.getContext("2d");
+    if (v.bg && v.bg !== "none") { x.fillStyle = v.bg; x.fillRect(0, 0, tw, th); }
+    const put = (ox, oy) => parts.forEach(q => x.drawImage(q.el, (ox + sh / 2 + q.dx) * s, (oy + sv / 2 + q.dy) * s, q.w * s, q.h * s));
+    put(0, 0);
+    if (v.type === "brick-row") { put(W / 2, H); put(-W / 2, H); }
+    if (v.type === "brick-col") { put(W, H / 2); put(W, -H / 2); }
+    return { cnv, s };
+  }
+  function patPreview() {
+    if (!patLive) return;
+    const v = patVals(), { cnv, s } = patTile(v), pv = $("[data-patpv]", dialog); if (!pv) return;
+    const x = pv.getContext("2d"), k = (v.scale / 100) / s * (pv.width / 300);
+    x.clearRect(0, 0, pv.width, pv.height);
+    const pat = x.createPattern(cnv, "repeat"); pat.setTransform(new DOMMatrix([k, 0, 0, k, 0, 0]));
+    x.fillStyle = pat; x.fillRect(0, 0, pv.width, pv.height);
+  }
+  const patVals = () => {
+    const g = k => { const el = $(`[data-k="${k}"]`, dialog); return el ? el.value : ""; };
+    return { type: g("pm-type") || "grid", sh: +g("pm-sh") || 0, sv: +g("pm-sv") || 0, scale: clamp(+g("pm-scale") || 100, 5, 1000), bg: $("[data-k=\"pm-bgon\"]", dialog) && $("[data-k=\"pm-bgon\"]", dialog).checked ? g("pm-bg") || "#ffffff" : "none", name: g("pm-name").trim() };
+  };
+  async function patternMake() {
+    const list = cv.getObjects().filter(o => active().includes(o));
+    if (!list.length) { toast(tr("Select the artwork to make into a pattern.")); return; }
+    const rects = list.map(o => o.getBoundingRect(true, true));
+    const B = { left: Math.min(...rects.map(r => r.left)), top: Math.min(...rects.map(r => r.top)) };
+    B.width = Math.max(...rects.map(r => r.left + r.width)) - B.left; B.height = Math.max(...rects.map(r => r.top + r.height)) - B.top;
+    if (B.width < 1 || B.height < 1) return;
+    const mult = Math.min(3, 1200 / Math.max(B.width, B.height));
+    const parts = list.map((o, i) => ({ el: o.toCanvasElement({ multiplier: mult }), dx: rects[i].left - B.left, dy: rects[i].top - B.top, w: rects[i].width, h: rects[i].height }));
+    patLive = { parts, B };
+    openDialog(tr("Make Pattern"), `<div class="cx-form">
+      <canvas class="cx-patpv" data-patpv width="600" height="300"></canvas>
+      <label class="cx-field"><span>${tr("Name")}</span><input type="text" class="cx-text" data-k="pm-name" value="${esc(tr("Pattern") + " " + (doc.patterns.length + 1))}" maxlength="40" spellcheck="false"></label>
+      <div class="cx-row"><span class="cx-lbl">${tr("Tile type")}</span>${sel("pm-type", "grid", PAT_TILES.map(([k, l]) => [k, tr(l)]), "Tile type")}</div>
+      <div class="cx-g2">${num("pm-sh", Math.round(B.width * .25), { label: tr("H spacing"), unit: "px", min: 0, d: 0 })}${num("pm-sv", Math.round(B.height * .25), { label: tr("V spacing"), unit: "px", min: 0, d: 0 })}</div>
+      <div class="cx-g2">${num("pm-scale", 100, { label: tr("Scale"), unit: "%", min: 5, max: 1000, d: 0 })}<span></span></div>
+      <div class="cx-row"><label class="cx-switch"><input type="checkbox" data-k="pm-bgon"><i></i><span>${tr("Background colour")}</span></label><label class="cx-sw" style="--c:#ffffff"><input type="color" data-k="pm-bg" value="#ffffff" aria-label="${esc(tr("Background colour"))}"></label></div>
+      <p class="cx-pp-note">${tr("The pattern is added to the fill swatches. Selected artwork with a fill uses it straight away.")}</p></div>`,
+      [["Cancel", "pm-cancel"], ["Add Pattern", "pm-ok", true]], "is-wide");
+    patPreview();
+  }
+  dialog.addEventListener("input", e => { if (patLive && (e.target.dataset.k || "").startsWith("pm-")) { if (e.target.dataset.k === "pm-bg") e.target.closest(".cx-sw").style.setProperty("--c", e.target.value); patPreview(); } });
+  dialog.addEventListener("change", e => { if (patLive && (e.target.dataset.k || "").startsWith("pm-")) patPreview(); });
+  function patternOk() {
+    if (!patLive) return;
+    const v = patVals(), { cnv, s } = patTile(v);
+    const p = { id: "p" + Date.now().toString(36), name: v.name || tr("Pattern"), src: cnv.toDataURL("image/png"), k: (v.scale / 100) / s };
+    doc.patterns.push(p); patLive = null; closeDialog();
+    note("Make Pattern"); changed(); refreshUI();
+    toast(tr("Pattern added. Find it under Patterns in the fill swatches."));
+  }
+  function useUPattern(id) {
+    const p = doc.patterns.find(x => x.id === id); if (!p) return;
+    F.util.loadImage(p.src, img => {
+      if (!img) return;
+      const pat = new F.Pattern({ source: img, repeat: "repeat", patternTransform: [p.k, 0, 0, p.k, 0, 0] });
+      const was = paint.focus; paint.focus = "fill"; setPaint("fill", pat); paint.focus = was; refreshUI();
+    });
+  }
+  const upatBtns = () => (doc.patterns || []).map(p => `<button type="button" class="is-pattern" style="--c:url('${p.src}') center/18px" data-upat="${esc(p.id)}" aria-label="${esc(p.name)}" data-tip="${esc(p.name)}"></button>`).join("");
 
   // --- Symbols: save artwork once, place it many times, edit one and the rest follow
   doc.symbols = doc.symbols || [];
@@ -5444,6 +5735,15 @@ window.DSCanvas = function (kit) {
   function g3Act(name, arg) {
     switch (name) {
       case "fxp": fxOpen(arg); return true;
+      case "persp-attach": if (!view.persp) { view.persp = true; saveView(); cv.requestRenderAll(); } fxOpen("perspective", { plane: arg === "l" ? "l" : "r" }); return true;
+      case "mesh-make": meshMake(); return true;
+      case "mesh-edit": { const o = cv.getActiveObject(); if (meshOn(o)) { meshEd = { o, sel: 0 }; refreshUI(); cv.requestRenderAll(); } else meshMake(); return true; }
+      case "mesh-done": meshEd = null; refreshUI(); cv.requestRenderAll(); return true;
+      case "mesh-del": if (meshEd && meshEd.o.mesh.pts.length > 2) { meshEd.o.mesh.pts.splice(meshEd.sel, 1); meshEd.sel = Math.max(0, meshEd.sel - 1); meshApply(meshEd.o); note("Delete Mesh Point"); changed(); refreshUI(); } return true;
+      case "mesh-release": meshRelease(); return true;
+      case "pattern-make": patternMake(); return true;
+      case "pm-ok": patternOk(); return true;
+      case "pm-cancel": patLive = null; closeDialog(); return true;
       case "warp": fxOpen("warp", arg ? { style: arg } : null); return true;
       case "fx-cancel": fxCancel(); closeDialog(); return true;
       case "fx-ok": fxOk(); return true;
