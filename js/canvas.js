@@ -195,7 +195,7 @@ window.DSCanvas = function (kit) {
      ===================================================================== */
   // [label, shortcut, action, check?] · "-" separator · [label, [submenu]]
   const MENUS = [
-    ["File", [["New Design", "mod+N", "new"], ["Your Designs", "", "home"], ["Open Project…", "mod+O", "open"], "-", ["Save", "mod+S", "save"], ["Save Project File…", "mod+shift+S", "save-file"], "-",
+    ["File", [["New Design", "mod+N", "new"], ["Your Designs", "", "home"], ["Open…", "mod+O", "open"], "-", ["Save", "mod+S", "save"], ["Save As Drafty Labs File…", "mod+shift+S", "save-file"], "-",
       ["Place Image…", "mod+shift+P", "place"], ["Insert QR Code…", "", "qr"], "-",
       ["Export…", "mod+shift+E", "export"], ["Export All Artboards (PNG)", "", "export-all"], ["Copy as PNG", "mod+shift+C", "copy-png"], ["Copy SVG Code", "", "copy-svg"], "-",
       ["Document Setup…", "mod+alt+P", "doc-setup"], ["Preflight", "", "print-panel:pre"]]],
@@ -324,7 +324,7 @@ window.DSCanvas = function (kit) {
     </div></div>
     <input type="file" accept="image/*" multiple hidden data-file-img>
     <input type="file" accept="image/*" hidden data-file-replace>
-    <input type="file" accept=".json,application/json" hidden data-file-json>`;
+    <input type="file" accept=".dlabs,.json,.svg,.pdf,.ai,.eps,application/json,image/svg+xml,application/pdf,application/postscript" hidden data-file-json>`;
 
   const stage = $("[data-stage]", root), body = $("[data-body]", root);
   const leftP = $("[data-left]", root), rightP = $("[data-right]", root), lBody = $("[data-lbody]", root), rBody = $("[data-rbody]", root);
@@ -4398,6 +4398,7 @@ window.DSCanvas = function (kit) {
     const f = fileJson.files[0];
     fileJson.value = "";
     if (!f) return;
+    if (/\.(svg|pdf|ai|eps|ps)$/i.test(f.name || "") || /svg|pdf|postscript/.test(f.type)) { openOther(f).catch(() => toast(tr("Couldn't open that file."))); return; }
     // a project file opens as a design of its own; the one you were on stays in Your designs
     f.text().then(async s => {
       JSON.parse(s);
@@ -4408,11 +4409,301 @@ window.DSCanvas = function (kit) {
       hideHome(); toast(tr("Project opened"));
     }).catch(() => toast(tr("That file isn't a Drafty Labs design.")));
   });
+  /* ---------- Opening other files: SVG, PDF and PDF-compatible Illustrator files come in as editable vectors ---------- */
+  let pdfjsP = null;
+  const getPdfjs = () => pdfjsP || (pdfjsP = import(new URL("js/vendor/pdfjs/pdf.min.mjs", location.href).href).then(m => {
+    m.GlobalWorkerOptions.workerSrc = new URL("js/vendor/pdfjs/pdf.worker.min.mjs", location.href).href;
+    return m;
+  }));
+  const extOf = f => ((f.name || "").match(/\.([a-z0-9]+)$/i) || ["", ""])[1].toLowerCase();
+  const baseName = f => (f.name || "").replace(/\.[^.]+$/, "").trim() || tr("Untitled design");
+  // a PDF font name like "ABCDEF+Helvetica-BoldOblique" to the closest Playground font, weight and style
+  function pdfFontOf(font) {
+    const raw = String((font && (font.name || font.fallbackName || font.loadedName)) || "").replace(/^[A-Z]{6}\+/, "");
+    const low = raw.toLowerCase(), weight = /black|heavy/.test(low) ? 900 : /extrabold|ultrabold/.test(low) ? 800 : /bold/.test(low) ? 700 : /semibold|demi/.test(low) ? 600 : /medium/.test(low) ? 500 : /light/.test(low) ? 300 : /thin|hairline/.test(low) ? 100 : (font && font.bold) ? 700 : 400;
+    const style = /italic|oblique/.test(low) || (font && font.italic) ? "italic" : "normal";
+    const fam = raw.split(/[-,]/)[0].replace(/(MT|PS|Std|Pro|LT)$/g, "").replace(/([a-z])([A-Z])/g, "$1 $2").trim();
+    let family = FONT_NAMES.find(n => n.toLowerCase() === fam.toLowerCase()) || FONT_NAMES.find(n => n.replace(/\s/g, "").toLowerCase() === fam.replace(/\s/g, "").toLowerCase());
+    if (!family) family = /times|serif|garamond|georgia|minion|caslon|baskerville/.test(low) && !/sans/.test(low) ? "Lora" : /courier|mono|consol/.test(low) ? "JetBrains Mono" : "Inter";
+    if (!FONTS[family]) family = "Inter";
+    return { family, weight, style };
+  }
+  const mulM = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
+  const fmt = n => Math.round(n * 100) / 100;
+  // one page of a PDF to Playground objects, read from pdf.js's list of drawing operations
+  async function pdfPage(pdfjs, page, ox, oy) {
+    const vp = page.getViewport({ scale: 1 }), O = pdfjs.OPS, ops = await page.getOperatorList();
+    const DOPS = { move: 0, line: 1, curve: 2, quad: 3, close: 4 };
+    const out = [], gs0 = { m: mulM([1, 0, 0, 1, ox, oy], vp.transform), fill: "#000000", stroke: null, lw: 1, cap: "butt", join: "miter", miter: 10, dash: null, fa: 1, sa: 1, clip: null,
+      font: null, size: 12, cs: 0, ws: 0, hs: 1, lead: 0, rise: 0, mode: 0, tm: [1, 0, 0, 1, 0, 0], tlm: [1, 0, 0, 1, 0, 0] };
+    let gs = Object.assign({}, gs0), pendClip = null, skip = 0;
+    const groups = [];
+    const stack = [];
+    let masked = 0, lastT = null;
+    // which groups are soft-mask drawings: their closing operation carries the mask
+    const maskBegins = new Set(), open = [];
+    ops.fnArray.forEach((fn, i) => { if (fn === O.beginGroup) open.push(i); else if (fn === O.endGroup) { const b = open.pop(); const g = (ops.argsArray[i] || [])[0]; if (b != null && g && g.smask) maskBegins.add(b); } });
+    const pathD = (data, m) => {
+      let d = "", i = 0; const P = (x, y) => `${fmt(m[0] * x + m[2] * y + m[4])} ${fmt(m[1] * x + m[3] * y + m[5])}`;
+      while (i < data.length) {
+        const op = data[i++];
+        if (op === DOPS.move) { d += "M " + P(data[i++], data[i++]) + " "; }
+        else if (op === DOPS.line) { d += "L " + P(data[i++], data[i++]) + " "; }
+        else if (op === DOPS.curve) { d += "C " + P(data[i++], data[i++]) + " " + P(data[i++], data[i++]) + " " + P(data[i++], data[i++]) + " "; }
+        else if (op === DOPS.quad) { d += "Q " + P(data[i++], data[i++]) + " " + P(data[i++], data[i++]) + " "; }
+        else if (op === DOPS.close) d += "Z ";
+        else break;
+      }
+      return d.trim();
+    };
+    const scaleOf = m => Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2])) || 1;
+    const paintOf = (c, a) => typeof c === "string" ? (a < 1 ? `rgba(${rgbOf(c).join(",")},${fmt(a)})` : c) : c;
+    const gradOf = (ir, m) => {
+      // pdf.js pattern IR: ["RadialAxial", "axial" | "radial", bbox, stops, p0, p1, r0, r1]
+      if (!Array.isArray(ir) || ir[0] !== "RadialAxial") return null;
+      const [, kind, , stops, p0, p1, r0, r1] = ir, P = q => ({ x: m[0] * q[0] + m[2] * q[1] + m[4], y: m[1] * q[0] + m[3] * q[1] + m[5] }), a = P(p0), b = P(p1), k = scaleOf(m);
+      return { kind, coords: kind === "radial" ? { x1: a.x, y1: a.y, r1: r0 * k, x2: b.x, y2: b.y, r2: r1 * k } : { x1: a.x, y1: a.y, x2: b.x, y2: b.y }, stops: Array.from(stops).map(([o, c]) => ({ offset: o, color: c })) };
+    };
+    const asGrad = (o, g) => {
+      const c = g.coords, L = o.left, T = o.top, sh = v => ({ x1: c.x1 - L, y1: c.y1 - T, x2: c.x2 - L, y2: c.y2 - T });
+      return new F.Gradient({ type: g.kind === "radial" ? "radial" : "linear", gradientUnits: "pixels", coords: Object.assign(sh(), g.kind === "radial" ? { r1: c.r1, r2: c.r2 } : {}), colorStops: g.stops });
+    };
+    const irOf = id => { try { return id.startsWith("g_") ? page.commonObjs.get(id) : page.objs.get(id); } catch (e) { return null; } };
+    const clipCache = new Map();
+    const clipInfo = d => {
+      let c = clipCache.get(d); if (c) return c;
+      const nums = (d.match(/-?\d*\.?\d+(?:e-?\d+)?/gi) || []).map(Number), xs = nums.filter((_, i) => i % 2 === 0), ys = nums.filter((_, i) => i % 2 === 1);
+      const rect = /^[MLZ\d\s.eE-]+$/.test(d) && new Set(xs.map(v => Math.round(v * 10))).size <= 2 && new Set(ys.map(v => Math.round(v * 10))).size <= 2;
+      c = { rect, l: Math.min(...xs), r: Math.max(...xs), t: Math.min(...ys), b: Math.max(...ys) }; clipCache.set(d, c); return c;
+    };
+    // the clip goes on only where it cuts the object; anything wholly outside it is left out
+    const clipFor = o => {
+      if (!gs.clip) return true;
+      const c = clipInfo(gs.clip), w = (o.width || 0) * Math.abs(o.scaleX || 1), h = (o.height || 0) * Math.abs(o.scaleY || 1), l = o.left, tp = o.top, e = 1;
+      if (!o.angle && (l > c.r + e || l + w < c.l - e || tp > c.b + e || tp + h < c.t - e)) return false;
+      if (c.rect && !o.angle && l >= c.l - e && l + w <= c.r + e && tp >= c.t - e && tp + h <= c.b + e) return true;
+      o.clipPath = new F.Path(gs.clip, { absolutePositioned: true, fill: "#000" });
+      return true;
+    };
+    const push = o => { if (skip) return; if (gs.smask && !isText(o)) { masked++; return; } if (clipFor(o)) out.push(o); };
+    const addPath = (d, opn) => {
+      if (!d) return;
+      const fillOp = [O.fill, O.eoFill, O.fillStroke, O.eoFillStroke, O.closeFillStroke, O.closeEOFillStroke].includes(opn);
+      const strokeOp = [O.stroke, O.closeStroke, O.fillStroke, O.eoFillStroke, O.closeFillStroke, O.closeEOFillStroke].includes(opn);
+      if (!fillOp && !strokeOp) return;
+      if ([O.closeStroke, O.closeFillStroke, O.closeEOFillStroke].includes(opn) && !/Z\s*$/.test(d)) d += " Z";
+      const k = scaleOf(gs.m), even = [O.eoFill, O.eoFillStroke, O.closeEOFillStroke].includes(opn);
+      const o = new F.Path(d, { fill: null, stroke: null, strokeWidth: Math.max(.1, gs.lw * k), strokeLineCap: gs.cap, strokeLineJoin: gs.join, strokeMiterLimit: gs.miter, strokeUniform: true, fillRule: even ? "evenodd" : "nonzero", name: tr("Path") });
+      if (fillOp) o.set("fill", gs.fillGrad ? asGrad(o, gs.fillGrad) : paintOf(gs.fill, gs.fa));
+      if (strokeOp && gs.stroke) { o.set("stroke", paintOf(gs.stroke, gs.sa)); if (gs.dash && gs.dash[0] && gs.dash[0].length) o.set("strokeDashArray", gs.dash[0].map(v => v * k)); }
+      if (strokeOp && !gs.stroke && !fillOp) return;
+      if (!fillOp || gs.noFill) o.set("fill", "");
+      if (!fillOp && !strokeOp) return;
+      if ((!fillOp || gs.noFill) && !(strokeOp && gs.stroke)) return;
+      push(o);
+    };
+    const showText = glyphs => {
+      if (!gs.font || gs.mode === 3 || gs.mode === 7) { advance(glyphs); return; }
+      const f = pdfFontOf(gs.font), size = gs.size, vert = gs.font.vertical, fw = ((gs.font.fontMatrix || [.001])[0] || .001) * size;
+      let str = "", startTm = gs.tm.slice(), x = 0;
+      for (const g of glyphs) {
+        if (typeof g === "number") { x -= g * size / 1000 * gs.hs; if (g < -250) str += " "; continue; }
+        if (!g) continue;
+        str += g.unicode || "";
+        x += ((g.width || 0) * fw + gs.cs + (g.isSpace ? gs.ws : 0)) * gs.hs;
+      }
+      gs.tm = mulM(gs.tm, [1, 0, 0, 1, x, 0]);
+      str = str.replace(/\s+$/, "");
+      if (!str.trim() || vert) return;
+      const m = mulM(gs.m, mulM(startTm, [1, 0, 0, 1, 0, gs.rise])), k = Math.hypot(m[2], m[3]) || 1, endX = mulM(gs.m, gs.tm)[4];
+      const ang = Math.atan2(m[1], m[0]) * 180 / Math.PI, sx = Math.hypot(m[0], m[1]) / k;
+      const t = new F.Text(str, { fontFamily: f.family, fontWeight: f.weight, fontStyle: f.style, fontSize: size * k, fill: gs.mode === 1 ? "" : paintOf(gs.fill, gs.fa), stroke: gs.mode === 1 || gs.mode === 2 ? paintOf(gs.stroke || gs.fill, gs.sa) : null,
+        originX: "left", originY: "top", left: 0, top: 0, angle: Math.abs(ang) > .05 ? ang : 0, scaleX: Math.abs(sx - 1) > .01 ? sx : 1, charSpacing: gs.cs ? gs.cs / size * 1000 : 0, name: str.slice(0, 32) });
+      // Fabric places text by the top of its box; PDF places it by the baseline
+      const base = size * k * t._fontSizeMult * (1 - t._fontSizeFraction), r = (t.angle || 0) * Math.PI / 180;
+      t.set({ left: m[4] + base * Math.sin(r), top: m[5] - base * Math.cos(r) });
+      // pieces of one line, set one after the other in the same style, join into one editable text
+      const L = lastT;
+      if (L && !t.angle && !L.angle && L.__clipD === gs.clip && out[out.length - 1] === L && L.fontFamily === t.fontFamily && L.fontWeight === t.fontWeight && L.fontStyle === t.fontStyle
+        && Math.abs(L.fontSize - t.fontSize) < .01 && L.fill === t.fill && L.stroke === t.stroke && Math.abs(L.top - t.top) < t.fontSize * .05 && (L.scaleX || 1) === (t.scaleX || 1)) {
+        // measured on the page's own glyph advances, not on the stand-in font
+        const gap = m[4] - L.__endX;
+        if (gap > -t.fontSize * .2 && gap < t.fontSize * .6) {
+          L.set("text", L.text + (gap > t.fontSize * .15 && !/\s$/.test(L.text) && !/^\s/.test(t.text) ? " " : "") + t.text);
+          L.__endX = endX; L.name = L.text.slice(0, 32);
+          return;
+        }
+      }
+      t.__clipD = gs.clip; t.__endX = endX; push(t); if (out[out.length - 1] === t) lastT = t;
+    };
+    const advance = glyphs => { let x = 0; const fw = ((gs.font && gs.font.fontMatrix || [.001])[0] || .001) * gs.size; for (const g of glyphs) { if (typeof g === "number") x -= g * gs.size / 1000 * gs.hs; else if (g) x += ((g.width || 0) * fw + gs.cs + (g.isSpace ? gs.ws : 0)) * gs.hs; } gs.tm = mulM(gs.tm, [1, 0, 0, 1, x, 0]); };
+    const imgEl = async id => {
+      const get = () => new Promise(res => { try { (page.objs.has(id) ? res(page.objs.get(id)) : page.objs.get(id, res)); } catch (e) { try { page.commonObjs.get(id, res); } catch (er) { res(null); } } });
+      const d = await Promise.race([get(), new Promise(r => setTimeout(() => r(null), 4000))]);
+      if (!d) return null;
+      const c = document.createElement("canvas"); c.width = d.width; c.height = d.height;
+      const x = c.getContext("2d");
+      if (d.bitmap) x.drawImage(d.bitmap, 0, 0);
+      else if (d.data) {
+        const img = x.createImageData(d.width, d.height), n = d.width * d.height, src = d.data;
+        if (src.length === n * 4) img.data.set(src);
+        else if (src.length === n * 3) for (let i = 0, j = 0; i < n; i++) { img.data[i * 4] = src[j++]; img.data[i * 4 + 1] = src[j++]; img.data[i * 4 + 2] = src[j++]; img.data[i * 4 + 3] = 255; }
+        else if (src.length >= n) for (let i = 0; i < n; i++) { const v = src[i]; img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v; img.data[i * 4 + 3] = 255; }
+        x.putImageData(img, 0, 0);
+      } else return null;
+      return c;
+    };
+    const addImage = async (id, inline) => {
+      const c = inline ? await (async () => { const d = inline; const cc = document.createElement("canvas"); cc.width = d.width; cc.height = d.height; const xx = cc.getContext("2d"); if (d.bitmap) xx.drawImage(d.bitmap, 0, 0); else if (d.data && d.data.length === d.width * d.height * 4) { const im = xx.createImageData(d.width, d.height); im.data.set(d.data); xx.putImageData(im, 0, 0); } else return null; return cc; })() : await imgEl(id);
+      if (!c) return;
+      // images fill the unit square, upside down in PDF space
+      const m = mulM(gs.m, [1 / c.width, 0, 0, -1 / c.height, 0, 1]);
+      const o = new F.Image(c, { originX: "left", originY: "top", name: tr("Image") });
+      const dec = F.util.qrDecompose(m);
+      o.set({ left: dec.translateX, top: dec.translateY, scaleX: dec.scaleX, scaleY: dec.scaleY, angle: dec.angle, skewX: dec.skewX, flipX: false, flipY: false });
+      if (gs.fa < 1) o.set("opacity", gs.fa);
+      push(o);
+    };
+    for (let i = 0; i < ops.fnArray.length; i++) {
+      const fn = ops.fnArray[i], a = ops.argsArray[i] || [];
+      switch (fn) {
+        case O.save: stack.push(Object.assign({}, gs)); break;
+        case O.restore: if (stack.length) gs = stack.pop(); break;
+        case O.transform: gs.m = mulM(gs.m, ArrayBuffer.isView(a[0]) || Array.isArray(a[0]) ? a[0] : a); break;
+        case O.setLineWidth: gs.lw = a[0]; break;
+        case O.setLineCap: gs.cap = ["butt", "round", "square"][a[0]] || "butt"; break;
+        case O.setLineJoin: gs.join = ["miter", "round", "bevel"][a[0]] || "miter"; break;
+        case O.setMiterLimit: gs.miter = a[0]; break;
+        case O.setDash: gs.dash = a; break;
+        case O.setGState: (a[0] || []).forEach(([k, v]) => { if (k === "CA") gs.sa = v; else if (k === "ca") gs.fa = v; else if (k === "LW") gs.lw = v; else if (k === "Font") { gs.font = v[0] && typeof v[0] === "object" ? v[0] : gs.font; gs.size = v[1] || gs.size; } }); break;
+        case O.setFillRGBColor: gs.noFill = false; gs.fill = typeof a[0] === "string" ? a[0] : "#" + [a[0], a[1], a[2]].map(v => (v | 0).toString(16).padStart(2, "0")).join(""); gs.fillGrad = null; break;
+        case O.setStrokeRGBColor: gs.stroke = typeof a[0] === "string" ? a[0] : "#" + [a[0], a[1], a[2]].map(v => (v | 0).toString(16).padStart(2, "0")).join(""); break;
+        case O.setFillTransparent: gs.noFill = true; gs.fillGrad = null; break;
+        case O.setStrokeTransparent: gs.stroke = null; break;
+        case O.setFillColorN: {
+          // shading patterns live in the page's own space, not the current one
+          const ir = a[0] === "Shading" ? irOf(a[1]) : null, mtx = a[0] === "Shading" && a[2] && a[2].length === 6 ? Array.from(a[2]) : [1, 0, 0, 1, 0, 0];
+          const g = ir && gradOf(ir, mulM(gs0.m, mtx));
+          // tiling patterns aren't brought in; their shapes are left unfilled rather than painted a wrong colour
+          gs.fillGrad = g || null; gs.noFill = !g;
+          break;
+        }
+        case O.setStrokeColorN: gs.stroke = null; break;
+        case O.shadingFill: {
+          const g = gradOf(typeof a[0] === "string" ? irOf(a[0]) : a[0], gs.m);
+          if (g) {
+            // a shading fills its clip; with no clip it fills the page
+            const c = gs.clip ? clipInfo(gs.clip) : { l: ox, t: oy, r: ox + vp.width, b: oy + vp.height };
+            const r = new F.Rect({ left: c.l, top: c.t, width: c.r - c.l, height: c.b - c.t, strokeWidth: 0, name: tr("Gradient") }); r.set("fill", asGrad(r, g)); push(r);
+          }
+          break;
+        }
+        case O.constructPath: {
+          const [opn, data] = a, d = pathD((data && data[0]) || [], gs.m);
+          if (pendClip) { if (d) gs.clip = d; pendClip = null; }
+          addPath(d, opn);
+          break;
+        }
+        case O.clip: case O.eoClip: pendClip = fn; break;
+        case O.endPath: pendClip = null; break;
+        case O.beginText: gs.tm = [1, 0, 0, 1, 0, 0]; gs.tlm = [1, 0, 0, 1, 0, 0]; break;
+        case O.setFont: { let f = null; try { f = page.commonObjs.get(a[0]); } catch (e) { f = null; } gs.font = f || { name: "Helvetica" }; gs.size = a[1]; if (gs.size < 0) gs.size = -gs.size; break; }
+        case O.setCharSpacing: gs.cs = a[0]; break;
+        case O.setWordSpacing: gs.ws = a[0]; break;
+        case O.setHScale: gs.hs = a[0] / 100; break;
+        case O.setLeading: gs.lead = -a[0]; break;
+        case O.setTextRise: gs.rise = a[0]; break;
+        case O.setTextRenderingMode: gs.mode = a[0]; break;
+        case O.setTextMatrix: { const v = ArrayBuffer.isView(a[0]) || Array.isArray(a[0]) ? a[0] : a; gs.tm = Array.from(v).slice(0, 6); gs.tlm = gs.tm.slice(); break; }
+        case O.moveText: gs.tlm = mulM(gs.tlm, [1, 0, 0, 1, a[0], a[1]]); gs.tm = gs.tlm.slice(); break;
+        case O.setLeadingMoveText: gs.lead = a[1]; gs.tlm = mulM(gs.tlm, [1, 0, 0, 1, a[0], a[1]]); gs.tm = gs.tlm.slice(); break;
+        case O.nextLine: gs.tlm = mulM(gs.tlm, [1, 0, 0, 1, 0, gs.lead]); gs.tm = gs.tlm.slice(); break;
+        case O.showText: case O.showSpacedText: showText(a[0] || []); break;
+        case O.nextLineShowText: gs.tlm = mulM(gs.tlm, [1, 0, 0, 1, 0, gs.lead]); gs.tm = gs.tlm.slice(); showText(a[0] || []); break;
+        case O.nextLineSetSpacingShowText: gs.ws = a[0]; gs.cs = a[1]; gs.tlm = mulM(gs.tlm, [1, 0, 0, 1, 0, gs.lead]); gs.tm = gs.tlm.slice(); showText(a[2] || []); break;
+        case O.paintFormXObjectBegin: stack.push(Object.assign({}, gs)); if (Array.isArray(a[0]) && a[0].length === 6) gs.m = mulM(gs.m, a[0]); break;
+        case O.paintFormXObjectEnd: if (stack.length) gs = stack.pop(); break;
+        // a group that ends with a soft mask is the mask's drawing, never seen itself; what it masks loses its see-through edge,
+        // so pictures under an active mask (blurs and glows) are left out and vectors come in solid
+        case O.beginGroup: { const g = a[0] || {}; stack.push(Object.assign({}, gs)); const isMask = maskBegins.has(i); groups.push(isMask); if (isMask) skip++; if (g.matrix && g.matrix.length === 6) gs.m = mulM(gs.m, Array.from(g.matrix)); break; }
+        case O.endGroup: { const was = groups.pop(); if (was) skip--; if (stack.length) gs = stack.pop(); if (was) gs.smask = true; break; }
+        case O.paintImageXObject: if (skip) break; if (gs.smask) { masked++; break; } await addImage(a[0]); break;
+        case O.paintInlineImageXObject: if (skip) break; if (gs.smask) { masked++; break; } await addImage(null, a[0]); break;
+        default: break;
+      }
+    }
+    return { w: vp.width, h: vp.height, objs: out, masked };
+  }
+  // Open a whole file as a design of its own; the one you were on stays in Your designs
+  async function openOther(f) {
+    const ext = extOf(f);
+    if (ext === "eps" || ext === "ps") { openDialog(tr("EPS files can't be opened"), `<p class="cx-ask">${tr("EPS is PostScript, a programming language that needs a full PostScript interpreter to read. Save the file as PDF or SVG in the app that made it, then open that here.")}</p>`); return; }
+    if (ext === "svg") {
+      const text = await readText(f);
+      const done = await new Promise(res => F.loadSVGFromString(text, async (objs, opts) => {
+        objs = (objs || []).filter(Boolean);
+        if (!objs.length) { res(false); return; }
+        const w = Math.round(opts.width || opts.viewBoxWidth || 1080), h = Math.round(opts.height || opts.viewBoxHeight || 1080);
+        await newDesign(w, h);
+        doc.name = baseName(f);
+        hist.busy++;
+        objs.forEach(o => { o.strokeUniform = true; cv.add(o); });
+        hist.busy--;
+        cv.requestRenderAll(); freshHistory(tr("Open")); persist(snapshot()); refreshUI(); act("fit");
+        res(true);
+      }));
+      if (!done) toast(tr("That SVG has nothing the Playground can draw."));
+      else toast(tr("SVG opened as editable vectors"));
+      return;
+    }
+    // PDF, and Illustrator files saved with PDF compatibility (the default in Illustrator)
+    const buf = new Uint8Array(await f.arrayBuffer());
+    const head = new TextDecoder("latin1").decode(buf.slice(0, 1024));
+    if (head.indexOf("%PDF") < 0) {
+      openDialog(tr("This file can't be opened"), `<p class="cx-ask">${ext === "ai" ? tr("This Illustrator file was saved without PDF compatibility. In Illustrator, choose Save As, tick Create PDF Compatible File, and open it here again. Or save it as PDF or SVG.") : tr("That file isn't a PDF the Playground can read.")}</p>`);
+      return;
+    }
+    toast(tr("Opening ") + f.name + "…");
+    let pdf;
+    try { const pdfjs = await getPdfjs(); pdf = await pdfjs.getDocument({ data: buf, isEvalSupported: false, fontExtraProperties: true, cMapUrl: new URL("js/vendor/pdfjs/cmaps/", location.href).href, cMapPacked: true, standardFontDataUrl: new URL("js/vendor/pdfjs/standard_fonts/", location.href).href }).promise; }
+    catch (e) { toast(e && e.name === "PasswordException" ? tr("That PDF is password protected.") : tr("Couldn't read that PDF.")); return; }
+    const pdfjs = await getPdfjs(), n = Math.min(pdf.numPages, 50), pages = [];
+    let x = 0;
+    for (let p = 1; p <= n; p++) {
+      const page = await pdf.getPage(p);
+      try { const r = await pdfPage(pdfjs, page, x, 0); pages.push(Object.assign(r, { x })); x += r.w + 100; } catch (e) { /* a page we can't read is skipped */ }
+      page.cleanup();
+    }
+    if (!pages.length) { toast(tr("Couldn't read that PDF.")); return; }
+    await newDesign(Math.round(pages[0].w), Math.round(pages[0].h));
+    doc.name = baseName(f);
+    pages.slice(1).forEach(pg => doc.artboards.push(newArtboard(Math.round(pg.w), Math.round(pg.h), Math.round(pg.x), 0)));
+    doc.artboards.forEach((a, i) => { a.name = pages.length > 1 ? `${tr("Page")} ${i + 1}` : a.name; });
+    const fams = new Set();
+    pages.forEach(pg => pg.objs.forEach(o => { if (isText(o)) fams.add(o.fontFamily + "|" + o.fontWeight); }));
+    await Promise.all([...fams].map(k => { const [fm, wt] = k.split("|"); return Promise.resolve(loadFont(fm, +wt)).catch(() => {}); }));
+    hist.busy++;
+    const prev = cv.renderOnAddRemove; cv.renderOnAddRemove = false;
+    pages.forEach(pg => pg.objs.forEach(o => { o.setCoords(); cv.add(o); }));
+    cv.renderOnAddRemove = prev;
+    hist.busy--;
+    refreshText(); cv.requestRenderAll();
+    freshHistory(tr("Open")); persist(snapshot()); refreshUI(); act(pages.length > 1 ? "fit-all" : "fit");
+    const cnt = pages.reduce((s, pg) => s + pg.objs.length, 0), masked = pages.reduce((s, pg) => s + (pg.masked || 0), 0);
+    toast(`${pages.length} ${pages.length === 1 ? tr("page") : tr("pages")} · ${cnt} ${tr("objects")}${pdf.numPages > n ? " · " + tr("first 50 pages") : ""}${masked ? " · " + masked + " " + tr("blur and mask effects left out") : ""}`);
+  }
   let dragDepth = 0;
   body.addEventListener("dragenter", e => { if ([...(e.dataTransfer.types || [])].includes("Files")) { dragDepth++; root.classList.add("is-dropping"); } });
   body.addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; root.classList.remove("is-dropping"); } });
   body.addEventListener("dragover", e => { if ([...(e.dataTransfer.types || [])].includes("Files")) e.preventDefault(); });
-  body.addEventListener("drop", e => { if (!e.dataTransfer.files.length) return; e.preventDefault(); dragDepth = 0; root.classList.remove("is-dropping"); addFiles(e.dataTransfer.files); });
+  body.addEventListener("drop", e => {
+    if (!e.dataTransfer.files.length) return;
+    e.preventDefault(); dragDepth = 0; root.classList.remove("is-dropping");
+    // a PDF, Illustrator or Drafty Labs file opens as a design of its own; pictures and SVGs are placed
+    const doc1 = [...e.dataTransfer.files].find(f => /\.(pdf|ai|eps|ps|dlabs)$/i.test(f.name || ""));
+    if (doc1) { if (/\.dlabs$/i.test(doc1.name)) { const dt = new DataTransfer(); dt.items.add(doc1); fileJson.files = dt.files; fileJson.dispatchEvent(new Event("change")); } else openOther(doc1).catch(() => toast(tr("Couldn't open that file."))); return; }
+    addFiles(e.dataTransfer.files);
+  });
   document.addEventListener("paste", e => {
     if (isTyping(e.target)) return;
     const o = cv.getActiveObject();
@@ -6781,7 +7072,7 @@ window.DSCanvas = function (kit) {
       case "home-del": delDesign(arg); break;
       case "open": fileJson.click(); break;
       case "save": clearTimeout(commitT); commit(); clearTimeout(saveT); saveFn = null; saveDesign(snapshot()).then(() => { setSaved("ok", "Saved"); toast(tr("Saved on this device")); }).catch(() => toast(tr("Not saved: download a project file"))); break;
-      case "save-file": saveBlob(new Blob([snapshot()], { type: "application/json" }), slug(doc.name) + ".design.json"); break;
+      case "save-file": saveBlob(new Blob([snapshot()], { type: "application/vnd.draftylabs+json" }), slug(doc.name) + ".dlabs"); break;
       case "place": fileImg.click(); break;
       case "replace-image": fileReplace.click(); break;
       case "export": exportDialog(arg || exFmt); break;
@@ -7087,7 +7378,7 @@ window.DSCanvas = function (kit) {
         <div class="cxh-hrow"><h2 class="cxh-h">${tr("Recent designs")}</h2>${index.length ? `<span>${index.length}</span>` : ""}</div>
         ${index.length ? `<div class="cxh-grid">${index.map(card).join("")}</div>`
           : `<div class="cxh-empty">${shape(4, 5)}<p>${tr("Designs you make are saved on this device and show up here.")}</p></div>`}
-        <p class="cxh-note">${tr("Saved in this browser only. Use File › Save Project File to keep a copy or move it to another device.")}</p>
+        <p class="cxh-note">${tr("Saved in this browser only. Use File › Save As Drafty Labs File to keep a copy or move it to another device.")}</p>
       </div></div>`;
     thumbs();
   }
