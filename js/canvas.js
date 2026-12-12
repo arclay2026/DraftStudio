@@ -409,7 +409,7 @@ window.DSCanvas = function (kit) {
   const PRO_FONT = '"Encode Sans Condensed", Inter, system-ui, sans-serif';
   const doc = { name: tr("Untitled design"), artboards: [], active: 0, guides: { v: [], h: [] } };
   const view = { alignAB: false, rulers: true, smart: true, guides: true, lockGuides: false, grid: false, snapGrid: false, pixel: true, names: true, mini: true, light: false, hideUI: false, bleed: true, proof: false, overprint: false };
-  const prefs = { nudge: 1, scaleStrokes: false, gridSize: 20, brush: 24, units: "px", engine: true };
+  const prefs = { nudge: 1, scaleStrokes: false, gridSize: 20, brush: 24, units: "px", engine: true, gpu: true };
   // sizes can show in px, pt, mm, cm or inches (72 per inch, like Illustrator)
   const UNITS = { px: 1, pt: 1, mm: 25.4 / 72, cm: 2.54 / 72, in: 1 / 72 };
   const UNIT_KEYS = new Set(["x", "y", "w", "h", "rx", "ab-w", "ab-h", "ab-x", "ab-y"]);
@@ -1005,7 +1005,7 @@ window.DSCanvas = function (kit) {
     brief: brief ? BRIEFS.indexOf(brief) : -1, canvas: cv.toJSON(PROPS)
   });
   let commitT = 0, saveT = 0;
-  let engHook = null, engView = null, engMini = null, engBoxes = null;
+  let engHook = null, engView = null, engMini = null, engBoxes = null, engGpu = false;
   const changed = () => { if (engHook) engHook(); if (hist.busy) return; clearTimeout(commitT); commitT = setTimeout(commit, 180); };
   function commit() {
     const s = snapshot();
@@ -2548,6 +2548,7 @@ window.DSCanvas = function (kit) {
     if (k === "pref-strokes") { prefs.scaleStrokes = !!v; saveView(); cv.getObjects().forEach(x => x.set("strokeUniform", !prefs.scaleStrokes)); cv.requestRenderAll(); return; }
     if (k === "pref-units") { g2Act("units", v); return; }
     if (k === "pref-engine") { prefs.engine = !!v; saveView(); cv.requestRenderAll(); return; }
+    if (k === "pref-gpu") { prefs.gpu = !!v; saveView(); cv.requestRenderAll(); return; }
     if (k === "pref-grid") { prefs.gridSize = Math.max(2, +v); saveView(); cv.requestRenderAll(); return; }
     if (!list.length) {
       if (k === "strokeWidth") paint.strokeWidth = +v;
@@ -3162,7 +3163,7 @@ window.DSCanvas = function (kit) {
   const updPerf = () => {
     perfT = 0; if (!stPerf) return;
     const n = countAll(cv.getObjects());
-    stPerf.textContent = `${n.toLocaleString()} ${n === 1 ? tr("object") : tr("objects")} · ${rMs < 10 ? rMs.toFixed(1) : Math.round(rMs)} ms`;
+    stPerf.textContent = `${n.toLocaleString()} ${n === 1 ? tr("object") : tr("objects")} · ${rMs < 10 ? rMs.toFixed(1) : Math.round(rMs)} ms${engGpu ? " · GPU" : ""}`;
     stPerf.dataset.slow = rMs > 33 ? "1" : "";
   };
   cv.on("before:render", () => { rT0 = performance.now(); });
@@ -4194,7 +4195,8 @@ window.DSCanvas = function (kit) {
       <div class="cx-g2">${num("pref-nudge", prefs.nudge, { label: "Nudge", unit: "px", min: .1 })}${num("pref-grid", prefs.gridSize, { label: "Grid", unit: "px", min: 2, d: 0 })}</div>
       <div class="cx-row"><span class="cx-lbl">Units</span>${sel("pref-units", prefs.units || "px", UNIT_OPTS, "Units")}</div>
       <label class="cx-switch"><input type="checkbox" data-k="pref-strokes"${prefs.scaleStrokes ? " checked" : ""}><i></i><span>Scale strokes with objects</span></label>
-      ${innerWidth >= 900 ? `<label class="cx-switch"><input type="checkbox" data-k="pref-engine"${prefs.engine !== false ? " checked" : ""}><i></i><span>${tr("Tiled rendering (keeps big files fast)")}</span></label>` : ""}
+      ${innerWidth >= 900 ? `<label class="cx-switch"><input type="checkbox" data-k="pref-engine"${prefs.engine !== false ? " checked" : ""}><i></i><span>${tr("Tiled rendering (keeps big files fast)")}</span></label>
+      <label class="cx-switch"><input type="checkbox" data-k="pref-gpu"${prefs.gpu !== false ? " checked" : ""}><i></i><span>${tr("Draw shapes on the graphics chip")}</span></label>` : ""}
       ${[["smart", "Smart guides"], ["pixel", "Snap to whole pixels"], ["names", "Show artboard names"], ["mini", "Show minimap"], ["light", "Light interface"]]
         .map(([f, l]) => `<label class="cx-switch"><input type="checkbox" data-pref-view="${f}"${view[f] ? " checked" : ""}><i></i><span>${l}</span></label>`).join("")}</div>`, [["Done", "close-dialog", true]]);
   }
@@ -6383,10 +6385,10 @@ window.DSCanvas = function (kit) {
         for (let i = 0; i < n; i++) {
           const o = objs[i]; let r = o.__eng;
           if (r && r.o === o && recs[r.idx] === r) { if (r.idx < last) mono = false; last = r.idx; keep.add(r); }
-          else { r = o.__eng = { o, idx: i, b: boundsOf(o), v: o.__v }; sigOf(r, o, o.group === ag ? agk : ""); place(r); invalidate(r.b, true); }
+          else { r = o.__eng = { o, idx: i, b: boundsOf(o), v: o.__v, gen: 0 }; sigOf(r, o, o.group === ag ? agk : ""); place(r); invalidate(r.b, true); }
           next[i] = r;
         }
-        recs.forEach(r => { if (!keep.has(r)) { invalidate(r.b, true); unplace(r); if (r.o.__eng === r) delete r.o.__eng; } });
+        recs.forEach(r => { if (!keep.has(r)) { invalidate(r.b, true); unplace(r); if (r.o.__eng === r) delete r.o.__eng; gpuForget(r.o); } });
         if (!mono) dropAll();
         next.forEach((r, i) => { r.idx = i; });
         recs = next;
@@ -6400,7 +6402,7 @@ window.DSCanvas = function (kit) {
         const o = objs[i], r = recs[i];
         const ch = o.__v !== r.v || ((full || hot.has(r) || o.group === ag && ag) && differs(o, r, ag, agk));
         if (!ch) continue;
-        r.v = o.__v;
+        r.v = o.__v; r.gen++;
         const nb = boundsOf(o); if (!r.lift) touch(r, nb); unplace(r); r.b = nb; place(r); sigOf(r, o, o.group === ag ? agk : "");
       }
     };
@@ -6412,6 +6414,353 @@ window.DSCanvas = function (kit) {
       for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) { const set = grid.get(cellKey(x, y)); if (set) set.forEach(r => { if (r.st !== s) { r.st = s; if (hit(r.b, b)) out.push(r); } }); }
       big.forEach(r => { if (r.st !== s) { r.st = s; if (hit(r.b, b)) out.push(r); } });
       return out.sort((a, c) => a.idx - c.idx);
+    };
+    /* ---- Stage 2: shapes are drawn on the graphics chip (WebGL2)
+       Plain shapes (rectangles, ellipses, polygons, paths and lines with flat colours, also inside groups)
+       are turned into triangles once per zoom range and kept. A tile then draws a whole run of them in
+       one call, at twice the size with multisampling, and scales it down, so edges stay as smooth as the
+       normal drawing. Anything else (text, images, gradients, effects, clipping, see-through strokes)
+       is drawn as before, in its place in the stacking order. ---- */
+    const qGpu = (location.search.match(/[?&]gpu=(on|off)\b/) || [])[1], gAll = /[?&]gpuall\b/.test(location.search);
+    const GPU = { ok: false, tried: false };
+    let gpuMem = 0, tessLeft = 0, tessPending = false, warmT = 0;
+    const gpuObjs = new Set();
+    const gpuOn = () => {
+      if (!(qGpu ? qGpu === "on" : prefs.gpu !== false) || iso) return false;
+      if (!GPU.tried) gpuInit();
+      return GPU.ok;
+    };
+    const gpuInit = () => {
+      GPU.tried = true;
+      if (!window.Tess2) { loadScript("js/vendor/tess2.min.js").then(() => { GPU.tried = false; cv.requestRenderAll(); }).catch(() => {}); return; }
+      const c = document.createElement("canvas"); c.width = c.height = TS;
+      let gl = null;
+      try { gl = c.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true, depth: false, stencil: false, powerPreference: "high-performance" }); } catch (e) { gl = null; }
+      if (!gl) return;
+      try {
+        const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+        const p = gl.createProgram();
+        gl.attachShader(p, sh(gl.VERTEX_SHADER, "#version 300 es\nin vec2 p; in vec4 c; uniform vec2 k; out vec4 v;\nvoid main() { v = c; gl_Position = vec4(p.x * k.x - 1.0, 1.0 - p.y * k.y, 0.0, 1.0); }"));
+        gl.attachShader(p, sh(gl.FRAGMENT_SHADER, "#version 300 es\nprecision mediump float; in vec4 v; out vec4 o;\nvoid main() { o = v; }"));
+        gl.bindAttribLocation(p, 0, "p"); gl.bindAttribLocation(p, 1, "c");
+        gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error("link");
+        const S2 = TS * 2, ns = Math.max(1, Math.min(8, gl.getParameter(gl.MAX_SAMPLES) || 1));
+        const fb = ms => {
+          const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r);
+          if (ms) gl.renderbufferStorageMultisample(gl.RENDERBUFFER, ns, gl.RGBA8, S2, S2); else gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, S2, S2);
+          const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, r);
+          if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error("framebuffer");
+          return f;
+        };
+        const fMs = fb(true), fRes = fb(false);
+        gl.bindVertexArray(gl.createVertexArray());
+        const bP = gl.createBuffer(), bC = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, bC); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.UNSIGNED_BYTE, true, 0, 0);
+        gl.useProgram(p); gl.uniform2f(gl.getUniformLocation(p, "k"), 2 / TS, 2 / TS);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DITHER);
+        Object.assign(GPU, { ok: true, gl, c, fMs, fRes, bP, bC, S2, ns, pos: new Float32Array(1 << 16), col: new Uint32Array(1 << 15) });
+        c.addEventListener("webglcontextlost", e => { e.preventDefault(); GPU.ok = false; cv.requestRenderAll(); });
+      } catch (e) { GPU.ok = false; }
+    };
+    // one run of triangles: multisampled at 2×, resolved, then scaled down into the 512px canvas
+    const gpuDraw = n => {
+      const { gl, S2 } = GPU;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, GPU.fMs); gl.viewport(0, 0, S2, S2);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.bindBuffer(gl.ARRAY_BUFFER, GPU.bP); gl.bufferData(gl.ARRAY_BUFFER, GPU.pos.subarray(0, n * 2), gl.STREAM_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, GPU.bC); gl.bufferData(gl.ARRAY_BUFFER, GPU.col.subarray(0, n), gl.STREAM_DRAW);
+      gl.drawArrays(gl.TRIANGLES, 0, n);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, GPU.fMs); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, GPU.fRes);
+      gl.blitFramebuffer(0, 0, S2, S2, 0, 0, S2, S2, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, GPU.fRes); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+      gl.blitFramebuffer(0, 0, S2, S2, 0, 0, TS, TS, gl.COLOR_BUFFER_BIT, gl.LINEAR);
+    };
+    // colours exactly as the browser reads them
+    const colOf = (() => {
+      const m = new Map(), x = document.createElement("canvas").getContext("2d");
+      return s => {
+        let v = m.get(s); if (v) return v;
+        if (typeof s !== "string") throw new Error("paint");
+        x.fillStyle = "#000"; x.fillStyle = s; const t = x.fillStyle;
+        if (t[0] === "#") v = [parseInt(t.slice(1, 3), 16), parseInt(t.slice(3, 5), 16), parseInt(t.slice(5, 7), 16), 1];
+        else if (t.startsWith("rgba(")) { const q = t.slice(5, -1).split(",").map(Number); v = [q[0], q[1], q[2], q[3]]; }
+        else throw new Error("colour space");
+        if (m.size > 4000) m.clear();
+        m.set(s, v); return v;
+      };
+    })();
+    const pack = (c, ga) => { const a = Math.max(0, Math.min(1, c[3] * ga)); return ((Math.round(a * 255) << 24) | (Math.round(c[2] * a) << 16) | (Math.round(c[1] * a) << 8) | Math.round(c[0] * a)) >>> 0; };
+    const TAU = Math.PI * 2;
+    // a stand-in drawing context that records Fabric's own drawing as triangles in scene coordinates
+    function Rec(tol) { this.tol = tol; this.P = []; this.C = []; this.ops = 0; this.curvy = false; this.canvas = { width: 1, height: 1 }; this.reset([1, 0, 0, 1, 0, 0]); }
+    const RP = Rec.prototype;
+    RP.reset = function (m) {
+      this.m = m.slice(); this.stack = []; this.subs = []; this.cur = null;
+      this.globalAlpha = 1; this.fillStyle = "#000"; this.strokeStyle = "#000"; this.lineWidth = 1; this.lineCap = "butt"; this.lineJoin = "miter"; this.miterLimit = 10;
+      this.lineDashOffset = 0; this.dash = []; this.globalCompositeOperation = "source-over"; this.filter = "none";
+      this.shadowColor = "rgba(0, 0, 0, 0)"; this.shadowBlur = 0; this.shadowOffsetX = 0; this.shadowOffsetY = 0;
+    };
+    const KEEP = ["globalAlpha", "fillStyle", "strokeStyle", "lineWidth", "lineCap", "lineJoin", "miterLimit", "lineDashOffset", "globalCompositeOperation", "filter", "shadowColor", "shadowBlur", "shadowOffsetX", "shadowOffsetY"];
+    RP.save = function () { const s = { m: this.m.slice(), dash: this.dash.slice() }; for (const k of KEEP) s[k] = this[k]; this.stack.push(s); };
+    RP.restore = function () { const s = this.stack.pop(); if (!s) return; this.m = s.m; this.dash = s.dash; for (const k of KEEP) this[k] = s[k]; };
+    RP.setTransform = function (a, b, c, d, e, f) { if (a && typeof a === "object") ({ a, b, c, d, e, f } = a); this.m = [a, b, c, d, e, f]; };
+    RP.resetTransform = function () { this.m = [1, 0, 0, 1, 0, 0]; };
+    RP.getTransform = function () { const m = this.m; return { a: m[0], b: m[1], c: m[2], d: m[3], e: m[4], f: m[5] }; };
+    RP.transform = function (a, b, c, d, e, f) { const m = this.m; this.m = [m[0] * a + m[2] * b, m[1] * a + m[3] * b, m[0] * c + m[2] * d, m[1] * c + m[3] * d, m[0] * e + m[2] * f + m[4], m[1] * e + m[3] * f + m[5]]; };
+    RP.translate = function (x, y) { this.transform(1, 0, 0, 1, x, y); };
+    RP.scale = function (x, y) { this.transform(x, 0, 0, y, 0, 0); };
+    RP.rotate = function (t) { const c = Math.cos(t), s = Math.sin(t); this.transform(c, s, -s, c, 0, 0); };
+    RP.beginPath = function () { this.subs = []; this.cur = null; };
+    RP.moveTo = function (x, y) { const m = this.m; this.cur = [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; this.subs.push(this.cur); };
+    RP.lineTo = function (x, y) { if (!this.cur) return this.moveTo(x, y); const m = this.m; this.cur.push(m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]); };
+    RP.closePath = function () { const c = this.cur; if (!c || !c.length) return; c.closed = true; this.cur = [c[0], c[1]]; this.subs.push(this.cur); };
+    RP.quadraticCurveTo = function (cx, cy, x, y) {
+      if (!this.cur) this.moveTo(cx, cy);
+      const m = this.m, c = this.cur, x0 = c[c.length - 2], y0 = c[c.length - 1];
+      const x1 = m[0] * cx + m[2] * cy + m[4], y1 = m[1] * cx + m[3] * cy + m[5], x2 = m[0] * x + m[2] * y + m[4], y2 = m[1] * x + m[3] * y + m[5];
+      const dd = Math.hypot(x0 - 2 * x1 + x2, y0 - 2 * y1 + y2), n = Math.min(1000, Math.max(1, Math.ceil(Math.sqrt(dd / (4 * this.tol)))));
+      if (n > 1) this.curvy = true;
+      for (let i = 1; i <= n; i++) { const t = i / n, u = 1 - t; c.push(u * u * x0 + 2 * u * t * x1 + t * t * x2, u * u * y0 + 2 * u * t * y1 + t * t * y2); }
+    };
+    RP.bezierCurveTo = function (ax, ay, bx, by, x, y) {
+      if (!this.cur) this.moveTo(ax, ay);
+      const m = this.m, c = this.cur, x0 = c[c.length - 2], y0 = c[c.length - 1];
+      const x1 = m[0] * ax + m[2] * ay + m[4], y1 = m[1] * ax + m[3] * ay + m[5], x2 = m[0] * bx + m[2] * by + m[4], y2 = m[1] * bx + m[3] * by + m[5];
+      const x3 = m[0] * x + m[2] * y + m[4], y3 = m[1] * x + m[3] * y + m[5];
+      const dd = Math.max(Math.hypot(x0 - 2 * x1 + x2, y0 - 2 * y1 + y2), Math.hypot(x1 - 2 * x2 + x3, y1 - 2 * y2 + y3));
+      const n = Math.min(1000, Math.max(1, Math.ceil(Math.sqrt((3 * dd) / (4 * this.tol)))));
+      if (n > 1) this.curvy = true;
+      for (let i = 1; i <= n; i++) {
+        const t = i / n, u = 1 - t, a = u * u * u, b = 3 * u * u * t, d = 3 * u * t * t, e = t * t * t;
+        c.push(a * x0 + b * x1 + d * x2 + e * x3, a * y0 + b * y1 + d * y2 + e * y3);
+      }
+    };
+    const mScale = m => Math.max(Math.hypot(m[0], m[1]), Math.hypot(m[2], m[3])) || 1;
+    const arcStep = (r, tol) => (r <= tol ? Math.PI / 2 : 2 * Math.acos(Math.max(-1, 1 - tol / r)));
+    RP.ellipse = function (x, y, rx, ry, rot, a0, a1, ccw) {
+      if (!(rx >= 0 && ry >= 0)) throw new Error("radius");
+      let sw = a1 - a0;
+      if (!ccw) { if (sw >= TAU) sw = TAU; else { sw %= TAU; if (sw < 0) sw += TAU; } }
+      else { if (sw <= -TAU) sw = -TAU; else { sw %= TAU; if (sw > 0) sw -= TAU; } }
+      const m = this.m, cr = Math.cos(rot || 0), sr = Math.sin(rot || 0);
+      const n = Math.min(4096, Math.max(1, Math.ceil(Math.abs(sw) / arcStep(Math.max(rx, ry) * mScale(m), this.tol))));
+      this.curvy = true;
+      for (let i = 0; i <= n; i++) {
+        const t = a0 + (sw * i) / n, ex = rx * Math.cos(t), ey = ry * Math.sin(t), px = x + ex * cr - ey * sr, py = y + ex * sr + ey * cr;
+        if (i === 0 && !this.cur) this.moveTo(px, py); else this.lineTo(px, py);
+      }
+    };
+    RP.arc = function (x, y, r, a0, a1, ccw) { this.ellipse(x, y, r, r, 0, a0, a1, ccw); };
+    RP.rect = function (x, y, w, h) { this.moveTo(x, y); this.lineTo(x + w, y); this.lineTo(x + w, y + h); this.lineTo(x, y + h); this.closePath(); };
+    RP.setLineDash = function (a) { if (!Array.isArray(a) || a.some(v => !(v >= 0) || !isFinite(v))) return; this.dash = a.length % 2 ? a.concat(a) : a.slice(); };
+    RP.getLineDash = function () { return this.dash.slice(); };
+    RP.check = function () {
+      if (this.globalCompositeOperation !== "source-over" || (this.filter && this.filter !== "none")) throw new Error("blend");
+      if ((this.shadowBlur || this.shadowOffsetX || this.shadowOffsetY) && colOf(this.shadowColor)[3] > 0) throw new Error("shadow");
+    };
+    RP.tri = function (ax, ay, bx, by, cx, cy, c) { this.P.push(ax, ay, bx, by, cx, cy); this.C.push(c, c, c); };
+    const convex = s => {
+      let n = s.length / 2;
+      if (n > 3 && s[0] === s[2 * n - 2] && s[1] === s[2 * n - 1]) n--;
+      if (n < 3) return false;
+      let sign = 0, turn = 0;
+      for (let i = 0; i < n; i++) {
+        const a = i * 2, b = ((i + 1) % n) * 2, c = ((i + 2) % n) * 2;
+        const ux = s[b] - s[a], uy = s[b + 1] - s[a + 1], vx = s[c] - s[b], vy = s[c + 1] - s[b + 1], cr = ux * vy - uy * vx;
+        if ((ux === 0 && uy === 0) || (vx === 0 && vy === 0)) continue;
+        if (Math.abs(cr) > 1e-12) { const sg = cr > 0 ? 1 : -1; if (sign && sg !== sign) return false; sign = sg; }
+        turn += Math.atan2(cr, ux * vx + uy * vy);
+      }
+      return sign !== 0 && Math.abs(turn) < TAU + .01;
+    };
+    RP.fill = function (rule) {
+      if (rule && typeof rule === "object") throw new Error("path2d");
+      this.check();
+      const c = colOf(this.fillStyle); if (c[3] * this.globalAlpha <= 0) return;
+      const cs = this.subs.filter(s => s.length >= 6); if (!cs.length) return;
+      const cp = pack(c, this.globalAlpha); this.ops++;
+      if (cs.length === 1 && convex(cs[0])) { const s = cs[0], n = s.length / 2; for (let i = 1; i < n - 1; i++) this.tri(s[0], s[1], s[2 * i], s[2 * i + 1], s[2 * i + 2], s[2 * i + 3], cp); return; }
+      const T = window.Tess2, res = T.tesselate({ contours: cs, windingRule: rule === "evenodd" ? T.WINDING_ODD : T.WINDING_NONZERO, elementType: T.POLYGONS, polySize: 3, vertexSize: 2 });
+      const v = res.vertices, e = res.elements;
+      for (let i = 0; i + 2 < e.length; i += 3) {
+        if (e[i] < 0 || e[i + 1] < 0 || e[i + 2] < 0) continue;
+        const a = e[i] * 2, b = e[i + 1] * 2, d = e[i + 2] * 2;
+        this.tri(v[a], v[a + 1], v[b], v[b + 1], v[d], v[d + 1], cp);
+      }
+    };
+    RP.stroke = function (p) {
+      if (p && typeof p === "object") throw new Error("path2d");
+      this.check();
+      const lw = +this.lineWidth; if (!(lw > 0)) return;
+      const c = colOf(this.strokeStyle), a = c[3] * this.globalAlpha; if (a <= 0) return;
+      // a see-through stroke overlaps itself at joins; the canvas draws it in one piece, so it stays with the canvas
+      if (a < .999) throw new Error("translucent stroke");
+      this.ops++;
+      strokeOut(this, lw, pack(c, this.globalAlpha));
+    };
+    // strokes are built in the drawing's own space (so a stretched shape gets a stretched pen) and mapped back
+    const strokeOut = (R, lw, cp) => {
+      const m = R.m, det = m[0] * m[3] - m[1] * m[2];
+      if (Math.abs(det) < 1e-12) return;
+      const ia = m[3] / det, ib = -m[1] / det, ic = -m[2] / det, id = m[0] / det, ie = -(ia * m[4] + ic * m[5]), iff = -(ib * m[4] + id * m[5]);
+      const hw = lw / 2, ms = mScale(m), step = arcStep(hw * ms, R.tol), cap = R.lineCap, join = R.lineJoin, lim = R.miterLimit;
+      const W = (x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+      const T3 = (ax, ay, bx, by, cx, cy) => { const A = W(ax, ay), B = W(bx, by), C = W(cx, cy); R.tri(A[0], A[1], B[0], B[1], C[0], C[1], cp); };
+      const fan = (px, py, a0, sw) => {
+        const n = Math.max(1, Math.ceil(Math.abs(sw) / step)); if (n > 1 || Math.abs(sw) > .01) R.curvy = true;
+        let qx = px + hw * Math.cos(a0), qy = py + hw * Math.sin(a0);
+        for (let i = 1; i <= n; i++) { const t = a0 + (sw * i) / n, rx = px + hw * Math.cos(t), ry = py + hw * Math.sin(t); T3(px, py, qx, qy, rx, ry); qx = rx; qy = ry; }
+      };
+      const capAt = (px, py, dx, dy) => {
+        // (dx, dy) points out of the line
+        if (cap === "round") fan(px, py, Math.atan2(dx, -dy), -Math.PI);
+        else if (cap === "square") { const nx = -dy * hw, ny = dx * hw, ex = dx * hw, ey = dy * hw; T3(px + nx, py + ny, px - nx, py - ny, px + nx + ex, py + ny + ey); T3(px - nx, py - ny, px - nx + ex, py - ny + ey, px + nx + ex, py + ny + ey); }
+      };
+      const line = (raw, closed) => {
+        const pts = [];
+        for (let i = 0; i < raw.length; i += 2) {
+          const x = raw[i], y = raw[i + 1];
+          if (pts.length && Math.abs(pts[pts.length - 2] - x) < 1e-9 && Math.abs(pts[pts.length - 1] - y) < 1e-9) continue;
+          pts.push(x, y);
+        }
+        let n = pts.length / 2;
+        if (closed && n > 2 && Math.abs(pts[0] - pts[2 * n - 2]) < 1e-9 && Math.abs(pts[1] - pts[2 * n - 1]) < 1e-9) n--;
+        // a line that goes nowhere still shows its round or square cap as a dot
+        if (n < 2) { if (!closed && raw.length >= 4 && pts.length) dot(pts[0], pts[1]); return; }
+        const segs = closed ? n : n - 1, D = [];
+        for (let i = 0; i < segs; i++) {
+          const a = i * 2, b = ((i + 1) % n) * 2, x0 = pts[a], y0 = pts[a + 1], x1 = pts[b], y1 = pts[b + 1], L = Math.hypot(x1 - x0, y1 - y0);
+          const dx = (x1 - x0) / L, dy = (y1 - y0) / L, nx = -dy * hw, ny = dx * hw; D.push(dx, dy);
+          T3(x0 + nx, y0 + ny, x0 - nx, y0 - ny, x1 + nx, y1 + ny); T3(x0 - nx, y0 - ny, x1 - nx, y1 - ny, x1 + nx, y1 + ny);
+        }
+        const joinAt = (px, py, d0x, d0y, d1x, d1y) => {
+          const cr = d0x * d1y - d0y * d1x, dt = d0x * d1x + d0y * d1y;
+          if (Math.abs(cr) < 1e-9 && dt > 0) return;
+          if (Math.abs(cr) < 1e-9) { if (join === "round") fan(px, py, Math.atan2(d0x, -d0y), -Math.PI); return; }
+          const s = cr > 0 ? -1 : 1, ax = px - d0y * hw * s, ay = py + d0x * hw * s, bx = px - d1y * hw * s, by = py + d1x * hw * s;
+          if (join === "round") { const a0 = Math.atan2(ay - py, ax - px); let sw = Math.atan2(by - py, bx - px) - a0; if (sw > Math.PI) sw -= TAU; if (sw < -Math.PI) sw += TAU; fan(px, py, a0, sw); return; }
+          const sh = Math.sqrt((1 + dt) / 2);
+          if (join !== "bevel" && sh > 1e-9 && 1 / sh <= lim) {
+            let mx = ax + bx - 2 * px, my = ay + by - 2 * py; const ml = Math.hypot(mx, my) || 1; mx = (mx / ml) * (hw / sh); my = (my / ml) * (hw / sh);
+            T3(px, py, ax, ay, px + mx, py + my); T3(px, py, px + mx, py + my, bx, by);
+          } else T3(px, py, ax, ay, bx, by);
+        };
+        // join at each corner, between the segment coming in and the one going out
+        for (let i = closed ? 0 : 1; i < (closed ? n : n - 1); i++) {
+          const s0 = ((i - 1 + segs) % segs) * 2, s1 = i * 2;
+          joinAt(pts[i * 2], pts[i * 2 + 1], D[s0], D[s0 + 1], D[s1], D[s1 + 1]);
+        }
+        if (!closed) { capAt(pts[0], pts[1], -D[0], -D[1]); const e = (n - 1) * 2, l = (segs - 1) * 2; capAt(pts[e], pts[e + 1], D[l], D[l + 1]); }
+      };
+      const dot = (px, py) => {
+        if (cap === "round") fan(px, py, 0, TAU);
+        else if (cap === "square") { T3(px - hw, py - hw, px + hw, py - hw, px + hw, py + hw); T3(px - hw, py - hw, px + hw, py + hw, px - hw, py + hw); }
+      };
+      // the pattern is laid along the outline; each dash is a short open line with its own caps
+      const dash = R.dash, total = dash.reduce((s, v) => s + v, 0);
+      const dashed = (pts, closed) => {
+        const q = pts.slice(); if (closed) q.push(pts[0], pts[1]);
+        let k = 0, left = 0, on = true, ph = ((R.lineDashOffset % total) + total) % total;
+        while (ph > 0) { if (ph >= dash[k]) { ph -= dash[k]; k = (k + 1) % dash.length; on = !on; } else { left = dash[k] - ph; ph = 0; } }
+        if (!left) left = dash[k];
+        let piece = on ? [q[0], q[1]] : null;
+        const end = () => { if (piece) line(piece, false); };
+        for (let i = 0; i + 3 < q.length; i += 2) {
+          let x0 = q[i], y0 = q[i + 1]; const x1 = q[i + 2], y1 = q[i + 3]; let L = Math.hypot(x1 - x0, y1 - y0);
+          while (L > 1e-12) {
+            if (left >= L) { left -= L; if (piece) piece.push(x1, y1); L = 0; }
+            else {
+              const t = left / L, mx = x0 + (x1 - x0) * t, my = y0 + (y1 - y0) * t;
+              if (piece) { piece.push(mx, my); end(); piece = null; } else piece = [mx, my];
+              L -= left; x0 = mx; y0 = my; k = (k + 1) % dash.length; on = !on; left = dash[k];
+              if (on && !piece) piece = [x0, y0];
+            }
+          }
+        }
+        end();
+      };
+      for (const s of R.subs) {
+        if (s.length < 4) continue;
+        const u = new Array(s.length);
+        for (let i = 0; i < s.length; i += 2) { u[i] = ia * s[i] + ic * s[i + 1] + ie; u[i + 1] = ib * s[i] + id * s[i + 1] + iff; }
+        if (dash.length && total > 0) dashed(u, !!s.closed); else line(u, !!s.closed);
+      }
+    };
+    // which shapes the chip can draw exactly like the canvas
+    const GTYPES = new Set(["rect", "circle", "ellipse", "triangle", "polygon", "polyline", "path", "line"]);
+    const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+    const plain = o => !o.shadow && !o.clipPath && !o.backgroundColor && !(o.outerGlow && o.outerGlow.b) && !o.feather
+      && (!o.globalCompositeOperation || o.globalCompositeOperation === "source-over") && !(view.overprint && (o.opFill || o.opStroke))
+      && !(o.widthPts && !window.paper) && !own(o, "render") && !own(o, "_render") && !own(o, "drawObject");
+    const recObj = (R, o, depth) => {
+      if (o.visible === false) return true;
+      if (!plain(o)) return false;
+      if (o.type === "group") {
+        if (depth > 6 || (o.opacity ?? 1) < 1 || !o._objects) return false;
+        for (const c of o._objects) if (!recObj(R, c, depth + 1)) return false;
+        return true;
+      }
+      if (!GTYPES.has(o.type)) return false;
+      if (o.width === 0 && o.height === 0 && o.strokeWidth === 0) return true;
+      const op = o.opacity ?? 1, ops0 = R.ops;
+      R.reset(o.calcTransformMatrix()); R.globalAlpha = op;
+      o._setStrokeStyles(R, o); o._setFillStyles(R, o); o._render(R);
+      // a see-through object with more than one paint is drawn by the canvas as one layer
+      return !(op < 1 && R.ops - ops0 > 1);
+    };
+    const tessOf = (r, lvl, tol) => {
+      const o = r.o, g = o.__gpu;
+      if (g && g.gen === r.gen && (!g.ok || !g.curvy || g.lvl === lvl)) { g.used = frame; return g.ok ? g : null; }
+      if (tessLeft <= 0) { tessPending = true; return null; }
+      const R = new Rec(tol), tq = performance.now();
+      let ok = false; try { ok = recObj(R, o, 0); } catch (e) { ok = false; }
+      const tz = performance.now() - tq; tessLeft -= tz; engStats.tessMs = (engStats.tessMs || 0) + tz;
+      let d = { ok: false };
+      if (ok) {
+        const n = R.C.length, Pw = R.P, P = new Float32Array(n * 2), ox = n ? Math.round(Pw[0]) : 0, oy = n ? Math.round(Pw[1]) : 0;
+        for (let i = 0; i < n; i++) { P[2 * i] = Pw[2 * i] - ox; P[2 * i + 1] = Pw[2 * i + 1] - oy; }
+        d = { ok: true, P, C: Uint32Array.from(R.C), n, ox, oy, curvy: R.curvy };
+      }
+      if (g && g.ok) gpuMem -= g.n * 12;
+      d.gen = r.gen; d.lvl = lvl; d.used = frame;
+      if (d.ok) gpuMem += d.n * 12;
+      o.__gpu = d; gpuObjs.add(o);
+      return d.ok ? d : null;
+    };
+    const gpuForget = o => { const g = o.__gpu; if (!g) return; if (g.ok) gpuMem -= g.n * 12; delete o.__gpu; gpuObjs.delete(o); };
+    // keep the triangles under about 200 MB, dropping what was used least recently
+    const gpuEvict = () => {
+      if (gpuMem < 200e6) return;
+      const all = [...gpuObjs].filter(o => o.__gpu && o.__gpu.ok).sort((a, b) => a.__gpu.used - b.__gpu.used);
+      for (const o of all) { if (gpuMem < 140e6) break; gpuForget(o); }
+    };
+    // shapes that weren't turned into triangles in time are prepared while the editor is idle
+    const warm = dl => {
+      warmT = 0; if (!tessPending || !GPU.ok) return;
+      tessPending = false;
+      const v = cv.viewportTransform, d = cv.getRetinaScaling(), S = v[0] * d, lvl = Math.ceil(Math.log2(S)), tol = .3 / (2 ** lvl * 2);
+      const W = cv.lowerCanvasEl.width / S, H = cv.lowerCanvasEl.height / S, x0 = -v[4] / v[0], y0 = -v[5] / v[0];
+      tessLeft = dl && dl.timeRemaining ? Math.max(4, dl.timeRemaining() - 2) : 12;
+      for (const r of query([x0, y0, x0 + W, y0 + H])) { if (!r.lift) tessOf(r, lvl, tol); if (tessPending) break; }
+      if (tessPending) warmT = (window.requestIdleCallback || setTimeout)(warm);
+    };
+    // a run of shapes goes through the chip in one call, then onto the tile
+    const gpuRun = (x, t, run, S, lvl, tol) => {
+      let n = 0; for (const g of run) n += g.n;
+      if (GPU.pos.length < n * 2) GPU.pos = new Float32Array(Math.max(n * 2, GPU.pos.length * 2));
+      if (GPU.col.length < n) GPU.col = new Uint32Array(Math.max(n, GPU.col.length * 2));
+      const pos = GPU.pos, col = GPU.col, bx = -t.i * TS, by = -t.j * TS, tq = performance.now();
+      let k = 0;
+      for (const g of run) {
+        const P = g.P, m = g.n, ax = g.ox * S + bx, ay = g.oy * S + by;
+        for (let i = 0, j = k * 2; i < m * 2; i += 2, j += 2) { pos[j] = P[i] * S + ax; pos[j + 1] = P[i + 1] * S + ay; }
+        col.set(g.C, k); k += m;
+      }
+      const tc = performance.now(); gpuDraw(n);
+      x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(GPU.c, 0, 0); x.restore();
+      const td = performance.now(); engStats.copyMs = (engStats.copyMs || 0) + tc - tq; engStats.chipMs = (engStats.chipMs || 0) + td - tc; engStats.verts = (engStats.verts || 0) + n;
+      engStats.gpu = (engStats.gpu || 0) + run.length; engStats.gpuAll = (engStats.gpuAll || 0) + run.length;
     };
     const renderTile = t => {
       const c = t.c, x = c.getContext("2d");
@@ -6426,7 +6775,23 @@ window.DSCanvas = function (kit) {
         x.save(); x.transform(v[0], v[1], v[2], v[3], v[4], v[5]);
         const tr0 = tileRect(t), pad = 2 / (t.z * t.d);
         const list = query([tr0[0] - pad, tr0[1] - pad, tr0[2] + pad, tr0[3] + pad]);
-        for (let i = 0; i < list.length; i++) { const r = list[i]; if (r.o && !r.lift) r.o.render(x); }
+        if (list.length < (gAll ? 1 : 8) || !gpuOn()) { for (let i = 0; i < list.length; i++) { const r = list[i]; if (r.o && !r.lift) r.o.render(x); } }
+        else {
+          // runs of plain shapes go through the graphics chip; everything else is drawn in between, in order
+          const S = t.z * t.d, lvl = Math.ceil(Math.log2(S)), tol = .3 / (2 ** lvl * 2);
+          let run = [], rn = 0;
+          const flush = () => {
+            if (!run.length) return;
+            if (!gAll && run.length < 4 && rn < 4000) run.forEach(q => q.r.o.render(x)); else gpuRun(x, t, run.map(q => q.g), S);
+            run = []; rn = 0;
+          };
+          for (let i = 0; i < list.length; i++) {
+            const r = list[i]; if (!r.o || r.lift) continue;
+            const g = tessOf(r, lvl, tol);
+            if (g) { run.push({ r, g }); rn += g.n; } else { flush(); r.o.render(x); }
+          }
+          flush();
+        }
         x.restore();
         engStats.drawn += list.length;
       } finally { cv.viewportTransform = keepV; cv.skipOffscreen = keepSkip; }
@@ -6442,7 +6807,7 @@ window.DSCanvas = function (kit) {
       if (tiles.size <= MAXT) return;
       [...tiles.entries()].filter(([, t]) => t.used !== frame).sort((a, b) => a[1].used - b[1].used).slice(0, tiles.size - MAXT).forEach(([k, t]) => drop(k, t));
     };
-    const background = () => `${present}|${view.grid}|${prefs.gridSize}|${pasteColour()}|${view.light}|${UIC}|${view.overprint}|${iso ? 1 : 0}|` + doc.artboards.map(a => `${a.x},${a.y},${a.w},${a.h},${a.bg}`).join(";");
+    const background = () => `${present}|${view.grid}|${prefs.gridSize}|${pasteColour()}|${view.light}|${UIC}|${view.overprint}|${iso ? 1 : 0}|${gpuOn() ? "g" : ""}|` + doc.artboards.map(a => `${a.x},${a.y},${a.w},${a.h},${a.bg}`).join(";");
     const covered = (z, d, i, j) => {
       if (!fbLvl) return false;
       const t0 = [...tiles.values()].find(t => t.lvl === fbLvl); if (!t0) return false;
@@ -6450,7 +6815,7 @@ window.DSCanvas = function (kit) {
       return tiles.has(fbLvl + "|" + Math.floor(cx / TS) + "|" + Math.floor(cy / TS));
     };
     const draw = ctx => {
-      const t0 = performance.now(); frame++; engStats.drawn = 0;
+      const t0 = performance.now(); frame++; engStats.drawn = 0; engStats.gpu = 0; tessLeft = 45;
       const v = cv.viewportTransform, d = cv.getRetinaScaling(), z = v[0];
       const W = ctx.canvas.width, H = ctx.canvas.height;
       const sig = background(); if (sig !== bgSig) { bgSig = sig; dropAll(); }
@@ -6499,7 +6864,10 @@ window.DSCanvas = function (kit) {
       }
       if (!missing && fbLvl !== lvl && !zooming) fbLvl = "";
       evict();
-      engStats.tiles = tiles.size; engStats.ms = performance.now() - t0; engStats.missing = missing;
+      engStats.tiles = tiles.size; engStats.ms = performance.now() - t0; engStats.missing = missing; engStats.gpuMem = gpuMem;
+      engGpu = GPU.ok && gpuOn();
+      gpuEvict();
+      if (tessPending && !warmT) warmT = (window.requestIdleCallback || setTimeout)(warm);
       // finish the rest on the next frames
       if (missing) { clearTimeout(settleT); settleT = setTimeout(() => cv.requestRenderAll(), zooming ? 150 : 0); }
     };
@@ -6593,12 +6961,13 @@ window.DSCanvas = function (kit) {
       if (!tiles.size) return;
       fullDue = true;
       const act = cv.getActiveObjects();
-      if (act.length && act.length <= 400) act.forEach(o => { let t = o; while (t.group && t.group.type !== "activeSelection") t = t.group; if (t.__eng && !t.__eng.lift) invalidate(t.__eng.b, false); });
+      if (act.length && act.length <= 400) act.forEach(o => { let t = o; while (t.group && t.group.type !== "activeSelection") t = t.group; if (t.__eng) t.__eng.gen++; if (t.__eng && !t.__eng.lift) invalidate(t.__eng.b, false); });
       cv.requestRenderAll();
     };
     if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", () => { staleAll(); cv.requestRenderAll(); });
     window.addEventListener("resize", () => { cv.requestRenderAll(); });
     if (/[?&]cxdebug\b/.test(location.search) && window.__cx) Object.defineProperty(window.__cx, "eng", { get: () => Object.assign({ on: engWanted(), recs: recs.length, cells: grid.size, big: big.size }, engStats) });
+    if (/[?&]cxdebug\b/.test(location.search) && window.__cx) window.__cx.engDrop = () => { [...gpuObjs].forEach(gpuForget); dropAll(); bgSig = ""; };
   }
   refreshUI();
 };
