@@ -217,7 +217,8 @@ window.DSCanvas = function (kit) {
       ["Artboards", [["New Artboard", "", "ab-new"], ["Duplicate Artboard", "", "ab-dup"], ["Fit to Artwork Bounds", "", "ab-fit"], ["Delete Artboard", "", "ab-delete"]]]]],
     ["Text", [["Change Case", [["UPPERCASE", "", "case:upper"], ["lowercase", "", "case:lower"], ["Title Case", "", "case:title"], ["Sentence case", "", "case:sentence"]]],
       ["Paragraph", [["Align Left", "", "talign:left"], ["Align Centre", "", "talign:center"], ["Align Right", "", "talign:right"], ["Justify", "", "talign:justify"]]], "-",
-      ["Area Type", "", "area-type"], ["Point Type", "", "point-type"], ["Create Outlines", "mod+shift+O", "outline-text"], "-", ["Fill With Placeholder Text", "", "lorem"], ["Font Pairs", "", "assets:text"]]],
+      ["Area Type", "", "area-type"], ["Point Type", "", "point-type"], ["Create Outlines", "mod+shift+O", "outline-text"], "-",
+      ["Threaded Text", [["Create", "", "thread-make"], ["Add Linked Box", "", "thread-add"], ["Release Selection", "", "thread-release"], ["Remove Threading", "", "thread-remove"]]], ["Glyphs", "", "glyphs"], ["Fill With Placeholder Text", "", "lorem"], ["Font Pairs", "", "assets:text"]]],
     ["Effect", [["Drop Shadow", "", "fx:shadow"], ["Remove Drop Shadow", "", "fx:noshadow"], "-",
       ["Warp", [["Arc…", "", "warp:arc"], ["Arc Lower…", "", "warp:arc-lower"], ["Arc Upper…", "", "warp:arc-upper"], ["Bulge…", "", "warp:bulge"], ["Flag…", "", "warp:flag"], ["Wave…", "", "warp:wave"], ["Rise…", "", "warp:rise"], ["Squeeze…", "", "warp:squeeze"], ["Inflate…", "", "warp:inflate"], ["Twist…", "", "warp:twist"]]],
       ["Distort & Transform", [["Pucker & Bloat…", "", "fxp:pucker"], ["Roughen…", "", "fxp:roughen"], ["Zig Zag…", "", "fxp:zigzag"], ["Transform Each…", "", "transform-each"]]],
@@ -376,7 +377,7 @@ window.DSCanvas = function (kit) {
     });
   })();
   if (F.Canvas2dFilterBackend) F.filterBackend = new F.Canvas2dFilterBackend();
-  const PROPS = ["name", "locked", "kind", "kindRadius", "anchors", "closed", "hasControls", "lockMovementX", "lockMovementY", "lockScalingX", "lockScalingY", "lockRotation", "maskShape", "lockRatio", "strokeAlign", "arrowStart", "arrowEnd", "textWrap", "wrapOffset", "fillSw", "strokeSw", "innerGlow", "outerGlow", "feather", "symbolId", "widthPts", "paints", "opFill", "opStroke"];
+  const PROPS = ["name", "locked", "kind", "kindRadius", "anchors", "closed", "hasControls", "lockMovementX", "lockMovementY", "lockScalingX", "lockScalingY", "lockRotation", "maskShape", "lockRatio", "strokeAlign", "arrowStart", "arrowEnd", "textWrap", "wrapOffset", "fillSw", "strokeSw", "innerGlow", "outerGlow", "feather", "symbolId", "widthPts", "paints", "opFill", "opStroke", "otf", "tid", "tnext", "frameH", "tsep", "tover"];
   const cv = new F.Canvas($("canvas", stage), {
     preserveObjectStacking: true, stopContextMenu: true, fireRightClick: true, uniformScaling: false, uniScaleKey: "shiftKey",
     selectionColor: tint(UIC, .07), selectionBorderColor: UIC, selectionLineWidth: 1, targetFindTolerance: 4
@@ -814,6 +815,431 @@ window.DSCanvas = function (kit) {
   const flat = objs => objs.flatMap(o => (o.type === "group" ? flat(o.getObjects()) : [o]));
   const loadFontsOf = objs => Promise.all(flat(objs).filter(isText).map(o => loadFont(o.fontFamily, o.fontWeight)));
   const refreshText = () => { flat(cv.getObjects()).forEach(o => { if (o.initDimensions) { o.initDimensions(); o.setCoords(); o.dirty = true; } }); cv.requestRenderAll(); };
+
+  /* ---------- OpenType features
+     A text object's "otf" lists the font features turned on ("smcp,onum") and the default ones turned
+     off ("-liga"); "-kern" turns kerning off. The web fonts the editor shows leave most features out,
+     so a text object that uses them draws with a copy of its family's full font file from the google/fonts
+     repository, changed in the browser so those features always apply. */
+  const OT_DEFAULT_ON = new Set(["liga", "calt", "kern"]);
+  let otMeta = null, otMetaP = null;
+  const otLoadMeta = () => otMetaP || (otMetaP = loadScript("js/canvas-ot.js").then(() => (otMeta = window.DS_CANVAS_OT)).catch(e => { otMetaP = null; throw e; }));
+  const otList = o => String(o.otf || "").split(",").filter(Boolean);
+  const otOn = (o, t) => (OT_DEFAULT_ON.has(t) ? !otList(o).includes("-" + t) : otList(o).includes(t));
+  const otKeyOf = o => otList(o).filter(t => t !== "-kern").sort().join(",");
+  const otNoKern = o => !!o.otf && otList(o).includes("-kern");
+  const otFeatsOf = family => (otMeta && otMeta.fonts[family] && otMeta.fonts[family].f) || {};
+  const otBufs = {}, otFaces = {};
+  let otCount = 0;
+  const otUrl = p => `https://raw.githubusercontent.com/google/fonts/${otMeta.sha}/${p.split("/").map(encodeURIComponent).join("/")}`;
+  // which full font file draws this family at this weight and style, and how to register it
+  function otSource(family, weight, italic) {
+    const m = otMeta && otMeta.fonts[family]; if (!m) return null;
+    if (m.u || m.i) {
+      const p = italic && m.i ? m.i : m.u || m.i;
+      return { path: p, desc: { weight: m.w ? m.w.replace("-", " ") : "400", style: p === m.i ? "italic" : "normal" } };
+    }
+    const set = (italic && m.s.i) || m.s.u || m.s.i, ws = Object.keys(set).map(Number);
+    const want = weight === "bold" ? 700 : +weight || 400, best = ws.reduce((b, x) => (Math.abs(x - want) < Math.abs(b - want) ? x : b), ws[0]);
+    return { path: set[best], desc: { weight: String(best), style: set === m.s.i ? "italic" : "normal" } };
+  }
+  // the name of this text's ready font variant, or "" while it loads (loading starts here)
+  function otFace(o, st) {
+    if (!o.otf) return "";
+    const fk = otKeyOf(o); if (!fk) return "";
+    if (!otMeta) { otLoadMeta().then(otRefresh).catch(() => {}); return ""; }
+    const s = st || o, src = otSource(s.fontFamily, s.fontWeight, s.fontStyle === "italic");
+    if (!src) return "";
+    const k = src.path + "|" + fk;
+    let f = otFaces[k];
+    if (!f) {
+      f = otFaces[k] = { name: "DS OpenType " + (++otCount), state: "loading" };
+      const on = [], off = [];
+      fk.split(",").forEach(t => (t[0] === "-" ? off.push(t.slice(1)) : on.push(t)));
+      (otBufs[src.path] || (otBufs[src.path] = fetch(otUrl(src.path)).then(r => { if (!r.ok) throw new Error("font file"); return r.arrayBuffer(); })))
+        .then(buf => { const b = otPatch(buf, on, off); if (!b) throw new Error("features"); return new FontFace(f.name, b, src.desc).load(); })
+        .then(face => { document.fonts.add(face); f.state = "ready"; otRefresh(); })
+        .catch(() => { f.state = "failed"; delete otBufs[src.path]; otRefresh(); });
+    }
+    return f.state === "ready" ? f.name : "";
+  }
+  // "ready", "loading" or "failed" for the panel
+  const otState = o => {
+    if (!otKeyOf(o)) return "ready";
+    if (!otMeta) return "loading";
+    const src = otSource(o.fontFamily, o.fontWeight, o.fontStyle === "italic"), f = src && otFaces[src.path + "|" + otKeyOf(o)];
+    return f ? f.state : "loading";
+  };
+  let otRefreshT = 0;
+  function otRefresh() {
+    cancelAnimationFrame(otRefreshT);
+    otRefreshT = requestAnimationFrame(() => {
+      flat(cv.getObjects()).forEach(o => { if (isText(o) && o.otf) { o.initDimensions(); o.setCoords(); o.set("dirty", true); } });
+      cv.requestRenderAll();
+      if (typeof refreshUI === "function") refreshUI();
+    });
+  }
+  /* ---------- Threaded text
+     Area text boxes can be linked so one story flows from box to box, like Illustrator's threaded text.
+     A threaded box keeps a fixed frame height ("frameH"); each box holds the part of the story that fits,
+     "tsep" is the space or line break swallowed where it was cut, and the last box keeps the text that
+     doesn't fit in "tover" (shown as a red + on its out port). Boxes are linked by "tid" and "tnext". */
+  const newTid = () => "t" + Math.random().toString(36).slice(2, 10);
+  const tBoxes = () => cv.getObjects().filter(o => o.type === "textbox");
+  const tById = id => (id ? tBoxes().find(o => o.tid === id) : null);
+  const tPrev = o => (o.tid ? tBoxes().find(x => x !== o && x.tnext === o.tid) : null);
+  const threaded = o => !!(o && o.type === "textbox" && o.tid && (o.tnext || tPrev(o)));
+  function chainOf(o) {
+    let h = o; const seen = new Set([o]);
+    for (let p = tPrev(h); p && !seen.has(p); p = tPrev(h)) { seen.add(p); h = p; }
+    const out = []; const s2 = new Set();
+    for (let b = h; b && !s2.has(b); b = tById(b.tnext)) { s2.add(b); out.push(b); }
+    return out;
+  }
+  const storyOf = ch => ch.map((b, i) => b.text + (i < ch.length - 1 ? b.tsep || "" : b.tover || "")).join("");
+  {
+    // a threaded box keeps its frame height and clips what's past it while you type
+    const TB = F.Textbox.prototype, id0 = TB.initDimensions, r0 = TB._render;
+    TB.initDimensions = function () { id0.call(this); if (this.frameH > 0) this.height = this.frameH; };
+    TB._render = function (ctx) {
+      if (!(this.frameH > 0)) return r0.call(this, ctx);
+      ctx.save(); ctx.beginPath(); ctx.rect(-this.width / 2 - this.fontSize, -this.height / 2 - this.fontSize, this.width + 2 * this.fontSize, this.height + this.fontSize + 2); ctx.clip();
+      r0.call(this, ctx); ctx.restore();
+    };
+  }
+  // where the wrapped lines of a box start and end in its text, the way Fabric splits it
+  function lineSpans(b) {
+    const G = F.util.string.graphemeSplit(b.text), starts = [], ends = [];
+    let cc = 0;
+    b._textLines.forEach((ln, i) => {
+      if (i > 0 && (G[cc] === "\n" || /[ \t]/.test(G[cc] || ""))) cc++;
+      starts.push(cc); cc += ln.length; ends.push(cc);
+    });
+    return { G, starts, ends };
+  }
+  // how many lines of a box fit its frame
+  function fitLines(b) {
+    let h = 0, n = 0; const L = b._textLines.length;
+    for (; n < L; n++) { const lh = b.getHeightOfLine(n); if (h + lh / b.lineHeight > b.frameH + .5) break; h += lh; }
+    return n;
+  }
+  // the part of a box's text that fits, the separator at the cut and the rest
+  function splitFit(b) {
+    const n = fitLines(b), L = b._textLines.length;
+    if (n >= L) return { keep: b.text, sep: "", rest: "" };
+    const { G, starts, ends } = lineSpans(b), e = n ? ends[n - 1] : 0;
+    return { keep: G.slice(0, e).join(""), sep: G.slice(e, starts[n]).join(""), rest: G.slice(starts[n]).join("") };
+  }
+  // pour a story into a chain of boxes, from the first
+  function flowChain(ch, story) {
+    let rest = story;
+    ch.forEach((b, i) => {
+      const last = i === ch.length - 1;
+      if (!(b.frameH > 0)) b.frameH = Math.max(b.fontSize * b.lineHeight, b.height);
+      b.set("text", rest); b.initDimensions();
+      const r = splitFit(b);
+      if (r.keep !== b.text) { b.set("text", r.keep); b.initDimensions(); }
+      b.tsep = last ? "" : r.sep; b.tover = last ? r.sep + r.rest : "";
+      rest = last ? "" : r.rest;
+      b.set("dirty", true); b.setCoords();
+    });
+    cv.requestRenderAll();
+  }
+  const reflow = o => { const ch = chainOf(o); flowChain(ch, storyOf(ch)); };
+  // while one box is being typed in, the text past its frame flows on into the boxes after it
+  cv.on("text:editing:entered", e => {
+    const o = e.target; if (!o || !(o.frameH > 0)) return;
+    const ch = chainOf(o), k = ch.indexOf(o);
+    o.__tail = k === ch.length - 1 ? o.tover || "" : (o.tsep || "") + storyOf(ch.slice(k + 1));
+    o.__tsep = k === ch.length - 1 ? "" : o.tsep || "";
+  });
+  cv.on("text:changed", e => {
+    const o = e.target; if (!o || !(o.frameH > 0) || o.__tail == null) return;
+    const ch = chainOf(o), k = ch.indexOf(o), down = ch.slice(k + 1);
+    if (!down.length) return;
+    const r = splitFit(o), after = o.__tail.slice(o.__tsep.length);
+    flowChain(down, r.rest ? r.rest + o.__tail : after);
+  });
+  cv.on("text:editing:exited", e => {
+    const o = e.target; if (!o || o.__tail == null) return;
+    const tail = o.__tail; o.__tail = o.__tsep = null;
+    if (!(o.frameH > 0)) return;
+    const ch = chainOf(o), k = ch.indexOf(o);
+    flowChain(ch.slice(k), o.text + tail);
+    changed(); refreshUI();
+  });
+  // resizing a threaded frame changes its size, not its type size, and the story reflows
+  const tResize = e => {
+    const o = e.target; if (!o || o.type !== "textbox" || !(o.frameH > 0)) return;
+    if (o.scaleX !== 1 || o.scaleY !== 1) {
+      const sx = Math.abs(o.scaleX), sy = Math.abs(o.scaleY);
+      o.set({ width: Math.max(20, o.width * sx), scaleX: 1, scaleY: 1 }); o.frameH = Math.max(o.fontSize * .5, o.frameH * sy);
+    }
+    reflow(o);
+  };
+  cv.on({ "object:scaling": tResize, "object:resizing": tResize, "object:modified": e => { if (e.target && e.target.frameH > 0 && e.target.type === "textbox") tResize(e); } });
+  // a pasted or duplicated box starts out of the thread; a deleted box's text flows on into the others
+  cv.on("object:added", e => {
+    const o = e.target; if (!o || o.type !== "textbox" || !o.tid || hist.busy) return;
+    if (tBoxes().some(x => x !== o && x.tid === o.tid)) { o.text = o.text + (o.tover || ""); o.tid = o.tnext = o.tsep = o.tover = ""; o.frameH = 0; o.initDimensions(); o.setCoords(); }
+  });
+  cv.on("object:removed", e => {
+    const o = e.target; if (!o || o.type !== "textbox" || !o.tid || hist.busy) return;
+    const prev = tPrev(o), next = tById(o.tnext);
+    if (!prev && !next) return;
+    const before = prev ? chainOf(prev) : [], after = next ? chainOf(next).filter(x => x !== o) : [];
+    const story = storyOf([...before, o, ...after]);
+    if (prev) prev.tnext = o.tnext || "";
+    const ch = before.length ? before.concat(after.filter(x => !before.includes(x))) : after;
+    if (ch.length) flowChain(ch, story);
+  });
+  // the ports: in at the top left, out at the bottom right, with the thread drawn between boxes
+  const portAt = (o, out) => F.util.transformPoint(new F.Point(out ? o.width / 2 : -o.width / 2, out ? o.height / 2 - 9 : -o.height / 2 + 9), o.calcTransformMatrix());
+  function drawThreads(c, z) {
+    const a = cv.getActiveObject();
+    if (!a || a.type !== "textbox" || !(a.frameH > 0) || exporting()) return;
+    const ch = chainOf(a), s = 9 / z;
+    c.save(); c.lineWidth = 1 / z; c.strokeStyle = UIC;
+    for (let i = 0; i < ch.length - 1; i++) {
+      const p = portAt(ch[i], true), q = portAt(ch[i + 1], false);
+      c.beginPath(); c.moveTo(p.x, p.y);
+      const dx = Math.max(40 / z, Math.abs(q.x - p.x) / 2);
+      c.bezierCurveTo(p.x + dx, p.y, q.x - dx, q.y, q.x, q.y); c.stroke();
+    }
+    ch.forEach((b, i) => {
+      [false, true].forEach(out => {
+        const p = portAt(b, out), linked = out ? i < ch.length - 1 : i > 0, over = out && i === ch.length - 1 && !!b.tover;
+        c.fillStyle = "#ffffff"; c.strokeStyle = over ? "#e5322d" : UIC;
+        c.fillRect(p.x - s / 2, p.y - s / 2, s, s); c.strokeRect(p.x - s / 2, p.y - s / 2, s, s);
+        c.beginPath();
+        if (over) { c.moveTo(p.x - s * .28, p.y); c.lineTo(p.x + s * .28, p.y); c.moveTo(p.x, p.y - s * .28); c.lineTo(p.x, p.y + s * .28); c.stroke(); }
+        else if (linked) { c.fillStyle = UIC; c.moveTo(p.x - s * .18, p.y - s * .26); c.lineTo(p.x + s * .26, p.y); c.lineTo(p.x - s * .18, p.y + s * .26); c.closePath(); c.fill(); }
+      });
+    });
+    c.restore();
+  }
+  cv.on("after:render", () => {
+    const c = cv.contextTop; if (!c || cv.isDrawingMode) return;
+    const v = cv.viewportTransform; c.save(); c.transform(v[0], v[1], v[2], v[3], v[4], v[5]); drawThreads(c, v[0]); c.restore();
+  });
+  // a click on a box's out port adds a linked box after it, like drawing a new frame from the port
+  cv.upperCanvasEl.addEventListener("pointerdown", e => {
+    const a = cv.getActiveObject();
+    if (e.button !== 0 || !a || a.type !== "textbox" || a.isEditing || a.locked) return;
+    const r = cv.upperCanvasEl.getBoundingClientRect(), v = cv.viewportTransform;
+    const p = F.util.transformPoint(new F.Point(e.clientX - r.left, e.clientY - r.top), F.util.invertTransform(v)), o = portAt(a, true);
+    if (Math.abs(p.x - o.x) > 8 / v[0] || Math.abs(p.y - o.y) > 8 / v[0]) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    threadAdd(a);
+  }, true);
+  function threadAdd(src) {
+    const o = src || cv.getActiveObject();
+    if (!o || o.type !== "textbox") { toast(tr("Select an area text box to add a linked box after it.")); return; }
+    if (o.isEditing) o.exitEditing();
+    const story = storyOf(chainOf(o));
+    if (!(o.frameH > 0)) o.frameH = o.height;
+    if (!o.tid) o.tid = newTid();
+    const props = o.toObject(PROPS);
+    ["type", "version", "tid", "tnext", "tsep", "tover", "text", "name"].forEach(x => delete props[x]);
+    const n = new F.Textbox("", Object.assign(props, { frameH: o.frameH, width: o.width }));
+    n.tid = newTid(); n.tnext = o.tnext || ""; o.tnext = n.tid; n.name = tr("Text");
+    const g = 40, br = o.getBoundingRect(true, true);
+    n.set({ left: br.left + br.width + g, top: br.top, angle: 0 }); n.initDimensions(); n.setCoords();
+    hist.busy++; cv.insertAt(n, cv.getObjects().indexOf(o) + 1); applyToolState && applyToolState(n); hist.busy--;
+    flowChain(chainOf(o), story);
+    cv.setActiveObject(n); note("Add Linked Box"); changed(); refreshUI();
+  }
+  function threadMake() {
+    const sel = cv.getObjects().filter(o => active().includes(o) && o.type === "textbox");
+    if (sel.length < 2) { toast(tr("Select two or more area text boxes to thread.")); return; }
+    sel.forEach(o => { if (o.isEditing) o.exitEditing(); });
+    const list = [], parts = [];
+    sel.forEach(o => { if (list.includes(o)) return; const ch = threaded(o) ? chainOf(o) : [o]; parts.push(storyOf(ch)); ch.forEach(b => list.push(b)); });
+    list.forEach((b, i) => {
+      if (b.scaleX !== 1 || b.scaleY !== 1) { b.set({ width: b.width * Math.abs(b.scaleX), fontSize: b.fontSize * Math.abs(b.scaleY), scaleX: 1, scaleY: 1 }); b.initDimensions(); }
+      if (!(b.frameH > 0)) b.frameH = b.height;
+      if (!b.tid) b.tid = newTid();
+    });
+    list.forEach((b, i) => { b.tnext = i < list.length - 1 ? list[i + 1].tid : ""; });
+    flowChain(list, parts.join("\n"));
+    note("Thread Text"); changed(); refreshUI();
+  }
+  // take the selected boxes out of their threads; the story flows on into the boxes left
+  function threadRelease() {
+    const sel = cv.getObjects().filter(o => active().includes(o) && threaded(o));
+    sel.forEach(o => {
+      if (o.isEditing) o.exitEditing();
+      const ch = chainOf(o), story = storyOf(ch), rest = ch.filter(x => x !== o), prev = tPrev(o);
+      if (prev) prev.tnext = o.tnext || "";
+      o.tnext = o.tsep = o.tover = ""; o.tid = newTid(); o.set("text", ""); o.initDimensions(); o.setCoords();
+      if (rest.length) flowChain(rest, story);
+    });
+    cv.requestRenderAll(); note("Release Thread"); changed(); refreshUI();
+  }
+  // unlink whole threads: each box keeps the text it shows and grows to fit again
+  function threadRemove(list) {
+    const sel = (list || cv.getObjects().filter(o => active().includes(o))).filter(threaded), done = new Set();
+    sel.forEach(o => {
+      if (done.has(o)) return;
+      chainOf(o).forEach((b, i, ch) => {
+        done.add(b);
+        if (b.isEditing) b.exitEditing();
+        const extra = i === ch.length - 1 ? b.tover || "" : "";
+        b.tnext = b.tsep = b.tover = ""; b.frameH = 0;
+        b.set("text", b.text + extra); b.initDimensions(); b.set("dirty", true); b.setCoords();
+      });
+    });
+    cv.requestRenderAll();
+    if (!list) { note("Remove Threading"); changed(); refreshUI(); }
+  }
+  // the inspector row for an area text box
+  function threadRow(o) {
+    const ch = threaded(o) ? chainOf(o) : [o], k = ch.indexOf(o), over = !!ch[ch.length - 1].tover;
+    const state = ch.length > 1 ? `${tr("Box")} ${k + 1} ${tr("of")} ${ch.length}` : tr("Not threaded");
+    return `<div class="cx-row cx-thread"><span class="cx-lbl">${tr("Thread")}</span><span class="cx-thread-s${over ? " is-over" : ""}">${state}${over ? ` · ${tr("overset")}` : ""}</span>
+      <button type="button" class="cx-ib" data-act="thread-add" aria-label="${esc(tr("Add linked box"))}" data-tip="${esc(tr("Add a linked box after this one"))}">${ui("plus")}</button>
+      ${ch.length > 1 ? `<button type="button" class="cx-ib" data-act="thread-release" aria-label="${esc(tr("Release from thread"))}" data-tip="${esc(tr("Take this box out of the thread"))}">${ui("close")}</button>` : ""}</div>`;
+  }
+
+  // A copy of a TrueType/OpenType font in which chosen GSUB features always apply and chosen default
+  // ones never do. The features' lookups are gathered under one extra feature with a tag shapers apply
+  // by default in their main pass ('rclt', or 'clig' when the font already uses it), added to every
+  // language system, so they run in the same pass and order as features turned on in CSS.
+  function otPatch(src, on, off) {
+    const buf = src.slice(0), dv = new DataView(buf), u8 = new Uint8Array(buf), tag = p => String.fromCharCode(u8[p], u8[p + 1], u8[p + 2], u8[p + 3]);
+    const nt = dv.getUint16(4); let rec = -1, fvarAt = -1;
+    for (let i = 0; i < nt; i++) { const t = tag(12 + 16 * i); if (t === "GSUB") rec = 12 + 16 * i; if (t === "fvar") fvarAt = dv.getUint32(12 + 16 * i + 8); }
+    // the web fonts the editor shows are instances at each axis's default, apart from weight: pin the
+    // other axes the same way so turning a feature on changes nothing else (canvas applies optical size)
+    if (fvarAt >= 0) {
+      const ao = fvarAt + dv.getUint16(fvarAt + 4), n = dv.getUint16(fvarAt + 8), as = dv.getUint16(fvarAt + 10), ic = dv.getUint16(fvarAt + 12), is = dv.getUint16(fvarAt + 14);
+      for (let a = 0; a < n; a++) {
+        const r = ao + a * as; if (tag(r) === "wght") continue;
+        const d = dv.getInt32(r + 8); dv.setInt32(r + 4, d); dv.setInt32(r + 12, d);
+        for (let k = 0; k < ic; k++) dv.setInt32(ao + n * as + k * is + 4 + 4 * a, d);
+      }
+    }
+    if (rec < 0) return on.length || off.length ? null : buf;
+    const g = dv.getUint32(rec + 8), glen = dv.getUint32(rec + 12);
+    const minor = dv.getUint16(g + 2), hdr = minor >= 1 ? 14 : 10;
+    const sl = dv.getUint16(g + 4), fl = dv.getUint16(g + 6), ll = dv.getUint16(g + 8), fv = minor >= 1 ? dv.getUint32(g + 10) : 0;
+    const fc = dv.getUint16(g + fl), feats = [];
+    for (let i = 0; i < fc; i++) {
+      const r = g + fl + 2 + 6 * i, ft = g + fl + dv.getUint16(r + 4), lc = dv.getUint16(ft + 2), idx = [];
+      for (let k = 0; k < lc; k++) idx.push(dv.getUint16(ft + 4 + 2 * k));
+      feats.push({ tag: tag(r), idx });
+    }
+    const readLs = p => { const n = dv.getUint16(p + 4), f = []; for (let k = 0; k < n; k++) f.push(dv.getUint16(p + 6 + 2 * k)); return { req: dv.getUint16(p + 2), f }; };
+    const scripts = [], sc = dv.getUint16(g + sl);
+    for (let i = 0; i < sc; i++) {
+      const r = g + sl + 2 + 6 * i, so = g + sl + dv.getUint16(r + 4), dl = dv.getUint16(so), n = dv.getUint16(so + 2), langs = [];
+      for (let j = 0; j < n; j++) langs.push({ tag: tag(so + 4 + 6 * j), ls: readLs(so + dv.getUint16(so + 4 + 6 * j + 4)) });
+      scripts.push({ tag: tag(r), def: dl ? readLs(so + dl) : null, langs });
+    }
+    const onS = new Set(on), offS = new Set(off), carry = new Set();
+    feats.forEach(f => { if (onS.has(f.tag)) f.idx.forEach(x => carry.add(x)); });
+    const lk = [...carry].sort((a, b) => a - b);
+    const used = new Set(feats.map(f => f.tag)), ctag = !used.has("rclt") ? "rclt" : !used.has("clig") ? "clig" : null;
+    if (lk.length && !ctag) return null;
+    const all = feats.map(f => ({ tag: offS.has(f.tag) ? "zzzz" : f.tag, idx: f.idx }));
+    const ci = all.length;
+    if (lk.length) all.push({ tag: ctag, idx: lk });
+    // new ScriptList: every language system also lists the carrier
+    const S = [], w16 = (a, v) => a.push(v >> 8 & 255, v & 255), wtag = (a, t) => { for (let c = 0; c < 4; c++) a.push(t.charCodeAt(c)); };
+    const lsBytes = ls => { const a = []; const f = lk.length ? ls.f.concat(ci) : ls.f; w16(a, 0); w16(a, ls.req); w16(a, f.length); f.forEach(x => w16(a, x)); return a; };
+    const scriptBytes = s => {
+      const head = 4 + 6 * s.langs.length, parts = [], a = [];
+      let at = head;
+      const d = s.def ? lsBytes(s.def) : null; const dAt = d ? at : 0; if (d) { parts.push(d); at += d.length; }
+      const lAt = s.langs.map(l => { const b = lsBytes(l.ls); parts.push(b); const p = at; at += b.length; return p; });
+      w16(a, dAt); w16(a, s.langs.length); s.langs.forEach((l, j) => { wtag(a, l.tag); w16(a, lAt[j]); });
+      parts.forEach(p => a.push(...p)); return a;
+    };
+    { const bodies = scripts.map(scriptBytes); let at = 2 + 6 * scripts.length; w16(S, scripts.length);
+      const offs = bodies.map(b => { const p = at; at += b.length; return p; });
+      scripts.forEach((s, i) => { wtag(S, s.tag); w16(S, offs[i]); }); bodies.forEach(b => S.push(...b)); }
+    if (S.length & 1) S.push(0);
+    // new FeatureList
+    const Fb = []; { let at = 2 + 6 * all.length; w16(Fb, all.length);
+      const offs = all.map(f => { const p = at; at += 4 + 2 * f.idx.length; return p; });
+      all.forEach((f, i) => { wtag(Fb, f.tag); w16(Fb, offs[i]); });
+      all.forEach(f => { w16(Fb, 0); w16(Fb, f.idx.length); f.idx.forEach(x => w16(Fb, x)); }); }
+    if (Fb.length & 1) Fb.push(0);
+    const D = S.length + Fb.length;
+    if (ll + D > 0xffff || hdr + S.length > 0xffff) return null;
+    const nlen = hdr + D + (glen - hdr), ng = new Uint8Array(nlen), nd = new DataView(ng.buffer);
+    ng.set(u8.subarray(g, g + hdr), 0);
+    nd.setUint16(4, hdr); nd.setUint16(6, hdr + S.length); nd.setUint16(8, ll + D); if (fv) nd.setUint32(10, fv + D);
+    ng.set(S, hdr); ng.set(Fb, hdr + S.length); ng.set(u8.subarray(g + hdr, g + glen), hdr + D);
+    const base = (buf.byteLength + 3) & ~3, out = new Uint8Array(base + ((nlen + 3) & ~3));
+    out.set(u8, 0); out.set(ng, base);
+    const od = new DataView(out.buffer);
+    let sum = 0; for (let p = 0; p < nlen; p += 4) sum = (sum + ((ng[p] << 24) | ((ng[p + 1] || 0) << 16) | ((ng[p + 2] || 0) << 8) | (ng[p + 3] || 0))) >>> 0;
+    od.setUint32(rec + 4, sum); od.setUint32(rec + 8, base); od.setUint32(rec + 12, nlen);
+    return out.buffer;
+  }
+  {
+    const TP = F.Text.prototype;
+    const gfd0 = TP._getFontDeclaration, gfc0 = TP.getFontCache, sts0 = TP._setTextStyles, rc0 = TP._renderChars, ml0 = TP._measureLine, gss0 = TP.getSvgStyles;
+    const own = (o, st) => !st || !st.fontFamily || st.fontFamily === o.fontFamily;
+    TP._getFontDeclaration = function (st, forM) {
+      const n = this.otf && own(this, st) ? otFace(this, st) : "";
+      if (!n) return gfd0.call(this, st, forM);
+      const s = st || this;
+      return [s.fontStyle, s.fontWeight, forM ? this.CACHE_FONT_SIZE + "px" : s.fontSize + "px", `"${n}", "${s.fontFamily}"`].join(" ");
+    };
+    TP.getFontCache = function (decl) {
+      if (!this.otf) return gfc0.call(this, decl);
+      const n = own(this, decl) ? otFace(this, decl) : "", nk = otNoKern(this);
+      if (!n && !nk) return gfc0.call(this, decl);
+      const key = (n || decl.fontFamily.toLowerCase()) + (nk ? "~nokern" : ""), p = (decl.fontStyle + "_" + decl.fontWeight).toLowerCase();
+      const c = F.charWidthsCache[key] || (F.charWidthsCache[key] = {});
+      return c[p] || (c[p] = {});
+    };
+    TP._setTextStyles = function (ctx, st, forM) {
+      sts0.call(this, ctx, st, forM);
+      if ("fontKerning" in ctx) ctx.fontKerning = otNoKern(this) ? "none" : "auto";
+    };
+    // with tracking, Fabric draws letter by letter, which would break ligatures and contextual
+    // features: draw the line in one go with the canvas's own letter spacing instead
+    TP._renderChars = function (method, ctx, line, left, top, li) {
+      if (this.otf && this.charSpacing && "letterSpacing" in ctx && !this.path && this.direction !== "rtl" && this.textAlign.indexOf("justify") < 0 && this.isEmptyStyles(li) && otFace(this)) {
+        const lh = this.getHeightOfLine(li);
+        ctx.save(); ctx.letterSpacing = (this.charSpacing / 1000) * this.fontSize + "px";
+        this._renderChar(method, ctx, li, 0, line.join(""), left, top - (lh * this._fontSizeFraction) / this.lineHeight, lh);
+        ctx.restore();
+        return;
+      }
+      return rc0.call(this, method, ctx, line, left, top, li);
+    };
+    // letters are measured one pair at a time; a feature that looks further along the line (fractions,
+    // contextual alternates) changes the whole line's width, so the letters are scaled to the shaped line
+    TP._measureLine = function (li) {
+      const r = ml0.call(this, li);
+      if (!this.otf || this.path || !this.isEmptyStyles(li) || !otFace(this)) return r;
+      const line = this._textLines[li], B = this.__charBounds[li];
+      if (!line || line.length < 2 || !B) return r;
+      const ctx = this.getMeasuringContext(); this._setTextStyles(ctx, this, true);
+      const shaped = (ctx.measureText(line.join("")).width * this.fontSize) / this.CACHE_FONT_SIZE;
+      const cs = this.charSpacing ? this._getWidthOfCharSpacing() : 0;
+      let sum = 0; for (let i = 0; i < line.length; i++) sum += B[i].kernedWidth - cs;
+      if (!(sum > 0) || Math.abs(shaped - sum) < .01) return r;
+      const k = shaped / sum;
+      for (let i = 0; i < line.length; i++) {
+        const b = B[i]; b.width = (b.width - cs) * k + cs; b.kernedWidth = (b.kernedWidth - cs) * k + cs;
+        b.left = i ? B[i - 1].left + B[i - 1].width + b.kernedWidth - b.width : 0;
+      }
+      const last = B[line.length - 1]; if (B[line.length]) B[line.length].left = last.left + last.width;
+      r.width = B.slice(0, line.length).reduce((n, b) => n + b.kernedWidth, 0);
+      return r;
+    };
+    // SVG keeps the features as CSS, for apps that have the full font installed
+    TP.getSvgStyles = function (skip) {
+      const s = gss0.call(this, skip), l = otList(this); if (!l.length) return s;
+      const ff = l.filter(t => t !== "-kern").map(t => (t[0] === "-" ? `'${t.slice(1)}' 0` : `'${t}' 1`));
+      return s + (ff.length ? ` font-feature-settings: ${ff.join(", ")};` : "") + (otNoKern(this) ? " font-kerning: none;" : "");
+    };
+  }
 
   /* =====================================================================
      Vector paths: anchors with handles, editable with Edit Points
@@ -2530,7 +2956,7 @@ window.DSCanvas = function (kit) {
     list.forEach(o => {
       if (o.kind === "icon") iconParts(o).forEach(p => p.set("stroke", style.fill));
       else o.set({ fill: isGrad(style.fill) ? gradientFor(o, gradStops(style.fill), style.fill.type, style.fill.angle || 0) : style.fill, stroke: style.stroke, strokeWidth: style.strokeWidth });
-      if (isText(o) && isText(t)) o.set({ fontFamily: t.fontFamily, fontWeight: t.fontWeight, fontSize: t.fontSize, charSpacing: t.charSpacing, lineHeight: t.lineHeight, fontStyle: t.fontStyle });
+      if (isText(o) && isText(t)) o.set({ otf: t.otf || "", fontFamily: t.fontFamily, fontWeight: t.fontWeight, fontSize: t.fontSize, charSpacing: t.charSpacing, lineHeight: t.lineHeight, fontStyle: t.fontStyle });
       if (o.initDimensions) o.initDimensions();
       o.dirty = true;
     });
@@ -2564,10 +2990,17 @@ window.DSCanvas = function (kit) {
   /* =====================================================================
      Property editing (inspector and selection toolbar share these)
      ===================================================================== */
-  const PROP_LABEL = { x: "Move", y: "Move", w: "Resize", h: "Resize", angle: "Rotate", opacity: "Opacity", blend: "Blend Mode", strokeWidth: "Stroke Weight", rx: "Corner Radius",
+  const PROP_LABEL = { ot: "OpenType", "ot-kern": "Kerning", "ot-caps": "Capitals", "ot-fig": "Figures", "ot-spc": "Figure Spacing", "ot-pos": "Position", x: "Move", y: "Move", w: "Resize", h: "Resize", angle: "Rotate", opacity: "Opacity", blend: "Blend Mode", strokeWidth: "Stroke Weight", rx: "Corner Radius",
     fontSize: "Font Size", fontWeight: "Font Weight", leading: "Leading", charSpacing: "Tracking", textAlign: "Text Alignment", shadow: "Drop Shadow", imgRadius: "Corner Radius" };
   const targetAb = () => doc.artboards[abSelected > -1 && tool === "artboard" ? abSelected : doc.active];
-  function apply(k, v, done = true) {
+  // a change to a threaded box (type size, frame size, font) reflows its whole story
+  function apply(k, v, done) {
+    const r = apply0(k, v, done);
+    const seen = new Set();
+    active().forEach(o => { if (o.type === "textbox" && o.frameH > 0 && !o.isEditing && !seen.has(o)) { chainOf(o).forEach(b => seen.add(b)); tResize({ target: o }); } });
+    return r;
+  }
+  function apply0(k, v, done = true) {
     if (k.startsWith("ap-") && apSet(k, v)) { if (done) { note("Appearance"); changed(); } return; }
     if (k === "widthProfile") { if (v !== "custom") g4Act("profile", v); return; }
     if (UNIT_KEYS.has(k) && uf() !== 1 && v !== "" && !isNaN(+v)) v = +v / uf();
@@ -2615,6 +3048,17 @@ window.DSCanvas = function (kit) {
         case "textAlign": if (isText(t)) t.set("textAlign", v); break;
         case "fontStyle": if (isText(t)) t.set("fontStyle", t.fontStyle === "italic" ? "normal" : "italic"); break;
         case "underline": if (isText(t)) t.set("underline", !t.underline); break;
+        case "ot": case "ot-kern": if (isText(t)) {
+          const tag = k === "ot-kern" ? "kern" : v, l = otList(t), dflt = OT_DEFAULT_ON.has(tag), want = k === "ot-kern" ? !!v : !otOn(t, tag);
+          const next = l.filter(x => x !== tag && x !== "-" + tag);
+          if (dflt ? !want : want) next.push(dflt ? "-" + tag : tag);
+          t.set("otf", next.join(",")); t.initDimensions(); t.setCoords();
+        } break;
+        case "ot-caps": case "ot-fig": case "ot-spc": case "ot-pos": if (isText(t)) {
+          const drop = new Set(OT_GROUPS[k].flatMap(([x]) => x.split("+")).filter(Boolean));
+          const next = otList(t).filter(x => !drop.has(x)).concat(String(v || "").split("+").filter(Boolean));
+          t.set("otf", next.join(",")); t.initDimensions(); t.setCoords();
+        } break;
         case "shadow": t.set("shadow", v ? new F.Shadow({ color: "rgba(0,0,0,0.3)", blur: 30, offsetX: 0, offsetY: 14 }) : null); break;
         case "sh-x": case "sh-y": case "sh-blur": case "sh-color": {
           if (!t.shadow) break;
@@ -2735,6 +3179,34 @@ window.DSCanvas = function (kit) {
   const BOOLS = [["unite", "union", "Union"], ["subtract", "subtract", "Subtract"], ["intersect", "intersect", "Intersect"], ["exclude", "exclude", "Exclude"]];
   const boolRow = () => BOOLS.map(([op, ic, l]) => `<button type="button" class="cx-ib" data-act="bool:${op}" aria-label="${l}" data-tip="${l}">${ui(ic)}</button>`).join("")
     + [["divide", "pf-divide", "Divide"], ["minus-back", "pf-minusback", "Minus Back"]].map(([a, ic, l]) => `<button type="button" class="cx-ib" data-act="${a}" aria-label="${l}" data-tip="${l}">${ui(ic)}</button>`).join("");
+  // the OpenType section: only what the font really has, plus kerning
+  const OT_TILES = [["liga", "Ligatures", "fi"], ["dlig", "Discretionary", "st"], ["hlig", "Historical ligatures", "ct"], ["calt", "Contextual", "a→"],
+    ["swsh", "Swash", "Q"], ["salt", "Stylistic", "a"], ["titl", "Titling", "T"], ["hist", "Historical", "ſ"],
+    ["frac", "Fractions", "½"], ["ordn", "Ordinals", "1ˢᵗ"], ["zero", "Slashed zero", "0̸"], ["case", "Case forms", "(H)"], ["unic", "Unicase", "Aa"]];
+  const OT_GROUPS = {
+    "ot-caps": [["", "Normal"], ["smcp", "Small caps"], ["smcp+c2sc", "All small caps"], ["pcap", "Petite caps"], ["pcap+c2pc", "All petite caps"]],
+    "ot-fig": [["", "Default figures"], ["lnum", "Lining"], ["onum", "Old-style"]],
+    "ot-spc": [["", "Default spacing"], ["pnum", "Proportional"], ["tnum", "Tabular"]],
+    "ot-pos": [["", "Normal position"], ["sups", "Superscript"], ["subs", "Subscript"], ["sinf", "Scientific inferior"]]
+  };
+  const otGroupVal = (o, g) => { const l = otList(o); const hit = OT_GROUPS[g].slice(1).filter(([v]) => v.split("+").every(t => l.includes(t))); return hit.length ? hit[hit.length - 1][0] : ""; };
+  function otHtml(o) {
+    if (!otMeta) { otLoadMeta().then(() => refreshUI()).catch(() => {}); return `<p class="cx-otnote">${tr("Reading the font…")}</p>`; }
+    const fam = o.fontFamily, f = otFeatsOf(fam), has = t => t in f;
+    if (!otMeta.fonts[fam]) return `<p class="cx-otnote">${tr("This font has no OpenType features to switch.")}</p>`;
+    const tiles = OT_TILES.filter(([t]) => has(t)).map(([t, l, g]) => `<button type="button" class="cx-ottile${otOn(o, t) ? " is-on" : ""}" data-set="ot" data-v="${t}" aria-pressed="${otOn(o, t)}" data-tip="${tr(l)}"><b>${g}</b><span>${tr(l)}</span></button>`).join("");
+    const grp = (g, label) => { const opts = OT_GROUPS[g].filter(([v]) => !v || v.split("+").every(has)); return opts.length > 1 ? sel(g, otGroupVal(o, g), opts.map(([v, t]) => [v, tr(t)]), label) : ""; };
+    const sets = Object.keys(f).filter(t => /^ss\d\d$/.test(t)).sort(), cvs = Object.keys(f).filter(t => /^cv\d\d$/.test(t)).sort();
+    const row = t => `<button type="button" class="cx-otrow${otOn(o, t) ? " is-on" : ""}" data-set="ot" data-v="${t}" aria-pressed="${otOn(o, t)}"><i>${otOn(o, t) ? ui("check") : ""}</i><em>${t.slice(0, 2) === "ss" ? tr("Set") + " " + +t.slice(2) : "cv" + t.slice(2)}</em><span>${esc(f[t] || "")}</span></button>`;
+    const st = otState(o);
+    const g1 = [grp("ot-caps", "Capitals"), grp("ot-pos", "Position")].filter(Boolean), g2 = [grp("ot-fig", "Figures"), grp("ot-spc", "Figure spacing")].filter(Boolean);
+    return `${st === "loading" ? `<p class="cx-otnote is-busy">${tr("Loading the full font…")}</p>` : st === "failed" ? `<p class="cx-otnote is-bad">${tr("The full font couldn't be loaded. Check your connection.")}</p>` : ""}
+      ${tiles ? `<div class="cx-ottiles">${tiles}</div>` : ""}
+      ${g1.length ? `<div class="cx-g2">${g1.join("")}</div>` : ""}${g2.length ? `<div class="cx-g2">${g2.join("")}</div>` : ""}
+      ${sets.length ? `<span class="cx-lbl">${tr("Stylistic sets")}</span><div class="cx-otrows">${sets.map(row).join("")}</div>` : ""}
+      ${cvs.length ? `<span class="cx-lbl">${tr("Character variants")}</span><div class="cx-otrows">${cvs.map(row).join("")}</div>` : ""}
+      <label class="cx-switch"><input type="checkbox" data-k="ot-kern"${otOn(o, "kern") ? " checked" : ""}><i></i><span>${tr("Kerning")}</span></label>`;
+  }
   const fontBtn = o => `<button type="button" class="cx-fontbtn" data-act="font-menu" style="font-family:'${esc(o.fontFamily)}'"><span>${esc(o.fontFamily)}</span>${ui("chev")}</button>`;
   const paintRow = (label, k, c) => `
     <div class="cx-paintrow">
@@ -2751,16 +3223,139 @@ window.DSCanvas = function (kit) {
   let ltab = "layers", assetTab = "brief", leftKey = "";
   const ASSET_TABS = [["brief", "Brief"], ["templates", "Templates"], ["text", "Text"], ["shapes", "Shapes"], ["icons", "Icons"], ["images", "Images"], ["colours", "Colours"]];
   function renderLeft() {
-    lTabs.innerHTML = `<div class="cx-seg is-wide">${[["layers", "Layers"], ["assets", "Assets"], ["history", "History"], ...(innerWidth >= 900 ? [["print", "Print"]] : [])].map(([k, l]) => `<button type="button" data-ltab="${k}" class="${ltab === k ? "is-on" : ""}">${l}</button>`).join("")}</div>`
+    lTabs.innerHTML = `<div class="cx-seg is-wide">${[["layers", "Layers"], ["assets", "Assets"], ["history", "History"], ...(innerWidth >= 900 ? [["glyphs", "Glyphs"], ["print", "Print"]] : [])].map(([k, l]) => `<button type="button" data-ltab="${k}" class="${ltab === k ? "is-on" : ""}">${l}</button>`).join("")}</div>`
       + `<button type="button" class="cx-ib cx-panel-x" data-act="toggle:ui" aria-label="Hide panels" data-tip="Hide panels · ${keyLabel("mod+\\")}">${ui("sidebar")}</button>`;
     const keep = lBody.scrollTop;
-    if (ltab === "print" && innerWidth < 900) ltab = "layers";
-    lBody.innerHTML = ltab === "layers" ? layersPanel() : ltab === "history" ? historyPanel() : ltab === "print" ? printPanel() : assetsPanel();
+    if ((ltab === "print" || ltab === "glyphs") && innerWidth < 900) ltab = "layers";
+    if (ltab === "glyphs") { const q = lBody.querySelector("[data-glgrid]"), gk = q ? q.scrollTop : 0; lBody.innerHTML = glyphsPanel(); const q2 = lBody.querySelector("[data-glgrid]"); if (q2) q2.scrollTop = gk; }
+    else lBody.innerHTML = ltab === "layers" ? layersPanel() : ltab === "history" ? historyPanel() : ltab === "print" ? printPanel() : assetsPanel();
     lBody.scrollTop = keep;
     leftKey = ltab + ":" + assetTab;
     if (ltab === "assets" && assetTab === "templates") thumbs();
     if (ltab === "assets" && assetTab === "text") PAIRS.forEach(([x, xw, y, yw]) => { loadFont(x, xw); loadFont(y, yw); });
   }
+  /* ---------- Glyphs: every character in the selected text's font, from its full font file, like
+     Illustrator's Glyphs panel. Double-click (or Insert) puts a character at the text cursor. */
+  const GL_CATS = [["all", "All"], ["letters", "Letters"], ["accented", "Accented"], ["figures", "Figures"], ["punct", "Punctuation"], ["currency", "Currency"], ["maths", "Maths"], ["arrows", "Arrows"], ["symbols", "Symbols"]];
+  const glIn = (ch, cat) => {
+    switch (cat) {
+      case "letters": return /\p{L}/u.test(ch) && ch.normalize("NFD").length === ch.length;
+      case "accented": return /\p{L}/u.test(ch) && ch.normalize("NFD").length > ch.length;
+      case "figures": return /\p{N}/u.test(ch);
+      case "punct": return /\p{P}/u.test(ch);
+      case "currency": return /\p{Sc}/u.test(ch);
+      case "maths": return /\p{Sm}/u.test(ch);
+      case "arrows": { const c = ch.codePointAt(0); return (c >= 0x2190 && c <= 0x21ff) || (c >= 0x27f0 && c <= 0x27ff) || (c >= 0x2900 && c <= 0x297f) || (c >= 0x2b00 && c <= 0x2bff); }
+      case "symbols": return /[\p{So}\p{Sk}]/u.test(ch);
+      default: return true;
+    }
+  };
+  const gl = { cat: "all", q: "", sel: -1, shown: "", data: {} };
+  let glRecent = [];
+  try { glRecent = JSON.parse(localStorage.getItem("ds-cx-glyphs") || "[]").filter(x => typeof x === "string").slice(0, 20); } catch (e) { glRecent = []; }
+  const glTarget = () => { const o = cv.getActiveObject(); return o && isText(o) ? o : null; };
+  const glFont = () => { const o = glTarget(); return o ? { family: o.fontFamily, weight: o.fontWeight, italic: o.fontStyle === "italic" } : { family: charState.family, weight: charState.weight, italic: false }; };
+  const glKey = f => f.family + "|" + f.weight + "|" + f.italic;
+  const hex = cp => "U+" + cp.toString(16).toUpperCase().padStart(4, "0");
+  function glLoad(f) {
+    const k = glKey(f);
+    if (gl.data[k]) return gl.data[k];
+    const d = gl.data[k] = { state: "loading", list: [], face: "", total: 0 };
+    (async () => {
+      await otLoadMeta();
+      if (!window.opentype) await loadScript("js/vendor/opentype.min.js");
+      const src = otSource(f.family, f.weight, f.italic);
+      if (!src) throw new Error("no full font");
+      const buf = await (otBufs[src.path] || (otBufs[src.path] = fetch(otUrl(src.path)).then(r => { if (!r.ok) throw new Error("font file"); return r.arrayBuffer(); })));
+      const font = window.opentype.parse(buf.slice(0)), map = font.tables.cmap.glyphIndexMap;
+      const list = [];
+      Object.keys(map).map(Number).sort((a, b) => a - b).forEach(cp => {
+        const ch = String.fromCodePoint(cp);
+        if (/[\p{C}\p{Z}\p{M}]/u.test(ch)) return;
+        const g = font.glyphs.get(map[cp]);
+        list.push([cp, ch, ((g && g.name) || "").replace(/\.\w+$/, "")]);
+      });
+      const name = "DS Glyphs " + (++otCount);
+      document.fonts.add(await new FontFace(name, buf.slice(0), src.desc).load());
+      Object.assign(d, { state: "ready", list, face: name, total: font.numGlyphs, desc: src.desc });
+    })().catch(() => { d.state = "failed"; delete gl.data[k]; gl.data[k] = d; })
+      .finally(() => { if (ltab === "glyphs") { gl.shown = ""; renderLeft(); } });
+    return d;
+  }
+  const glMatch = q => {
+    q = q.trim(); if (!q) return () => true;
+    const cps = [...q];
+    if (cps.length === 1 && !/[a-z0-9]/i.test(q)) return g => g[1] === q;
+    const h = q.match(/^(?:u\+|0x)?([0-9a-f]{2,6})$/i), lq = q.toLowerCase();
+    return g => (h && g[0] === parseInt(h[1], 16)) || g[2].toLowerCase().includes(lq) || (cps.length === 1 && g[1] === q);
+  };
+  const glCell = (g, face, fw, it) => `<button type="button" class="cx-glc${gl.sel === g[0] ? " is-on" : ""}" data-glc="${g[0]}" style="font-family:'${face}';font-weight:${fw};font-style:${it ? "italic" : "normal"}" aria-label="${esc((g[2] || "") + " " + hex(g[0]))}">${esc(g[1])}</button>`;
+  function glGrid(d) {
+    const f = glFont(), fw = d.desc && /\s/.test(d.desc.weight) ? (f.weight === "bold" ? 700 : +f.weight || 400) : (d.desc ? d.desc.weight : 400);
+    const m = glMatch(gl.q), list = d.list.filter(g => glIn(g[1], gl.cat) && m(g));
+    if (!list.length) return `<p class="cx-gl-none">${tr("No characters match.")}</p>`;
+    return list.map(g => glCell(g, d.face, fw, f.italic)).join("");
+  }
+  function glInfo(d) {
+    const g = d.list.find(x => x[0] === gl.sel);
+    if (!g) return "";
+    const f = glFont(), fw = d.desc && /\s/.test(d.desc.weight) ? (f.weight === "bold" ? 700 : +f.weight || 400) : d.desc.weight;
+    return `<b class="cx-gl-big" style="font-family:'${d.face}';font-weight:${fw};font-style:${f.italic ? "italic" : "normal"}">${esc(g[1])}</b>
+      <span class="cx-gl-meta"><b>${esc(g[2] || tr("Unnamed"))}</b><em data-no-i18n>${hex(g[0])}</em></span>
+      <button type="button" class="cx-btn is-blue" data-glins>${tr("Insert")}</button>`;
+  }
+  function glyphsPanel() {
+    const f = glFont(), d = glLoad(f);
+    gl.shown = glKey(f) + ":" + d.state;
+    const wn = WEIGHT_NAMES[f.weight === "bold" ? 700 : +f.weight || 400] || "";
+    let h = `<div class="cx-gl">
+      <div class="cx-gl-font"><b>${esc(f.family)}</b><span>${esc(tr(wn))}${f.italic ? " " + tr("Italic") : ""}${d.state === "ready" ? ` · ${d.list.length.toLocaleString()} ${tr("characters")} · ${d.total.toLocaleString()} ${tr("glyphs")}` : ""}</span></div>
+      <label class="cx-searchbox">${ui("search")}<input type="search" data-glq value="${esc(gl.q)}" placeholder="${esc(tr("Name, U+00E9 or a character"))}" aria-label="${esc(tr("Search characters"))}" spellcheck="false"></label>
+      <div class="cx-gl-cats">${GL_CATS.map(([k, l]) => `<button type="button" data-glcat="${k}" class="${gl.cat === k ? "is-on" : ""}">${tr(l)}</button>`).join("")}</div>`;
+    if (d.state === "loading") h += `<p class="cx-otnote is-busy">${tr("Loading the full character set…")}</p>`;
+    else if (d.state === "failed") h += `<p class="cx-otnote is-bad">${tr("Couldn't load this font's full character set. Check your connection.")}</p>`;
+    else {
+      const fw = d.desc && /\s/.test(d.desc.weight) ? (f.weight === "bold" ? 700 : +f.weight || 400) : d.desc.weight;
+      const rec = glRecent.map(ch => d.list.find(g => g[1] === ch)).filter(Boolean);
+      if (rec.length) h += `<h4 class="cx-h4">${tr("Recently used")}</h4><div class="cx-gl-grid is-recent">${rec.map(g => glCell(g, d.face, fw, f.italic)).join("")}</div>`;
+      h += `<div class="cx-gl-grid" data-glgrid title="${esc(tr("Double-click a character to put it at the text cursor"))}">${glGrid(d)}</div><div class="cx-gl-info" data-glinfo${gl.sel >= 0 && d.list.some(x => x[0] === gl.sel) ? "" : " hidden"}>${glInfo(d)}</div>`;
+    }
+    return h + `</div>`;
+  }
+  const glData = () => gl.data[glKey(glFont())];
+  function glInsert(cp) {
+    const o = glTarget(), ch = String.fromCodePoint(cp);
+    if (!o) { toast(tr("Select a text object or click into its text, then insert.")); return; }
+    if (o.locked) return;
+    if (!o.isEditing) { o.enterEditing(); o.selectionStart = o.selectionEnd = o._text.length; }
+    const s = o.selectionStart, e = o.selectionEnd;
+    o.insertChars(ch, null, s, e);
+    o.selectionStart = o.selectionEnd = s + 1;
+    if (o.hiddenTextarea) { o.hiddenTextarea.value = o.text; o._updateTextarea && o._updateTextarea(); o.hiddenTextarea.focus(); }
+    o.initDimensions(); o.setCoords(); o.set("dirty", true); o.fire("changed"); cv.fire("text:changed", { target: o });
+    cv.requestRenderAll();
+    glRecent = [ch, ...glRecent.filter(x => x !== ch)].slice(0, 20);
+    try { localStorage.setItem("ds-cx-glyphs", JSON.stringify(glRecent)); } catch (er) { /* private mode */ }
+    gl.shown = ""; refreshUI();
+  }
+  lBody.addEventListener("pointerdown", e => { if (e.target.closest("[data-glc], [data-glins], [data-glcat]")) e.preventDefault(); });
+  lBody.addEventListener("click", e => {
+    const c = e.target.closest("[data-glc]"), cat = e.target.closest("[data-glcat]"), d = glData();
+    if (cat) { gl.cat = cat.dataset.glcat; $$("[data-glcat]", lBody).forEach(b => b.classList.toggle("is-on", b === cat)); const gr = $("[data-glgrid]", lBody); if (gr && d) { gr.innerHTML = glGrid(d); gr.scrollTop = 0; } return; }
+    if (e.target.closest("[data-glins]")) { if (gl.sel >= 0) glInsert(gl.sel); return; }
+    if (!c || !d) return;
+    gl.sel = +c.dataset.glc;
+    $$(".cx-glc.is-on", lBody).forEach(b => b.classList.remove("is-on")); $$(`[data-glc="${gl.sel}"]`, lBody).forEach(b => b.classList.add("is-on"));
+    const info = $("[data-glinfo]", lBody); if (info) { info.innerHTML = glInfo(d); info.hidden = !info.innerHTML; }
+  });
+  lBody.addEventListener("dblclick", e => { const c = e.target.closest("[data-glc]"); if (c) { glInsert(+c.dataset.glc); const r = c.closest(".is-recent"); if (!r) { /* keep the grid */ } } });
+  let glqT = 0;
+  lBody.addEventListener("input", e => {
+    if (!e.target.matches("[data-glq]")) return;
+    gl.q = e.target.value; clearTimeout(glqT);
+    glqT = setTimeout(() => { const gr = $("[data-glgrid]", lBody), d = glData(); if (gr && d && d.state === "ready") { gr.innerHTML = glGrid(d); gr.scrollTop = 0; } }, 120);
+  });
+
   const KIND_ICON = { text: "type", image: "image", icon: "smile", group: "group", masked: "mask", shape: "rect", path: "pen", multi: "group" };
   const SHAPE_ICON = { Rectangle: "rect", Ellipse: "ellipse", Circle: "ellipse", Line: "line", Star: "star", Polygon: "polygon", Badge: "star", "Rounded Rectangle": "rounded", "Brush Stroke": "brush", "Pencil Line": "pencil", "QR Code": "qr" };
   const layerIcon = o => SHAPE_ICON[o.name] || (o.type === "ellipse" || o.type === "circle" ? "ellipse" : o.type === "line" ? "line" : KIND_ICON[kindOf(o)] || "rect");
@@ -2909,11 +3504,13 @@ window.DSCanvas = function (kit) {
     if (k === "text") {
       h += sec("text", "Text", `${fontBtn(o)}
         ${!o.path && k !== "multi" ? `<div class="cx-seg is-wide"><button type="button" data-act="point-type" class="${o.type === "i-text" ? "is-on" : ""}" data-tip="Point type: the line grows as you type">Point type</button><button type="button" data-act="area-type" class="${o.type === "textbox" ? "is-on" : ""}" data-tip="Area type: text wraps inside a box">Area type</button></div>` : ""}
+        ${o.type === "textbox" && k !== "multi" ? threadRow(o) : ""}
         <div class="cx-g2">${sel("fontWeight", o.fontWeight, (FONTS[o.fontFamily] || [400, 700]).map(w => [w, WEIGHT_NAMES[w]]), "Font style")}${num("fontSize", o.fontSize, { label: "Size", min: 1 })}</div>
         <div class="cx-g2">${num("leading", o.fontSize * o.lineHeight, { label: "Leading", tip: "Line height" })}${num("charSpacing", o.charSpacing, { label: "Tracking", step: 10, d: 0, tip: "Letter spacing" })}</div>
         ${segBtns("textAlign", o.textAlign, [["left", "t-left", "Align Left"], ["center", "t-center", "Align Centre"], ["right", "t-right", "Align Right"], ["justify", "t-justify", "Justify"]])}
         <div class="cx-seg"><button type="button" data-set="fontStyle" data-v="1" class="${o.fontStyle === "italic" ? "is-on" : ""}" aria-label="Italic" data-tip="Italic">${ui("italic")}</button><button type="button" data-set="underline" data-v="1" class="${o.underline ? "is-on" : ""}" aria-label="Underline" data-tip="Underline">${ui("underline")}</button><button type="button" data-act="case:upper" aria-label="UPPERCASE" data-tip="UPPERCASE"><b class="cx-aa">AA</b></button><button type="button" data-act="case:title" aria-label="Title Case" data-tip="Title Case"><b class="cx-aa">Aa</b></button></div>`);
     }
+    if (k === "text" && isText(o)) h += sec("opentype", "OpenType", otHtml(o));
     if (k !== "image" && k !== "masked") {
       h += sec("fill", "Fill & Stroke", `
         ${paintRow(tr("Fill"), "fill", fill)}
@@ -3156,7 +3753,7 @@ window.DSCanvas = function (kit) {
   // Workspaces arrange the panels for a kind of work, like Illustrator's
   const WORKSPACES = {
     essentials: { name: "Essentials", ltab: "layers", lh: .42, closed: [] },
-    typography: { name: "Typography", ltab: "assets", atab: "text", lh: .4, closed: ["effects", "actions", "appearance", "image"] },
+    typography: { name: "Typography", ltab: "glyphs", atab: "text", lh: .5, closed: ["effects", "actions", "appearance", "image"] },
     illustration: { name: "Illustration", ltab: "layers", lh: .36, closed: ["text", "actions"] },
     print: { name: "Print production", ltab: "print", lh: .5, closed: ["actions", "effects", "appearance"] }
   };
@@ -3303,7 +3900,9 @@ window.DSCanvas = function (kit) {
     uiRaf = requestAnimationFrame(() => {
       renderTop();
       // asset lists don't change with the selection, so they keep their scroll and search
-      if (ltab !== "assets" || assetTab === "colours" || leftKey !== ltab + ":" + assetTab) renderLeft();
+      // the glyph grid only changes with the font
+      if (ltab === "glyphs") { const f = glFont(), d = gl.data[glKey(f)]; if (gl.shown !== glKey(f) + ":" + (d ? d.state : "")) renderLeft(); }
+      else if (ltab !== "assets" || assetTab === "colours" || leftKey !== ltab + ":" + assetTab) renderLeft();
       renderRight(); renderCtrl(); syncPaint(); renderActBar();
       afterView();
     });
@@ -3515,6 +4114,9 @@ window.DSCanvas = function (kit) {
     if (a.startsWith("case:") || a.startsWith("talign:") || a === "lorem") return flat(active()).some(isText);
     if (a === "area-type") return active().some(x => x.type === "i-text" && !x.path);
     if (a === "point-type") return active().some(x => x.type === "textbox");
+    if (a === "thread-make") return active().filter(x => x.type === "textbox").length > 1;
+    if (a === "thread-add") return !!(o && o.type === "textbox");
+    if (a === "thread-release" || a === "thread-remove") return active().some(threaded);
     if (a === "wrap-make") return active().some(x => !isText(x));
     if (a === "wrap-release") return active().some(x => x.textWrap);
     if (a.startsWith("warp") || a.startsWith("fxp:")) return active().some(x => editable(x) || isText(x));
@@ -4344,13 +4946,14 @@ window.DSCanvas = function (kit) {
   function convertText(toArea) {
     const list = cv.getObjects().filter(o => active().includes(o) && isText(o) && !o.path && (toArea ? o.type === "i-text" : o.type === "textbox"));
     if (!list.length) { toast(tr(toArea ? "Select point text to turn into area text." : "Select area text to turn into point text.")); return; }
+    if (!toArea && list.some(threaded)) threadRemove(list);
     cv.discardActiveObject();
     const made = [];
     hist.busy++;
     list.forEach(o => {
       if (o.isEditing) o.exitEditing();
       const props = o.toObject(PROPS);
-      ["type", "version", "width", "height", "minWidth", "splitByGrapheme", "dynamicMinWidth"].forEach(x => delete props[x]);
+      ["type", "version", "width", "height", "minWidth", "splitByGrapheme", "dynamicMinWidth", "tid", "tnext", "frameH", "tsep", "tover"].forEach(x => delete props[x]);
       const fs = o.fontSize * o.scaleY, b = o.getBoundingRect(true, true);
       Object.assign(props, { fontSize: fs, scaleX: 1, scaleY: 1 });
       const n = toArea ? new F.Textbox(o.text, Object.assign(props, { width: Math.ceil(o.getScaledWidth()) + 2 })) : new F.IText(o.text, props);
@@ -4482,6 +5085,10 @@ window.DSCanvas = function (kit) {
 
   function g2Act(name, arg) {
     switch (name) {
+      case "thread-make": threadMake(); return true;
+      case "thread-add": threadAdd(); return true;
+      case "thread-release": threadRelease(); return true;
+      case "thread-remove": threadRemove(); return true;
       case "area-type": convertText(true); return true;
       case "point-type": convertText(false); return true;
       case "wrap-make": setWrap(true); return true;
@@ -5392,6 +5999,7 @@ window.DSCanvas = function (kit) {
         else pv.plates[arg] = !pv.plates[arg];
         renderLeft(); cv.requestRenderAll(); return true;
       case "pp-tac": pv.tacHi = !pv.tacHi; renderLeft(); cv.requestRenderAll(); return true;
+      case "glyphs": if (innerWidth < 900) { toast(tr("Glyphs is on bigger screens.")); return true; } ltab = "glyphs"; if (view.hideUI) { view.hideUI = false; applyViewClasses(); } renderLeft(); return true;
       case "print-panel": pv.sub = arg || "sep"; ltab = "print"; if (view.hideUI) { view.hideUI = false; applyViewClasses(); } renderLeft(); return true;
       case "op": active().forEach(o => { const k2 = arg === "stroke" ? "opStroke" : "opFill"; o[k2] = !active().every(x => x[k2]); if (!o[k2]) delete o[k2]; o.dirty = true; }); if (!view.overprint && active().some(o => o.opFill || o.opStroke)) toast(tr("Turn on Overprint Preview to see it.")); note("Overprint"); changed(); cv.requestRenderAll(); renderLeft(); return true;
       case "ds-color": setPrint("ds-color", arg); if (dialog.querySelector("[data-dscolor]")) $$("[data-dscolor] button", dialog).forEach(b => b.classList.toggle("is-on", b.dataset.act === "ds-color:" + arg)); return true;
