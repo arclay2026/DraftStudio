@@ -398,7 +398,7 @@ window.DSCanvas = function (kit) {
   });
   cv.on("mouse:up", () => { cv.uniformScaling = false; });
 
-  if (/[?&]cxdebug\b/.test(location.search)) window.__cx = { cv, act: (...x) => act(...x), apply: (...x) => apply(...x), get doc() { return doc; }, snap: () => snapshot(), load: s => restore(s), get iso() { return iso; }, get keyObj() { return keyObj; }, get lastTx() { return lastTx; }, addText: k => addText(k) };
+  if (/[?&]cxdebug\b/.test(location.search)) window.__cx = { cv, act: (...x) => act(...x), apply: (...x) => apply(...x), get doc() { return doc; }, get hist() { return hist; }, snap: () => snapshot(), load: s => restore(s), get iso() { return iso; }, get keyObj() { return keyObj; }, get lastTx() { return lastTx; }, addText: k => addText(k) };
   // Rotate, Scale, Reflect and Shear work on what's already selected: a click must not drop it
   const keepSelection = cv._shouldClearSelection.bind(cv);
   cv._shouldClearSelection = (e, target) => (["rotate", "scale", "reflect", "shear"].includes(tool) ? false : keepSelection(e, target));
@@ -697,7 +697,7 @@ window.DSCanvas = function (kit) {
       afterView(); saveView();
       setTimeout(() => {
         clearTimeout(commitT); pending = "";
-        if (hist.stack[hist.i] && snapshot() !== hist.stack[hist.i]) restore(hist.stack[hist.i]);
+        if (hist.stack[hist.i] && !sameParts(snapParts(), hist.stack[hist.i])) restore(joinParts(hist.stack[hist.i]));
       }, 0);
     };
     addEventListener("touchend", end, { capture: true, passive: false });
@@ -999,26 +999,61 @@ window.DSCanvas = function (kit) {
   let pending = "";
   // the label the next history step gets (the first one set wins)
   const note = l => { if (!pending && !hist.busy) pending = l; };
-  const snapshot = () => JSON.stringify({
-    app: "draft-studio-canvas", v: 2, name: doc.name, artboards: doc.artboards, active: doc.active, guides: doc.guides, swatches: doc.swatches, symbols: doc.symbols,
-    print: { color: doc.color, paper: doc.paper, tac: doc.tac, bleed: doc.bleed, slug: doc.slug },
-    brief: brief ? BRIEFS.indexOf(brief) : -1, canvas: cv.toJSON(PROPS)
-  });
+  // A history step is kept in parts: the document around the objects, and one string per object.
+  // Joined back together it is exactly the saved file. Objects that didn't change share the same
+  // string with the step before, so a very big file keeps a long undo history in little memory.
+  const OBJ_SLOT = "@@ds-objects@@", OBJ_SLOT_J = JSON.stringify(OBJ_SLOT);
+  const snapParts = () => {
+    const c = cv.toJSON(PROPS), objs = c.objects || [];
+    c.objects = OBJ_SLOT;
+    const head = JSON.stringify({
+      app: "draft-studio-canvas", v: 2, name: doc.name, artboards: doc.artboards, active: doc.active, guides: doc.guides, swatches: doc.swatches, symbols: doc.symbols,
+      print: { color: doc.color, paper: doc.paper, tac: doc.tac, bleed: doc.bleed, slug: doc.slug },
+      brief: brief ? BRIEFS.indexOf(brief) : -1, canvas: c
+    });
+    const k = head.indexOf(OBJ_SLOT_J);
+    return { pre: head.slice(0, k), post: head.slice(k + OBJ_SLOT_J.length), pieces: objs.map(o => JSON.stringify(o)), own: 0 };
+  };
+  const joinParts = e => e.pre + "[" + e.pieces.join(",") + "]" + e.post;
+  const snapshot = () => joinParts(snapParts());
+  const sizeOf = e => e.pieces.reduce((n, x) => n + x.length + 1, e.pre.length + e.post.length);
+  const sameParts = (a, b) => {
+    if (!a || !b || a.pre !== b.pre || a.post !== b.post || a.pieces.length !== b.pieces.length) return false;
+    for (let i = 0; i < a.pieces.length; i++) if (a.pieces[i] !== b.pieces[i]) return false;
+    return true;
+  };
+  // reuse the previous step's strings for every object that's unchanged; returns the bytes this step adds
+  const share = (e, prev) => {
+    let own = e.pre.length + e.post.length;
+    const P = prev ? prev.pieces : [], N = e.pieces;
+    let a = 0; while (a < N.length && a < P.length && N[a] === P[a]) { N[a] = P[a]; a++; }
+    let z = 0; while (z < N.length - a && z < P.length - a && N[N.length - 1 - z] === P[P.length - 1 - z]) { N[N.length - 1 - z] = P[P.length - 1 - z]; z++; }
+    if (a + z < N.length) {
+      const seen = new Map(); for (let i = a; i < P.length - z; i++) seen.set(P[i], P[i]);
+      for (let i = a; i < N.length - z; i++) { const hit = seen.get(N[i]); if (hit !== undefined) N[i] = hit; else own += N[i].length + 1; }
+    }
+    e.own = own;
+    return own;
+  };
   let commitT = 0, saveT = 0;
   let engHook = null, engView = null, engMini = null, engBoxes = null, engGpu = false;
   const changed = () => { if (engHook) engHook(); if (hist.busy) return; clearTimeout(commitT); commitT = setTimeout(commit, 180); };
   function commit() {
-    const s = snapshot();
+    const e = snapParts();
     const label = pending || "Change"; pending = "";
-    if (s === hist.stack[hist.i]) return;
+    const prev = hist.stack[hist.i];
+    if (sameParts(e, prev)) return;
+    share(e, prev);
     hist.stack = hist.stack.slice(0, hist.i + 1); hist.meta = hist.meta.slice(0, hist.i + 1);
-    hist.stack.push(s); hist.meta.push({ label, time: Date.now() });
-    if (hist.stack.length > 100) { hist.stack.shift(); hist.meta.shift(); }
-    // a very big file keeps fewer steps, so the undo history stays under about 160 MB
-    let total = hist.stack.reduce((n, x) => n + x.length, 0);
-    while (total > 80e6 && hist.stack.length > 2) { total -= hist.stack[0].length; hist.stack.shift(); hist.meta.shift(); }
+    hist.stack.push(e); hist.meta.push({ label, time: Date.now() });
+    const drop = () => { hist.stack.shift(); hist.meta.shift(); if (hist.stack[0]) hist.stack[0].own = sizeOf(hist.stack[0]); };
+    if (hist.stack.length > 100) drop();
+    // a very big file keeps fewer steps, so the undo history stays under about 160 MB;
+    // only what each step changed counts, since unchanged objects are shared
+    let total = hist.stack.reduce((n, x) => n + x.own, 0);
+    while (total > 80e6 && hist.stack.length > 2) { total -= hist.stack[0].own + hist.stack[1].own; drop(); total += hist.stack[0].own; }
     hist.i = hist.stack.length - 1;
-    persist(s);
+    persist(joinParts(e));
     refreshUI();
   }
   const setSaved = (state, text) => {
@@ -1084,7 +1119,7 @@ window.DSCanvas = function (kit) {
         if (refit) fitArtboard();
         cv.renderAll();
         hist.busy--;
-        if (!keepHistory) { hist.stack = [snapshot()]; hist.meta = [{ label: "Open", time: Date.now() }]; hist.i = 0; }
+        if (!keepHistory) freshHistory(tr("Open"));
         refreshUI();
         res();
       });
@@ -1093,7 +1128,8 @@ window.DSCanvas = function (kit) {
   const jump = i => {
     if (i < 0 || i >= hist.stack.length || i === hist.i) return;
     hist.i = i;
-    restore(hist.stack[i]).then(() => persist(hist.stack[i]));
+    const s = joinParts(hist.stack[i]);
+    restore(s).then(() => persist(s));
   };
   const step = d => jump(hist.i + d);
   cv.on({
@@ -6164,7 +6200,7 @@ window.DSCanvas = function (kit) {
     setTitle();
     requestAnimationFrame(() => { resize(); refreshUI(); });
   }
-  const freshHistory = label => { hist.stack = [snapshot()]; hist.meta = [{ label, time: Date.now() }]; hist.i = 0; };
+  function freshHistory(label) { const e = snapParts(); e.own = sizeOf(e); hist.stack = [e]; hist.meta = [{ label, time: Date.now() }]; hist.i = 0; }
   async function openDesign(id) {
     if (id === curId && entry(id)) { hideHome(); return; }
     await flushSave().catch(() => {});
@@ -6190,7 +6226,7 @@ window.DSCanvas = function (kit) {
     } else freshDoc(w, h);
     setTool("select");
     freshHistory(tpl != null ? tr("Template") : "New Design");
-    if (tpl != null) persist(hist.stack[0]);
+    if (tpl != null) persist(joinParts(hist.stack[0]));
     setSaved("ok", "Saved");
     refreshUI();
     hideHome();
@@ -6440,9 +6476,29 @@ window.DSCanvas = function (kit) {
       try {
         const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
         const p = gl.createProgram();
-        gl.attachShader(p, sh(gl.VERTEX_SHADER, "#version 300 es\nin vec2 p; in vec4 c; uniform vec2 k; out vec4 v;\nvoid main() { v = c; gl_Position = vec4(p.x * k.x - 1.0, 1.0 - p.y * k.y, 0.0, 1.0); }"));
-        gl.attachShader(p, sh(gl.FRAGMENT_SHADER, "#version 300 es\nprecision mediump float; in vec4 v; out vec4 o;\nvoid main() { o = v; }"));
-        gl.bindAttribLocation(p, 0, "p"); gl.bindAttribLocation(p, 1, "c");
+        gl.attachShader(p, sh(gl.VERTEX_SHADER, `#version 300 es
+in vec2 p; in vec4 c; in vec2 q; in float g; uniform vec2 k; out vec4 v; out vec2 gq; flat out int gi;
+void main() { v = c; gq = q; gi = int(g); gl_Position = vec4(p.x * k.x - 1.0, 1.0 - p.y * k.y, 0.0, 1.0); }`));
+        // gradients: linear, and the canvas's two-circle radial, worked out per pixel from the colour ramp
+        gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `#version 300 es
+precision highp float; in vec4 v; in vec2 gq; flat in int gi; uniform sampler2D ramp; uniform highp sampler2D par; uniform float rows; out vec4 o;
+void main() {
+  if (gi < 0) { o = v; return; }
+  vec4 A = texelFetch(par, ivec2(0, gi), 0), B = texelFetch(par, ivec2(1, gi), 0);
+  float t;
+  if (A.x < 0.5) { vec2 d = B.xy - A.yz; float L = dot(d, d); if (L <= 0.0) { o = vec4(0.0); return; } t = dot(gq - A.yz, d) / L; }
+  else {
+    vec2 cd = B.xy - A.yz, pd = gq - A.yz; float r0 = A.w, dr = B.z - r0;
+    float a = dot(cd, cd) - dr * dr, b = dot(pd, cd) + r0 * dr, c = dot(pd, pd) - r0 * r0;
+    if (abs(a) < 1e-6) { if (abs(b) < 1e-9) { o = vec4(0.0); return; } t = c / (2.0 * b); if (r0 + t * dr < 0.0) { o = vec4(0.0); return; } }
+    else { float D = b * b - a * c; if (D < 0.0) { o = vec4(0.0); return; } float s = sqrt(D), w1 = (b + s) / a, w2 = (b - s) / a, hi = max(w1, w2), lo = min(w1, w2);
+      if (r0 + hi * dr >= 0.0) t = hi; else if (r0 + lo * dr >= 0.0) t = lo; else { o = vec4(0.0); return; } }
+  }
+  t = clamp(t, 0.0, 1.0);
+  vec4 col = texture(ramp, vec2((t * 511.0 + 0.5) / 512.0, (float(gi) + 0.5) / rows));
+  float al = col.a * B.w; o = vec4(col.rgb * al, al);
+}`));
+        gl.bindAttribLocation(p, 0, "p"); gl.bindAttribLocation(p, 1, "c"); gl.bindAttribLocation(p, 2, "q"); gl.bindAttribLocation(p, 3, "g");
         gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error("link");
         const S2 = TS * 2, ns = Math.max(1, Math.min(8, gl.getParameter(gl.MAX_SAMPLES) || 1));
         const fb = ms => {
@@ -6454,18 +6510,34 @@ window.DSCanvas = function (kit) {
         };
         const fMs = fb(true), fRes = fb(false);
         gl.bindVertexArray(gl.createVertexArray());
-        const bP = gl.createBuffer(), bC = gl.createBuffer();
+        const bP = gl.createBuffer(), bC = gl.createBuffer(), bQ = gl.createBuffer(), bG = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
         gl.bindBuffer(gl.ARRAY_BUFFER, bC); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.UNSIGNED_BYTE, true, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, bQ); gl.vertexAttribPointer(2, 2, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, bG); gl.vertexAttribPointer(3, 1, gl.FLOAT, false, 0, 0);
+        gl.vertexAttrib2f(2, 0, 0); gl.vertexAttrib1f(3, -1);
         gl.useProgram(p); gl.uniform2f(gl.getUniformLocation(p, "k"), 2 / TS, 2 / TS);
+        const tex = (unit, filter) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
+        const tRamp = tex(0, gl.LINEAR), tPar = tex(1, gl.NEAREST);
+        gl.uniform1i(gl.getUniformLocation(p, "ramp"), 0); gl.uniform1i(gl.getUniformLocation(p, "par"), 1);
+        const uRows = gl.getUniformLocation(p, "rows");
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DITHER);
-        Object.assign(GPU, { ok: true, gl, c, fMs, fRes, bP, bC, S2, ns, pos: new Float32Array(1 << 16), col: new Uint32Array(1 << 15) });
+        Object.assign(GPU, { ok: true, gl, c, fMs, fRes, bP, bC, bQ, bG, tRamp, tPar, uRows, S2, ns, pos: new Float32Array(1 << 16), col: new Uint32Array(1 << 15), q: new Float32Array(1 << 16), g: new Float32Array(1 << 15) });
         c.addEventListener("webglcontextlost", e => { e.preventDefault(); GPU.ok = false; cv.requestRenderAll(); });
       } catch (e) { GPU.ok = false; }
     };
     // one run of triangles: multisampled at 2×, resolved, then scaled down into the 512px canvas
-    const gpuDraw = n => {
+    const gpuDraw = (n, paints) => {
       const { gl, S2 } = GPU;
+      if (paints && paints.length) {
+        const rows = paints.length, ramp = new Uint8Array(512 * 4 * rows), par = new Float32Array(8 * rows);
+        paints.forEach((pt, i) => { ramp.set(pt.ramp, i * 2048); par.set(pt.par, i * 8); });
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, GPU.tRamp); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 512, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, ramp);
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, GPU.tPar); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 2, rows, 0, gl.RGBA, gl.FLOAT, par);
+        gl.uniform1f(GPU.uRows, rows);
+        gl.bindBuffer(gl.ARRAY_BUFFER, GPU.bQ); gl.bufferData(gl.ARRAY_BUFFER, GPU.q.subarray(0, n * 2), gl.STREAM_DRAW); gl.enableVertexAttribArray(2);
+        gl.bindBuffer(gl.ARRAY_BUFFER, GPU.bG); gl.bufferData(gl.ARRAY_BUFFER, GPU.g.subarray(0, n), gl.STREAM_DRAW); gl.enableVertexAttribArray(3);
+      } else { gl.disableVertexAttribArray(2); gl.disableVertexAttribArray(3); gl.vertexAttrib1f(3, -1); }
       gl.bindFramebuffer(gl.FRAMEBUFFER, GPU.fMs); gl.viewport(0, 0, S2, S2);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.bindBuffer(gl.ARRAY_BUFFER, GPU.bP); gl.bufferData(gl.ARRAY_BUFFER, GPU.pos.subarray(0, n * 2), gl.STREAM_DRAW);
@@ -6553,13 +6625,49 @@ window.DSCanvas = function (kit) {
     };
     RP.arc = function (x, y, r, a0, a1, ccw) { this.ellipse(x, y, r, r, 0, a0, a1, ccw); };
     RP.rect = function (x, y, w, h) { this.moveTo(x, y); this.lineTo(x + w, y); this.lineTo(x + w, y + h); this.lineTo(x, y + h); this.closePath(); };
+    // gradients are kept as a description; the chip works out each pixel's colour
+    const grad = (t, g) => ({ t, g, s: [], addColorStop(o, c) { if (!(o >= 0 && o <= 1)) throw new Error("stop"); this.s.push([o, colOf(c)]); } });
+    RP.createLinearGradient = function (x0, y0, x1, y1) { return grad(0, [x0, y0, 0, x1, y1, 0]); };
+    RP.createRadialGradient = function (x0, y0, r0, x1, y1, r1) { if (r0 < 0 || r1 < 0) throw new Error("radius"); return grad(1, [x0, y0, r0, x1, y1, r1]); };
+    const rampOf = st => {
+      const r = new Uint8Array(2048), s = st.slice().sort((a, b) => a[0] - b[0]);
+      if (!s.length) return r;
+      for (let i = 0; i < 512; i++) {
+        const x = i / 511; let k = 0; while (k < s.length && s[k][0] <= x) k++;
+        let c;
+        if (k === 0) c = s[0][1]; else if (k === s.length) c = s[s.length - 1][1];
+        else { const a = s[k - 1], b = s[k], f = b[0] > a[0] ? (x - a[0]) / (b[0] - a[0]) : 1; c = a[1].map((v, j) => v + (b[1][j] - v) * f); }
+        r[i * 4] = Math.round(c[0]); r[i * 4 + 1] = Math.round(c[1]); r[i * 4 + 2] = Math.round(c[2]); r[i * 4 + 3] = Math.round(c[3] * 255);
+      }
+      return r;
+    };
+    // what a fill or stroke paints with: a packed flat colour, or a gradient with the map from scene to gradient space
+    RP.paint = function (st) {
+      if (st && typeof st === "object" && st.addColorStop) {
+        const m = this.m, det = m[0] * m[3] - m[1] * m[2]; if (Math.abs(det) < 1e-12) return null;
+        const ia = m[3] / det, ib = -m[1] / det, ic = -m[2] / det, id = m[0] / det;
+        const opaque = this.globalAlpha >= .999 && st.s.every(x => x[1][3] >= .999);
+        const G = this.G || (this.G = []), gi = G.length;
+        G.push({ ramp: rampOf(st.s), par: [st.t, st.g[0], st.g[1], st.g[2], st.g[3], st.g[4], st.g[5], this.globalAlpha] });
+        return { gi, ia, ib, ic, id, ie: -(ia * m[4] + ic * m[5]), iff: -(ib * m[4] + id * m[5]), opaque };
+      }
+      const c = colOf(st); if (c[3] * this.globalAlpha <= 0) return null;
+      return { c: pack(c, this.globalAlpha), opaque: c[3] * this.globalAlpha >= .999 };
+    };
     RP.setLineDash = function (a) { if (!Array.isArray(a) || a.some(v => !(v >= 0) || !isFinite(v))) return; this.dash = a.length % 2 ? a.concat(a) : a.slice(); };
     RP.getLineDash = function () { return this.dash.slice(); };
     RP.check = function () {
       if (this.globalCompositeOperation !== "source-over" || (this.filter && this.filter !== "none")) throw new Error("blend");
       if ((this.shadowBlur || this.shadowOffsetX || this.shadowOffsetY) && colOf(this.shadowColor)[3] > 0) throw new Error("shadow");
     };
-    RP.tri = function (ax, ay, bx, by, cx, cy, c) { this.P.push(ax, ay, bx, by, cx, cy); this.C.push(c, c, c); };
+    RP.tri = function (ax, ay, bx, by, cx, cy, c) {
+      this.P.push(ax, ay, bx, by, cx, cy);
+      if (c.gi === undefined) { this.C.push(c.c, c.c, c.c); if (this.Q) this.Q.push(0, 0, 0, 0, 0, 0), this.K.push(-1, -1, -1); return; }
+      if (!this.Q) { this.Q = new Array(this.C.length * 2).fill(0); this.K = new Array(this.C.length).fill(-1); }
+      this.C.push(0, 0, 0);
+      for (const [x, y] of [[ax, ay], [bx, by], [cx, cy]]) this.Q.push(c.ia * x + c.ic * y + c.ie, c.ib * x + c.id * y + c.iff);
+      this.K.push(c.gi, c.gi, c.gi);
+    };
     const convex = s => {
       let n = s.length / 2;
       if (n > 3 && s[0] === s[2 * n - 2] && s[1] === s[2 * n - 1]) n--;
@@ -6577,9 +6685,9 @@ window.DSCanvas = function (kit) {
     RP.fill = function (rule) {
       if (rule && typeof rule === "object") throw new Error("path2d");
       this.check();
-      const c = colOf(this.fillStyle); if (c[3] * this.globalAlpha <= 0) return;
       const cs = this.subs.filter(s => s.length >= 6); if (!cs.length) return;
-      const cp = pack(c, this.globalAlpha); this.ops++;
+      const cp = this.paint(this.fillStyle); if (!cp) return;
+      this.ops++;
       if (cs.length === 1 && convex(cs[0])) { const s = cs[0], n = s.length / 2; for (let i = 1; i < n - 1; i++) this.tri(s[0], s[1], s[2 * i], s[2 * i + 1], s[2 * i + 2], s[2 * i + 3], cp); return; }
       const T = window.Tess2, res = T.tesselate({ contours: cs, windingRule: rule === "evenodd" ? T.WINDING_ODD : T.WINDING_NONZERO, elementType: T.POLYGONS, polySize: 3, vertexSize: 2 });
       const v = res.vertices, e = res.elements;
@@ -6593,11 +6701,11 @@ window.DSCanvas = function (kit) {
       if (p && typeof p === "object") throw new Error("path2d");
       this.check();
       const lw = +this.lineWidth; if (!(lw > 0)) return;
-      const c = colOf(this.strokeStyle), a = c[3] * this.globalAlpha; if (a <= 0) return;
+      const cp = this.paint(this.strokeStyle); if (!cp) return;
       // a see-through stroke overlaps itself at joins; the canvas draws it in one piece, so it stays with the canvas
-      if (a < .999) throw new Error("translucent stroke");
+      if (!cp.opaque) throw new Error("translucent stroke");
       this.ops++;
-      strokeOut(this, lw, pack(c, this.globalAlpha));
+      strokeOut(this, lw, cp);
     };
     // strokes are built in the drawing's own space (so a stretched shape gets a stretched pen) and mapped back
     const strokeOut = (R, lw, cp) => {
@@ -6705,7 +6813,7 @@ window.DSCanvas = function (kit) {
       if (o.width === 0 && o.height === 0 && o.strokeWidth === 0) return true;
       const op = o.opacity ?? 1, ops0 = R.ops;
       R.reset(o.calcTransformMatrix()); R.globalAlpha = op;
-      o._setStrokeStyles(R, o); o._setFillStyles(R, o); o._render(R);
+      o._render(R);
       // a see-through object with more than one paint is drawn by the canvas as one layer
       return !(op < 1 && R.ops - ops0 > 1);
     };
@@ -6721,14 +6829,15 @@ window.DSCanvas = function (kit) {
         const n = R.C.length, Pw = R.P, P = new Float32Array(n * 2), ox = n ? Math.round(Pw[0]) : 0, oy = n ? Math.round(Pw[1]) : 0;
         for (let i = 0; i < n; i++) { P[2 * i] = Pw[2 * i] - ox; P[2 * i + 1] = Pw[2 * i + 1] - oy; }
         d = { ok: true, P, C: Uint32Array.from(R.C), n, ox, oy, curvy: R.curvy };
+        if (R.Q) { d.Q = Float32Array.from(R.Q); d.K = Float32Array.from(R.K); d.G = R.G; }
       }
-      if (g && g.ok) gpuMem -= g.n * 12;
+      if (g && g.ok) gpuMem -= g.n * (g.Q ? 24 : 12);
       d.gen = r.gen; d.lvl = lvl; d.used = frame;
-      if (d.ok) gpuMem += d.n * 12;
+      if (d.ok) gpuMem += d.n * (d.Q ? 24 : 12);
       o.__gpu = d; gpuObjs.add(o);
       return d.ok ? d : null;
     };
-    const gpuForget = o => { const g = o.__gpu; if (!g) return; if (g.ok) gpuMem -= g.n * 12; delete o.__gpu; gpuObjs.delete(o); };
+    const gpuForget = o => { const g = o.__gpu; if (!g) return; if (g.ok) gpuMem -= g.n * (g.Q ? 24 : 12); delete o.__gpu; gpuObjs.delete(o); };
     // keep the triangles under about 200 MB, dropping what was used least recently
     const gpuEvict = () => {
       if (gpuMem < 200e6) return;
@@ -6751,13 +6860,21 @@ window.DSCanvas = function (kit) {
       if (GPU.pos.length < n * 2) GPU.pos = new Float32Array(Math.max(n * 2, GPU.pos.length * 2));
       if (GPU.col.length < n) GPU.col = new Uint32Array(Math.max(n, GPU.col.length * 2));
       const pos = GPU.pos, col = GPU.col, bx = -t.i * TS, by = -t.j * TS, tq = performance.now();
+      const anyG = run.some(g => g.G);
+      if (anyG) { if (GPU.q.length < n * 2) GPU.q = new Float32Array(Math.max(n * 2, GPU.q.length * 2)); if (GPU.g.length < n) GPU.g = new Float32Array(Math.max(n, GPU.g.length * 2)); }
+      const paints = [];
       let k = 0;
       for (const g of run) {
         const P = g.P, m = g.n, ax = g.ox * S + bx, ay = g.oy * S + by;
         for (let i = 0, j = k * 2; i < m * 2; i += 2, j += 2) { pos[j] = P[i] * S + ax; pos[j + 1] = P[i + 1] * S + ay; }
-        col.set(g.C, k); k += m;
+        col.set(g.C, k);
+        if (anyG) {
+          if (g.G) { GPU.q.set(g.Q, k * 2); const base = paints.length; for (let i = 0; i < m; i++) GPU.g[k + i] = g.K[i] < 0 ? -1 : g.K[i] + base; paints.push(...g.G); }
+          else { GPU.q.fill(0, k * 2, (k + m) * 2); GPU.g.fill(-1, k, k + m); }
+        }
+        k += m;
       }
-      const tc = performance.now(); gpuDraw(n);
+      const tc = performance.now(); gpuDraw(n, paints);
       x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(GPU.c, 0, 0); x.restore();
       const td = performance.now(); engStats.copyMs = (engStats.copyMs || 0) + tc - tq; engStats.chipMs = (engStats.chipMs || 0) + td - tc; engStats.verts = (engStats.verts || 0) + n;
       engStats.gpu = (engStats.gpu || 0) + run.length; engStats.gpuAll = (engStats.gpuAll || 0) + run.length;
@@ -6788,6 +6905,7 @@ window.DSCanvas = function (kit) {
           for (let i = 0; i < list.length; i++) {
             const r = list[i]; if (!r.o || r.lift) continue;
             const g = tessOf(r, lvl, tol);
+            if (g && g.G && run.reduce((s2, q) => s2 + (q.g.G ? q.g.G.length : 0), 0) + g.G.length > 2000) flush();
             if (g) { run.push({ r, g }); rn += g.n; } else { flush(); r.o.render(x); }
           }
           flush();
