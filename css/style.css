@@ -6237,3 +6237,4 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
 .hsearch-field, .hsearch-field:hover, .hsearch-field:focus-within { box-shadow: none !important; }
 .hsearch-go, .hsearch-go:hover { box-shadow: none !important; }
 .hsearch-go::after { display: none !important; }
+.hsearch-field, .hsearch-field:hover { border-color: #e5e8ea; }
