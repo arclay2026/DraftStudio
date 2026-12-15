@@ -6233,3 +6233,7 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
 @media (max-width: 899.98px) { .is-split .hero-words h1.hero-lead { margin: 22px 0 14px; } }
 /* the home search: a true pill, never a squircle */
 .hsearch-field, .hsearch-go { border-radius: 999px; corner-shape: round !important; }
+/* the home search: flat, no shadow or glow on the field or its button */
+.hsearch-field, .hsearch-field:hover, .hsearch-field:focus-within { box-shadow: none !important; }
+.hsearch-go, .hsearch-go:hover { box-shadow: none !important; }
+.hsearch-go::after { display: none !important; }
