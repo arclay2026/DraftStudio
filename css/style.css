@@ -6244,7 +6244,7 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
   -webkit-backdrop-filter: none !important; filter: none !important; text-shadow: none !important; transform: none !important; }
 .hero-ctas .btn::before, .hero-ctas .btn::after { display: none !important; }
 .hero-ctas .btn.btn-dark, .hero-ctas .btn.btn-dark:hover, .hero-ctas .btn.btn-dark:active { background: #0071e3 !important; border-color: #0071e3 !important; }
-.hero-ctas .btn:not(.btn-dark), .hero-ctas .btn:not(.btn-dark):hover, .hero-ctas .btn:not(.btn-dark):active { background: #fff !important; border: 2px solid #e5e8ea !important; }
+.hero-ctas .btn:not(.btn-dark), .hero-ctas .btn:not(.btn-dark):hover, .hero-ctas .btn:not(.btn-dark):active { background: transparent !important; border: 2px solid #0071e3 !important; }
 .hero-ctas .btn .arr { border-radius: 4px; corner-shape: round !important; box-shadow: none !important; }
 /* page side padding on computers only; phones and tablets keep the tight edge */
 @media (min-width: 900px) { :root { --edge: clamp(44px, 5.5vw, 72px); } }
@@ -6253,7 +6253,7 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
 .hero-ctas .btn.btn-lg { min-height: 46px; height: 46px; padding: 0 23.4px; font-size: calc(14.56px * var(--ts)); }
 .hero .hero-ctas { gap: 8px 12px; }
 /* browsers round a 1.5px border down to 1px, so 1px border + a half-pixel inner ring gives a true 1.5px line */
-.hero .hero-ctas .btn:not(.btn-dark), .hero .hero-ctas .btn:not(.btn-dark):hover, .hero .hero-ctas .btn:not(.btn-dark):active { border-width: 1px !important; box-shadow: inset 0 0 0 .5px #e5e8ea !important; }
+.hero .hero-ctas .btn:not(.btn-dark), .hero .hero-ctas .btn:not(.btn-dark):hover, .hero .hero-ctas .btn:not(.btn-dark):active { border-width: 1px !important; box-shadow: inset 0 0 0 .5px #0071e3 !important; }
 .hero .hsearch-field, .hero .hsearch-field:hover, .hero .hsearch-field:focus-within { border-width: 1px; box-shadow: inset 0 0 0 .5px #e5e8ea !important; }
 /* the line above the free tools: the button outline's colour and weight, edge to edge across the page */
 .hero .hero-tools { border-top: 0; }
