@@ -6226,8 +6226,10 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
   max-width: 24em; margin: 0; text-wrap: pretty; color: var(--fg); }
 .hero-lead .hero-more { color: #5b6474; }
 @media (min-width: 900px) {
-  .hero-copy.is-split { grid-template-columns: minmax(0, 560px) minmax(0, 1fr); grid-template-areas: "title title" "search ctas"; align-items: start; column-gap: 32px; }
-  .is-split .hsearch { margin-top: 0; }
-  .is-split .hero-ctas { border-top: 0; padding-top: 0; align-self: start; }
+  .hero-copy.is-split { grid-template-columns: minmax(0, 1fr); grid-template-areas: "search" "title" "ctas"; align-items: start; }
+  .is-split .hsearch { justify-self: center; width: min(100%, 620px); margin: 0 0 clamp(30px, 3.6vw, 52px); }
+  .is-split .hero-ctas { border-top: 0; padding-top: 0; margin-top: clamp(24px, 2.6vw, 36px); align-self: start; justify-content: flex-start; }
 }
-@media (max-width: 899.98px) { .is-split .hero-words h1.hero-lead { margin: 6px 0 4px; } }
+@media (max-width: 899.98px) { .is-split .hero-words h1.hero-lead { margin: 22px 0 14px; } }
+/* the home search: a true pill, never a squircle */
+.hsearch-field, .hsearch-go { border-radius: 999px; corner-shape: round !important; }
