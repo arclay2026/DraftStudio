@@ -6238,6 +6238,11 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
 .hsearch-go, .hsearch-go:hover { box-shadow: none !important; }
 .hsearch-go::after { display: none !important; }
 .hsearch-field, .hsearch-field:hover { border: 2px solid #e5e8ea; }
-/* the home hero buttons: plain 15px corners, never a squircle */
-.hero-ctas .btn { border-radius: 15px; corner-shape: round !important; }
-.hero-ctas .btn::after, .hero-ctas .btn::before { corner-shape: round !important; }
+/* the home hero buttons: flat, 7px plain corners, no squircle, no shadow, shine, glass or motion */
+.hero-ctas .btn, .hero-ctas .btn:hover, .hero-ctas .btn:active, .hero-ctas .btn:focus-visible {
+  border-radius: 7px; corner-shape: round !important; box-shadow: none !important; backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important; filter: none !important; text-shadow: none !important; transform: none !important; }
+.hero-ctas .btn::before, .hero-ctas .btn::after { display: none !important; }
+.hero-ctas .btn.btn-dark, .hero-ctas .btn.btn-dark:hover, .hero-ctas .btn.btn-dark:active { background: #0071e3 !important; border-color: #0071e3 !important; }
+.hero-ctas .btn:not(.btn-dark), .hero-ctas .btn:not(.btn-dark):hover, .hero-ctas .btn:not(.btn-dark):active { background: #fff !important; border: 2px solid #e5e8ea !important; }
+.hero-ctas .btn .arr { border-radius: 4px; corner-shape: round !important; box-shadow: none !important; }
