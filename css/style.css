@@ -6278,3 +6278,7 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
   :root[data-theme="dark"] .shell > .footer::before, :root[data-theme="dark"] .shell > .footer::after { background: var(--border); }
   :root[data-theme="dark"] body[data-page="home"] .shell > main::before, :root[data-theme="dark"] body[data-page="home"] .shell > main::after { background: #e5e8ea; }
 }
+/* home: the rails start at the line above the free tools (site.js sets --rail-top) */
+@media (min-width: 900px) {
+  body[data-page="home"] .shell > main::before, body[data-page="home"] .shell > main::after { top: var(--rail-top, 0px); }
+}

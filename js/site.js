@@ -4494,3 +4494,14 @@ window.dsGo = (href) => { location.href = href; };
   addEventListener("ds:intro-land", start, { once: true });
   setTimeout(() => { if (!started && !document.querySelector(".ds-intro-stage")) start(); }, 6500);
 })();
+
+/* home: start the padding rails at the line above the free tools */
+(() => {
+  if (document.body.dataset.page !== "home") return;
+  const main = document.querySelector(".shell > main"), line = document.querySelector(".hero .hero-tools");
+  if (!main || !line) return;
+  const set = () => main.style.setProperty("--rail-top", Math.round(line.getBoundingClientRect().top - main.getBoundingClientRect().top) + "px");
+  set(); addEventListener("load", set); addEventListener("resize", set);
+  if ("ResizeObserver" in window) new ResizeObserver(set).observe(main);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(set);
+})();
