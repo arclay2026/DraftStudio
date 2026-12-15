@@ -6220,3 +6220,14 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
 .cx-thread-s.is-over { color: #e5322d; }
 /* Playground: Make Pattern preview */
 .cx-patpv { display: block; width: 100%; aspect-ratio: 2 / 1; border-radius: 8px; background: repeating-conic-gradient(#e6e6e6 0 25%, #fff 0 50%) 0 0 / 14px 14px; box-shadow: inset 0 0 0 1px var(--x-line); }
+
+/* ---------- Home hero: one long statement, the first sentence dark and the rest muted, medium weight, no motion ---------- */
+.hero .hero-words h1.hero-lead { font-size: calc(clamp(26px, 3.3vw, 56px) * var(--ts)); font-weight: 500; line-height: 1.12; letter-spacing: -.028em;
+  max-width: 25em; margin: 0; text-wrap: pretty; color: var(--fg); }
+.hero-lead .hero-more { color: #5b6474; }
+@media (min-width: 900px) {
+  .hero-copy.is-split { grid-template-columns: minmax(0, 560px) minmax(0, 1fr); grid-template-areas: "title title" "search ctas"; align-items: start; column-gap: 32px; }
+  .is-split .hsearch { margin-top: 0; }
+  .is-split .hero-ctas { border-top: 0; padding-top: 0; align-self: start; }
+}
+@media (max-width: 899.98px) { .is-split .hero-words h1.hero-lead { margin: 6px 0 4px; } }
