@@ -6267,3 +6267,14 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
 .tnav .tnav-search::before, .tnav .tnav-search::after, .tnav .tnav-btn::before, .tnav .tnav-btn::after, .tnav .tnav-icon.tnav-ring::before, .tnav .tnav-icon.tnav-ring::after { box-shadow: none !important; }
 .tnav .tnav-search kbd { border-radius: 4px; corner-shape: round !important; box-shadow: none !important; }
 :root[data-theme="dark"] .tnav :is(.tnav-search, .tnav-btn, .tnav-icon.tnav-ring) { --tl: var(--border); }
+/* computers: thin vertical rails where the page padding ends, running down the content and footer */
+@media (min-width: 900px) {
+  .shell > main:not(.cv-main), .shell > .footer { position: relative; }
+  .shell > main:not(.cv-main)::before, .shell > main:not(.cv-main)::after, .shell > .footer::before, .shell > .footer::after {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 1px; background: #e5e8ea; z-index: 3; pointer-events: none; }
+  .shell > main:not(.cv-main)::before, .shell > .footer::before { left: calc(var(--edge) - 1px); }
+  .shell > main:not(.cv-main)::after, .shell > .footer::after { right: calc(var(--edge) - 1px); }
+  :root[data-theme="dark"] .shell > main:not(.cv-main)::before, :root[data-theme="dark"] .shell > main:not(.cv-main)::after,
+  :root[data-theme="dark"] .shell > .footer::before, :root[data-theme="dark"] .shell > .footer::after { background: var(--border); }
+  :root[data-theme="dark"] body[data-page="home"] .shell > main::before, :root[data-theme="dark"] body[data-page="home"] .shell > main::after { background: #e5e8ea; }
+}
