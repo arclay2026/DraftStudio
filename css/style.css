@@ -39,7 +39,6 @@
   --radius-lg: 25px;
   --radius-sm: 11px;
   --edge: clamp(11px, 1.9vw, 25px);
-  --edge: round(nearest, clamp(11px, 1.9vw, 25px), 1px);
   --gutter: clamp(12.5px, 3vw, 31.5px);
   --section: clamp(56.5px, 8vw, 110.5px);
   --ease: cubic-bezier(.2, .7, .2, 1);
@@ -4207,7 +4206,7 @@ img:not([src^="blob:"]):not([src^="data:"]) { -webkit-user-drag: none; user-drag
 /* ---------- Home hero background: a slowly moving Sunset gradient ----------
    Four soft blobs of colour (coral, pink, amber, lilac) drift and blend on a warm base. Only their
    position and size animate, so it stays smooth; it holds still for reduced motion and while off screen. */
-.hero-panel { --mesh-base: #f7f8f9; --mesh-o: .62; background: var(--mesh-base); isolation: isolate; }
+.hero-panel { --mesh-base: #fff6f1; --mesh-o: .62; background: var(--mesh-base); isolation: isolate; }
 :root[data-theme="dark"] .hero-panel { --mesh-base: #140d0e; --mesh-o: .42; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero-panel { --mesh-base: #140d0e; --mesh-o: .42; } }
 .hero-mesh { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
@@ -5033,8 +5032,8 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 
 /* ---------- Home hero: always the light theme, whatever the site theme ----------
    (the light values, re-declared on the panel so everything inside it reads them) */
-:root[data-theme="dark"] .hero-panel { --lime-2: #e6e6e6; --pink: #e8e8e8; --forest: #0f0f0f; --forest-2: #2a2a2a; --f-psd: #0f0f0f; --f-ai: #0f0f0f; --f-svg: #0f0f0f; --f-pdf: #0f0f0f; --f-eps: #0f0f0f; --f-fig: #0f0f0f; --f-img: #0f0f0f; --bg: #eceef3; --bg-2: #e6e8ee; --card: #e7e9ee; --card-2: #dfe2e8; --fg: #0f0f0f; --mute: #666666; --line: rgba(15, 15, 15, .08); --line-2: rgba(15, 15, 15, .16); --shadow: 0 19px 39.5px -19px rgba(15, 15, 15, .25); --glass: rgba(255, 255, 255, .86); --surface: #ffffff; --surface-2: #f4f5f8; --raised: #ffffff; --fill: #e6e8ed; --fill-2: #dde0e6; --border: #d9dce2; --border-2: #c2c6cf; --outline: #a6a6a6; --soft: #a3a3a3; --on-fg: #ffffff; --grid: rgba(15, 15, 15, .035); --dot: rgba(15, 15, 15, .07); --spot: rgba(255, 255, 255, .75); --sk-a: color-mix(in srgb, #0f0f0f 5.5%, transparent); --sk-b: color-mix(in srgb, #0f0f0f 11%, transparent); --act-bg: #3a3d46; --act-fg: #ffffff; --mesh-base: #f7f8f9 !important; --mesh-o: .62 !important; color-scheme: light; color: var(--fg); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero-panel { --lime-2: #e6e6e6; --pink: #e8e8e8; --forest: #0f0f0f; --forest-2: #2a2a2a; --f-psd: #0f0f0f; --f-ai: #0f0f0f; --f-svg: #0f0f0f; --f-pdf: #0f0f0f; --f-eps: #0f0f0f; --f-fig: #0f0f0f; --f-img: #0f0f0f; --bg: #eceef3; --bg-2: #e6e8ee; --card: #e7e9ee; --card-2: #dfe2e8; --fg: #0f0f0f; --mute: #666666; --line: rgba(15, 15, 15, .08); --line-2: rgba(15, 15, 15, .16); --shadow: 0 19px 39.5px -19px rgba(15, 15, 15, .25); --glass: rgba(255, 255, 255, .86); --surface: #ffffff; --surface-2: #f4f5f8; --raised: #ffffff; --fill: #e6e8ed; --fill-2: #dde0e6; --border: #d9dce2; --border-2: #c2c6cf; --outline: #a6a6a6; --soft: #a3a3a3; --on-fg: #ffffff; --grid: rgba(15, 15, 15, .035); --dot: rgba(15, 15, 15, .07); --spot: rgba(255, 255, 255, .75); --sk-a: color-mix(in srgb, #0f0f0f 5.5%, transparent); --sk-b: color-mix(in srgb, #0f0f0f 11%, transparent); --act-bg: #3a3d46; --act-fg: #ffffff; --mesh-base: #f7f8f9 !important; --mesh-o: .62 !important; color-scheme: light; color: var(--fg); } }
+:root[data-theme="dark"] .hero-panel { --lime-2: #e6e6e6; --pink: #e8e8e8; --forest: #0f0f0f; --forest-2: #2a2a2a; --f-psd: #0f0f0f; --f-ai: #0f0f0f; --f-svg: #0f0f0f; --f-pdf: #0f0f0f; --f-eps: #0f0f0f; --f-fig: #0f0f0f; --f-img: #0f0f0f; --bg: #eceef3; --bg-2: #e6e8ee; --card: #e7e9ee; --card-2: #dfe2e8; --fg: #0f0f0f; --mute: #666666; --line: rgba(15, 15, 15, .08); --line-2: rgba(15, 15, 15, .16); --shadow: 0 19px 39.5px -19px rgba(15, 15, 15, .25); --glass: rgba(255, 255, 255, .86); --surface: #ffffff; --surface-2: #f4f5f8; --raised: #ffffff; --fill: #e6e8ed; --fill-2: #dde0e6; --border: #d9dce2; --border-2: #c2c6cf; --outline: #a6a6a6; --soft: #a3a3a3; --on-fg: #ffffff; --grid: rgba(15, 15, 15, .035); --dot: rgba(15, 15, 15, .07); --spot: rgba(255, 255, 255, .75); --sk-a: color-mix(in srgb, #0f0f0f 5.5%, transparent); --sk-b: color-mix(in srgb, #0f0f0f 11%, transparent); --act-bg: #3a3d46; --act-fg: #ffffff; --mesh-base: #fff6f1 !important; --mesh-o: .62 !important; color-scheme: light; color: var(--fg); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero-panel { --lime-2: #e6e6e6; --pink: #e8e8e8; --forest: #0f0f0f; --forest-2: #2a2a2a; --f-psd: #0f0f0f; --f-ai: #0f0f0f; --f-svg: #0f0f0f; --f-pdf: #0f0f0f; --f-eps: #0f0f0f; --f-fig: #0f0f0f; --f-img: #0f0f0f; --bg: #eceef3; --bg-2: #e6e8ee; --card: #e7e9ee; --card-2: #dfe2e8; --fg: #0f0f0f; --mute: #666666; --line: rgba(15, 15, 15, .08); --line-2: rgba(15, 15, 15, .16); --shadow: 0 19px 39.5px -19px rgba(15, 15, 15, .25); --glass: rgba(255, 255, 255, .86); --surface: #ffffff; --surface-2: #f4f5f8; --raised: #ffffff; --fill: #e6e8ed; --fill-2: #dde0e6; --border: #d9dce2; --border-2: #c2c6cf; --outline: #a6a6a6; --soft: #a3a3a3; --on-fg: #ffffff; --grid: rgba(15, 15, 15, .035); --dot: rgba(15, 15, 15, .07); --spot: rgba(255, 255, 255, .75); --sk-a: color-mix(in srgb, #0f0f0f 5.5%, transparent); --sk-b: color-mix(in srgb, #0f0f0f 11%, transparent); --act-bg: #3a3d46; --act-fg: #ffffff; --mesh-base: #fff6f1 !important; --mesh-o: .62 !important; color-scheme: light; color: var(--fg); } }
 
 /* ---------- Home banner headline: Instrument Serif (a tall editorial serif), the rest stays Inter ---------- */
 .pb-copy h2 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; letter-spacing: -.01em; font-size: clamp(28px, 3.05vw, 46px); line-height: 1.04; }
@@ -6221,75 +6220,3 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
 .cx-thread-s.is-over { color: #e5322d; }
 /* Playground: Make Pattern preview */
 .cx-patpv { display: block; width: 100%; aspect-ratio: 2 / 1; border-radius: 8px; background: repeating-conic-gradient(#e6e6e6 0 25%, #fff 0 50%) 0 0 / 14px 14px; box-shadow: inset 0 0 0 1px var(--x-line); }
-
-/* ---------- Home hero: one long statement, the first sentence dark and the rest muted, medium weight, no motion ---------- */
-.hero .hero-words h1.hero-lead { font-size: calc(clamp(24px, 2.6vw, 42px) * var(--ts)); font-weight: 500; line-height: 1.14; letter-spacing: -.026em;
-  max-width: 24em; margin: 0; text-wrap: pretty; color: var(--fg); }
-.hero-lead .hero-more { color: #5b6474; }
-@media (min-width: 900px) {
-  .hero-copy.is-split { grid-template-columns: minmax(0, 1fr); grid-template-areas: "search" "title" "ctas"; align-items: start; }
-  .is-split .hsearch { justify-self: center; width: min(100%, 620px); margin: 0 0 clamp(30px, 3.6vw, 52px); }
-  .is-split .hero-ctas { border-top: 0; padding-top: 0; margin-top: clamp(24px, 2.6vw, 36px); align-self: start; justify-content: flex-start; }
-}
-@media (max-width: 899.98px) { .is-split .hero-words h1.hero-lead { margin: 22px 0 14px; } }
-/* the home search: a true pill, never a squircle */
-.hsearch-field, .hsearch-go { border-radius: 999px; corner-shape: round !important; }
-/* the home search: flat, no shadow or glow on the field or its button */
-.hsearch-field, .hsearch-field:hover, .hsearch-field:focus-within { box-shadow: none !important; }
-.hsearch-go, .hsearch-go:hover { box-shadow: none !important; }
-.hsearch-go::after { display: none !important; }
-.hsearch-field, .hsearch-field:hover { border: 2px solid #e5e8ea; }
-/* the home hero buttons: flat, 7px plain corners, no squircle, no shadow, shine, glass or motion */
-.hero-ctas .btn, .hero-ctas .btn:hover, .hero-ctas .btn:active, .hero-ctas .btn:focus-visible {
-  border-radius: 7px; corner-shape: round !important; box-shadow: none !important; backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important; filter: none !important; text-shadow: none !important; transform: none !important; }
-.hero-ctas .btn::before, .hero-ctas .btn::after { display: none !important; }
-.hero-ctas .btn.btn-dark, .hero-ctas .btn.btn-dark:hover, .hero-ctas .btn.btn-dark:active { background: #0071e3 !important; border-color: #0071e3 !important; }
-.hero-ctas .btn:not(.btn-dark), .hero-ctas .btn:not(.btn-dark):hover, .hero-ctas .btn:not(.btn-dark):active { background: transparent !important; border: 2px solid #0071e3 !important; }
-.hero-ctas .btn .arr { border-radius: 4px; corner-shape: round !important; box-shadow: none !important; }
-/* page side padding on computers only; phones and tablets keep the tight edge */
-/* whole pixels only, so content edges and the rails sit exactly on the pixel grid (the plain line is the fallback) */
-@media (min-width: 900px) { :root { --edge: clamp(44px, 5.5vw, 72px); --edge: round(nearest, clamp(44px, 5.5vw, 72px), 1px); } }
-@media (min-width: 1200px) { :root { --edge: clamp(100px, 11vw, 200px); --edge: round(nearest, clamp(100px, 11vw, 200px), 1px); } }
-/* home hero buttons 4% bigger, closer together; 1.5px outlines on the white button and the search */
-.hero-ctas .btn.btn-lg { min-height: 46px; height: 46px; padding: 0 23.4px; font-size: calc(14.56px * var(--ts)); }
-.hero .hero-ctas { gap: 8px 12px; }
-/* browsers round a 1.5px border down to 1px, so 1px border + a half-pixel inner ring gives a true 1.5px line */
-.hero .hero-ctas .btn:not(.btn-dark), .hero .hero-ctas .btn:not(.btn-dark):hover, .hero .hero-ctas .btn:not(.btn-dark):active { border-width: 1px !important; box-shadow: none !important; }
-.hero .hsearch-field, .hero .hsearch-field:hover, .hero .hsearch-field:focus-within { border-width: 1px; box-shadow: none !important; }
-/* the line above the free tools: the button outline's colour and weight, edge to edge across the page */
-.hero .hero-tools { border-top: 0; }
-.hero .hero-tools::before { content: ""; position: absolute; top: 0; left: calc(-1 * var(--edge)); right: calc(-1 * var(--edge)); height: 1px; background: #e5e8ea; pointer-events: none; }
-/* top bar controls: the hero buttons' outline (1.5px #e5e8ea) and 7px plain corners, flat, no shadows or effects */
-.tnav .tnav-search, .tnav .tnav-btn, .tnav .tnav-icon.tnav-ring,
-.tnav .tnav-search:hover, .tnav .tnav-btn:hover, .tnav .tnav-icon.tnav-ring:hover,
-.tnav .tnav-search:active, .tnav .tnav-btn:active, .tnav .tnav-icon.tnav-ring:active {
-  --tl: #e5e8ea; border: 1px solid var(--tl) !important; box-shadow: none !important; border-radius: 7px !important; corner-shape: round !important;
-  background-image: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; filter: none !important; transform: none !important; text-shadow: none !important; }
-.tnav .tnav-search::before, .tnav .tnav-search::after, .tnav .tnav-btn::before, .tnav .tnav-btn::after, .tnav .tnav-icon.tnav-ring::before, .tnav .tnav-icon.tnav-ring::after { box-shadow: none !important; }
-.tnav .tnav-search kbd { border-radius: 4px; corner-shape: round !important; box-shadow: none !important; }
-:root[data-theme="dark"] .tnav :is(.tnav-search, .tnav-btn, .tnav-icon.tnav-ring) { --tl: var(--border); }
-/* computers: thin vertical rails where the page padding ends, running down the content and footer */
-@media (min-width: 900px) {
-  .shell > main:not(.cv-main), .shell > .footer { position: relative; }
-  .shell > main:not(.cv-main)::before, .shell > main:not(.cv-main)::after, .shell > .footer::before, .shell > .footer::after {
-    content: ""; position: absolute; top: 0; bottom: 0; width: 1px; background: #e5e8ea; z-index: 3; pointer-events: none; }
-  .shell > main:not(.cv-main)::before, .shell > .footer::before { left: calc(var(--edge) - 1px); }
-  .shell > main:not(.cv-main)::after, .shell > .footer::after { right: calc(var(--edge) - 1px); }
-  :root[data-theme="dark"] .shell > main:not(.cv-main)::before, :root[data-theme="dark"] .shell > main:not(.cv-main)::after,
-  :root[data-theme="dark"] .shell > .footer::before, :root[data-theme="dark"] .shell > .footer::after { background: var(--border); }
-  :root[data-theme="dark"] body[data-page="home"] .shell > main::before, :root[data-theme="dark"] body[data-page="home"] .shell > main::after { background: #e5e8ea; }
-}
-/* home: the rails start at the line above the free tools (site.js sets --rail-top) */
-@media (min-width: 900px) {
-  body[data-page="home"] .shell > main::before, body[data-page="home"] .shell > main::after { top: var(--rail-top, 0px); }
-}
-/* tool cards stack (art on top, label below) whenever the row itself is too narrow for side-by-side cards,
-   not just on small windows, so a label never runs into its artwork */
-.hero .hero-tools { container: herotools / inline-size; }
-@container herotools (max-width: 1180px) {
-  .hero-tools .ht { height: auto; padding: 64px 8px 12px; justify-content: flex-end; flex-direction: column; gap: 6px; text-align: center; }
-  .hero-tools .ht b { text-align: center; }
-  .ht-c { left: 0; width: auto; bottom: auto; height: 62px; -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent); mask-image: linear-gradient(180deg, #000 50%, transparent); }
-  .hero-tools .ht b { max-width: none; }
-}
