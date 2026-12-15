@@ -6238,3 +6238,6 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
 .hsearch-go, .hsearch-go:hover { box-shadow: none !important; }
 .hsearch-go::after { display: none !important; }
 .hsearch-field, .hsearch-field:hover { border: 2px solid #e5e8ea; }
+/* the home hero buttons: plain 15px corners, never a squircle */
+.hero-ctas .btn { border-radius: 15px; corner-shape: round !important; }
+.hero-ctas .btn::after, .hero-ctas .btn::before { corner-shape: round !important; }
