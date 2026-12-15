@@ -39,6 +39,7 @@
   --radius-lg: 25px;
   --radius-sm: 11px;
   --edge: clamp(11px, 1.9vw, 25px);
+  --edge: round(nearest, clamp(11px, 1.9vw, 25px), 1px);
   --gutter: clamp(12.5px, 3vw, 31.5px);
   --section: clamp(56.5px, 8vw, 110.5px);
   --ease: cubic-bezier(.2, .7, .2, 1);
@@ -6247,8 +6248,9 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
 .hero-ctas .btn:not(.btn-dark), .hero-ctas .btn:not(.btn-dark):hover, .hero-ctas .btn:not(.btn-dark):active { background: transparent !important; border: 2px solid #0071e3 !important; }
 .hero-ctas .btn .arr { border-radius: 4px; corner-shape: round !important; box-shadow: none !important; }
 /* page side padding on computers only; phones and tablets keep the tight edge */
-@media (min-width: 900px) { :root { --edge: clamp(44px, 5.5vw, 72px); } }
-@media (min-width: 1200px) { :root { --edge: clamp(100px, 11vw, 200px); } }
+/* whole pixels only, so content edges and the rails sit exactly on the pixel grid (the plain line is the fallback) */
+@media (min-width: 900px) { :root { --edge: clamp(44px, 5.5vw, 72px); --edge: round(nearest, clamp(44px, 5.5vw, 72px), 1px); } }
+@media (min-width: 1200px) { :root { --edge: clamp(100px, 11vw, 200px); --edge: round(nearest, clamp(100px, 11vw, 200px), 1px); } }
 /* home hero buttons 4% bigger, closer together; 1.5px outlines on the white button and the search */
 .hero-ctas .btn.btn-lg { min-height: 46px; height: 46px; padding: 0 23.4px; font-size: calc(14.56px * var(--ts)); }
 .hero .hero-ctas { gap: 8px 12px; }
@@ -6281,4 +6283,13 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
 /* home: the rails start at the line above the free tools (site.js sets --rail-top) */
 @media (min-width: 900px) {
   body[data-page="home"] .shell > main::before, body[data-page="home"] .shell > main::after { top: var(--rail-top, 0px); }
+}
+/* tool cards stack (art on top, label below) whenever the row itself is too narrow for side-by-side cards,
+   not just on small windows, so a label never runs into its artwork */
+.hero .hero-tools { container: herotools / inline-size; }
+@container herotools (max-width: 1180px) {
+  .hero-tools .ht { height: auto; padding: 64px 8px 12px; justify-content: flex-end; flex-direction: column; gap: 6px; text-align: center; }
+  .hero-tools .ht b { text-align: center; }
+  .ht-c { left: 0; width: auto; bottom: auto; height: 62px; -webkit-mask-image: linear-gradient(180deg, #000 50%, transparent); mask-image: linear-gradient(180deg, #000 50%, transparent); }
+  .hero-tools .ht b { max-width: none; }
 }
