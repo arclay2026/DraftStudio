@@ -6246,3 +6246,5 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
 .hero-ctas .btn.btn-dark, .hero-ctas .btn.btn-dark:hover, .hero-ctas .btn.btn-dark:active { background: #0071e3 !important; border-color: #0071e3 !important; }
 .hero-ctas .btn:not(.btn-dark), .hero-ctas .btn:not(.btn-dark):hover, .hero-ctas .btn:not(.btn-dark):active { background: #fff !important; border: 2px solid #e5e8ea !important; }
 .hero-ctas .btn .arr { border-radius: 4px; corner-shape: round !important; box-shadow: none !important; }
+/* page side padding on computers only; phones and tablets keep the tight edge */
+@media (min-width: 900px) { :root { --edge: clamp(44px, 5.4vw, 96px); } }
