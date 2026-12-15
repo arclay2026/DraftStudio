@@ -6257,7 +6257,7 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
 .hero .hsearch-field, .hero .hsearch-field:hover, .hero .hsearch-field:focus-within { border-width: 1px; box-shadow: inset 0 0 0 .5px #e5e8ea !important; }
 /* the line above the free tools: the button outline's colour and weight, edge to edge across the page */
 .hero .hero-tools { border-top: 0; }
-.hero .hero-tools::before { content: ""; position: absolute; top: 0; left: calc(-1 * var(--edge)); right: calc(-1 * var(--edge)); height: 1.5px; background: #e5e8ea; pointer-events: none; }
+.hero .hero-tools::before { content: ""; position: absolute; top: 0; left: calc(-1 * var(--edge)); right: calc(-1 * var(--edge)); height: 1px; background: #e5e8ea; pointer-events: none; }
 /* top bar controls: the hero buttons' outline (1.5px #e5e8ea) and 7px plain corners, flat, no shadows or effects */
 .tnav .tnav-search, .tnav .tnav-btn, .tnav .tnav-icon.tnav-ring,
 .tnav .tnav-search:hover, .tnav .tnav-btn:hover, .tnav .tnav-icon.tnav-ring:hover,
