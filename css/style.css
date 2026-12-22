@@ -4232,7 +4232,7 @@ img:not([src^="blob:"]):not([src^="data:"]) { -webkit-user-drag: none; user-drag
 /* design page: no "Zoom" button; a magnifying lens follows the mouse over the picture (click still zooms) */
 .zoom-hint { display: none !important; }
 .loupe { position: absolute; left: 0; top: 0; z-index: 3; width: 200px; height: 200px; border-radius: 50%; pointer-events: none; overflow: hidden; isolation: isolate;
-  opacity: 0; will-change: transform; box-shadow: 0 24px 50px -14px rgba(0, 0, 0, .55); transition: opacity .2s ease; }
+  opacity: 0; will-change: transform; box-shadow: 0 26px 60px -20px rgba(0, 0, 0, .22); transition: opacity .2s ease; }
 .loupe-in { position: absolute; inset: 0; border-radius: 50%; background-color: var(--surface); background-repeat: no-repeat; }
 .item-media .frame.is-loupe { cursor: none; }
 .frame.is-loupe .loupe { opacity: 1; }
@@ -4581,14 +4581,14 @@ a:hover > .tc-tile .tc-ic.is-3d svg.t3, .tp-card:hover .tc-ic.is-3d svg.t3 { tra
 .ht-row { flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: clamp(8px, 1vw, 14px); }
 .ht { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 8px 14px 8px 8px; border-radius: 18px; color: var(--fg); text-decoration: none;
   background: color-mix(in srgb, var(--surface) 62%, transparent); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--surface) 80%, transparent), 0 14px 30px -22px rgba(30, 20, 40, .45);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--surface) 80%, transparent), 0 18px 40px -26px rgba(30, 20, 40, .16);
   transition: transform .45s cubic-bezier(.34, 1.56, .64, 1), box-shadow .35s, background .3s; }
 @supports (corner-shape: squircle) { .ht { corner-shape: squircle; border-radius: 28px; } }
 .ht-plate { flex: none; display: grid; place-items: center; width: 52px; height: 52px; }
 .ht svg.t3 { width: 52px; height: 52px; filter: drop-shadow(0 8px 10px rgba(30, 20, 60, .25)); animation: ht-float 5.5s ease-in-out infinite; animation-delay: calc(var(--i) * -1.1s); }
 @keyframes ht-float { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(-2deg); } }
 .ht b { min-width: 0; font-weight: 600; font-size: calc(13px * var(--ts)); letter-spacing: -.01em; line-height: 1.2; }
-.ht:hover { transform: translateY(-3px); background: color-mix(in srgb, var(--surface) 85%, transparent); box-shadow: inset 0 0 0 1px var(--surface), 0 20px 36px -22px rgba(30, 20, 40, .5); }
+.ht:hover { transform: translateY(-3px); background: color-mix(in srgb, var(--surface) 85%, transparent); box-shadow: inset 0 0 0 1px var(--surface), 0 24px 44px -26px rgba(30, 20, 40, .2); }
 .ht:hover svg.t3 { animation-play-state: paused; transform: scale(1.08) rotate(-3deg); transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
 .hero-panel.is-off .ht svg.t3 { animation-play-state: paused; }
 @media (max-width: 1180px) and (min-width: 900px) { .ht { flex-direction: column; gap: 6px; padding: 10px 6px 12px; text-align: center; } .ht b { font-size: calc(12px * var(--ts)); } }
@@ -6225,11 +6225,11 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
 .pg-on { corner-shape: round !important; -webkit-backdrop-filter: var(--pg) blur(var(--pg-blur, .4px)) saturate(1.5) brightness(1.04) !important; backdrop-filter: var(--pg) blur(var(--pg-blur, .4px)) saturate(1.5) brightness(1.04) !important; }
 .tabbar.pg-on { --pg-blur: .7px; }
 .glass-btn.pg-on { background: transparent;
-  box-shadow: 0 4px 10px -4px rgba(0, 0, 0, .35); }
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .14); }
 .glass-btn.pg-on:hover { background: rgba(255, 255, 255, .08); }
 .glass-btn.pg-on svg { filter: none; }
 .tabbar.pg-on { background: transparent;
-  box-shadow: 0 16px 34px -12px rgba(0, 0, 0, .5); }
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .18); }
 /* the magnifier is a glass lens too: its enlarged picture is bent and split at the rim (Chromium) */
 .loupe-in.pg-on { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; filter: var(--pg) saturate(1.08); }
 /* clear dock: every icon white, with a soft shadow so it reads over light pictures too */
@@ -6239,5 +6239,5 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
 /* the frosted buttons on banners and gradients get the same clear prism glass: lighting comes from the filter */
 .pb-btns .pb-try.pg-on, .wstrip-btn.pg-on, .pl-sky .pl.is-pop .pl-btn.pg-on, .pl-cta .btn.pg-on, .xp-go.pg-on,
 .pb-btns .pb-try.pg-on:hover, .wstrip-btn.pg-on:hover, .pl-sky .pl.is-pop .pl-btn.pg-on:hover, .pl-cta .btn.pg-on:hover, .xp-go.pg-on:hover {
-  background: rgba(255, 255, 255, .04); color: #fff; border-color: transparent; text-shadow: none; box-shadow: 0 4px 12px -4px rgba(0, 0, 0, .4); }
+  background: rgba(255, 255, 255, .04); color: #fff; border-color: transparent; text-shadow: none; box-shadow: 0 8px 20px -8px rgba(0, 0, 0, .16); }
 .pb-btns .pb-try.pg-on:hover, .wstrip-btn.pg-on:hover, .pl-sky .pl.is-pop .pl-btn.pg-on:hover, .pl-cta .btn.pg-on:hover, .xp-go.pg-on:hover { background: rgba(255, 255, 255, .1); }
