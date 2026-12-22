@@ -4231,9 +4231,11 @@ img:not([src^="blob:"]):not([src^="data:"]) { -webkit-user-drag: none; user-drag
 
 /* design page: no "Zoom" button; a magnifying lens follows the mouse over the picture (click still zooms) */
 .zoom-hint { display: none !important; }
-.loupe { position: absolute; left: 0; top: 0; z-index: 3; width: 200px; height: 200px; border-radius: 50%; pointer-events: none;
-  background-color: var(--surface); background-repeat: no-repeat; opacity: 0; will-change: transform;
-  box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgba(15, 15, 15, .14), 0 24px 50px -14px rgba(0, 0, 0, .55); transition: opacity .2s ease; }
+.loupe { position: absolute; left: 0; top: 0; z-index: 3; width: 200px; height: 200px; border-radius: 50%; pointer-events: none; overflow: hidden; isolation: isolate;
+  opacity: 0; will-change: transform; box-shadow: 0 24px 50px -14px rgba(0, 0, 0, .55); transition: opacity .2s ease; }
+.loupe-in { position: absolute; inset: 0; border-radius: 50%; background-color: var(--surface); background-repeat: no-repeat; }
+.loupe::after { content: ""; position: absolute; inset: 0; border-radius: 50%; z-index: 1;
+  box-shadow: inset 2px 2px 2px -1px rgba(255, 255, 255, .75), inset -1.5px -1.5px 2px -1px rgba(255, 255, 255, .4), inset 0 0 0 1px rgba(255, 255, 255, .22); }
 .item-media .frame.is-loupe { cursor: none; }
 .frame.is-loupe .loupe { opacity: 1; }
 
@@ -6228,3 +6230,5 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
 .glass-btn.pg-on:hover { background: rgba(15, 15, 15, .2); }
 .tabbar.pg-on { background: rgba(21, 21, 21, .68);
   box-shadow: inset 1.5px 1.5px 1px -.5px rgba(255, 255, 255, .45), inset -1px -1px 1px -.5px rgba(255, 255, 255, .2), inset 0 0 0 .5px rgba(255, 255, 255, .14), 0 16px 34px -12px rgba(0, 0, 0, .5); }
+/* the magnifier is a glass lens too: its enlarged picture is bent and split at the rim (Chromium) */
+.loupe-in.pg-on { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; filter: var(--pg) saturate(1.08); }

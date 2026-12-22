@@ -2364,17 +2364,18 @@ window.dsGo = (href) => { location.href = href; };
     if (frame && matchMedia("(hover: hover) and (pointer: fine)").matches) {
       const lens = document.createElement("span");
       lens.className = "loupe"; lens.setAttribute("aria-hidden", "true");
+      const pic = document.createElement("i"); pic.className = "loupe-in"; lens.append(pic);
       frame.append(lens);
       const Z = 2.6;
       let raf = 0, ev = null, loaded = "";
       const draw = () => {
         raf = 0;
         const r = frame.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
-        if (loaded !== shot) { loaded = shot; lens.style.backgroundImage = `url("${shot}")`; }
+        if (loaded !== shot) { loaded = shot; pic.style.backgroundImage = `url("${shot}")`; }
         const L = lens.offsetWidth / 2;
         lens.style.transform = `translate(${x - L}px, ${y - L}px)`;
-        lens.style.backgroundSize = `${r.width * Z}px ${r.height * Z}px`;
-        lens.style.backgroundPosition = `${L - x * Z}px ${L - y * Z}px`;
+        pic.style.backgroundSize = `${r.width * Z}px ${r.height * Z}px`;
+        pic.style.backgroundPosition = `${L - x * Z}px ${L - y * Z}px`;
       };
       frame.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; ev = e; frame.classList.add("is-loupe"); if (!raf) raf = requestAnimationFrame(draw); });
       frame.addEventListener("pointerleave", () => frame.classList.remove("is-loupe"));
@@ -4503,7 +4504,7 @@ window.dsGo = (href) => { location.href = href; };
   const ua = navigator.userAgentData;
   if (!(ua && ua.brands && ua.brands.some(b => /Chromium/.test(b.brand)))) return;
   if (matchMedia("(prefers-reduced-transparency: reduce)").matches) return;
-  const SEL = ".glass-btn, .tabbar";
+  const SEL = ".glass-btn, .tabbar, .loupe-in";
   const NS = "http://www.w3.org/2000/svg";
   const holder = document.createElementNS(NS, "svg");
   holder.setAttribute("aria-hidden", "true"); holder.setAttribute("width", "0"); holder.setAttribute("height", "0");
