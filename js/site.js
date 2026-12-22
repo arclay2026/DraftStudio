@@ -4364,6 +4364,8 @@ window.dsGo = (href) => { location.href = href; };
   const L0 = mt + 1.55, tr = tiles.find(o => o.k === "tr");
   at(L0, .75, "expoIO", t => place(big, lock, t));
   at(L0 + .25, .8, "out3", t => wipe.setAttribute("width", 560 * t));
+  /* a glass lens rolls across the name as it writes itself, bending and splitting it into colour */
+  at(L0 + .3, .01, "lin", () => { if (window.dsLens) dsLens.sweep({ from: -.35, to: 1.35, ms: 1700, y: cy / innerHeight, ease: t => t < .5 ? .5 * (1 - Math.cos(Math.PI * t)) : .5 * (1 - Math.cos(Math.PI * t)) }); });
   at(L0 + 1.25, .9, "expoIO", t => place(lock, home, t));
   let landed = false; const land = () => { if (!landed) { landed = true; dispatchEvent(new Event("ds:intro-land")); } };
   at(L0 + 1.2, .01, "lin", land);
@@ -4521,8 +4523,8 @@ window.dsGo = (href) => { location.href = href; };
     if (made.has(key)) return made.get(key);
     // maps are drawn at 2x so the bend and the 1px rim stay sharp on retina screens
     const Q = Math.min(2, Math.max(1, Math.ceil(devicePixelRatio || 1))), MW = W * Q, MH = H * Q;
-    const hw = W / 2, hh = H / 2, mn = Math.min(hw, hh), bevel = Math.max(1.6, mn * .12), thick = mn * 1.7;
-    const IOR = 1.5, SP = .06, eta = [1 / (IOR - SP), 1 / IOR, 1 / (IOR + SP)];
+    const hw = W / 2, hh = H / 2, mn = Math.min(hw, hh), bevel = Math.max(1.6, mn * .12), thick = mn * 2.4;
+    const IOR = 1.5, SP = .14, eta = [1 / (IOR - SP), 1 / IOR, 1 / (IOR + SP)];
     const off = [new Float32Array(MW * MH * 2), new Float32Array(MW * MH * 2), new Float32Array(MW * MH * 2)], lit = new Float32Array(MW * MH);
     const Lx = -.45, Ly = -.75, Lz = .62, Ll = Math.hypot(Lx, Ly, Lz), lx = Lx / Ll, ly = Ly / Ll, lz = Lz / Ll;
     const ss = (e0, e1, v) => { const t = Math.min(Math.max((v - e0) / (e1 - e0), 0), 1); return t * t * (3 - 2 * t); };
@@ -4574,4 +4576,103 @@ window.dsGo = (href) => { location.href = href; };
   const scan = root => { (root.matches && root.matches(SEL) ? [root] : []).concat([...(root.querySelectorAll ? root.querySelectorAll(SEL) : [])]).forEach(el => { if (seen.has(el) || el.closest(".card.is-logo")) return; seen.add(el); ro.observe(el); }); };
   scan(document);
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && scan(n)))).observe(document.body, { childList: true, subtree: true });
+})();
+
+
+/* ---------- Glass lens sweep (Chromium): a big glass sphere slides across the screen, magnifying what is
+   under it and splitting it into red / green / blue at the rim. Used between pages and in the intro.
+   dsLens.sweep({ from, to, ms, y, onDone }) moves it; positions are fractions of the window width. ---------- */
+(function () {
+  const ua = navigator.userAgentData;
+  const ok = ua && ua.brands && ua.brands.some(b => /Chromium/.test(b.brand)) && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const NS = "http://www.w3.org/2000/svg";
+  const size = () => Math.round(Math.min(760, Math.max(360, Math.min(innerWidth, innerHeight) * .9)) / 2) * 2;
+  const build = D => {
+    const key = "ds-lens2-" + D;
+    try { const c = JSON.parse(sessionStorage.getItem(key)); if (c && c.m && c.m.length === 4) return c; } catch (_) {}
+    const R = D / 2, IOR = 1.5, SP = .16, eta = [1 / (IOR - SP), 1 / IOR, 1 / (IOR + SP)];
+    const off = [new Float32Array(D * D * 2), new Float32Array(D * D * 2), new Float32Array(D * D * 2)], lit = new Float32Array(D * D);
+    let max = 1;
+    for (let j = 0; j < D; j++) for (let i = 0; i < D; i++) {
+      const x = (i + .5 - R) / R, y = (j + .5 - R) / R, u2 = x * x + y * y, k = j * D + i, p = k * 2;
+      if (u2 >= 1) continue;
+      const z = Math.max(Math.sqrt(1 - u2), .16), nl = Math.hypot(x, y, z), n = [x / nl, y / nl, z / nl];
+      for (let c = 0; c < 3; c++) {
+        const e = eta[c], ci = n[2], kk = 1 - e * e * (1 - ci * ci); if (kk < 0) continue;
+        const f = e * ci - Math.sqrt(kk), rx = f * n[0], ry = f * n[1], rz = -e + f * n[2], q = Math.max(-rz, .25);
+        const ox = rx / q * R * .55 - x * R * .32, oy = ry / q * R * .55 - y * R * .32;
+        off[c][p] = ox; off[c][p + 1] = oy; max = Math.max(max, Math.abs(ox), Math.abs(oy));
+      }
+      const u = Math.sqrt(u2), face = Math.max(-(x * -.45 + y * -.75) / (u || 1), 0);
+      const rim = Math.max(0, 1 - Math.abs(1 - u) * R / 1.6) * .55 * (.35 + .65 * face);
+      const spec = Math.pow(Math.max(1 - Math.hypot(x + .4, y + .55) / .09, 0), 1.5) * .7;
+      lit[k] = Math.min(rim + spec + Math.pow(u, 16) * .12, 1);
+    }
+    const png = fill => { const cv = document.createElement("canvas"); cv.width = cv.height = D; const g = cv.getContext("2d"), im = g.createImageData(D, D); fill(im.data); g.putImageData(im, 0, 0); return cv.toDataURL(); };
+    const m = [0, 1, 2].map(c => png(Dd => { for (let k = 0; k < D * D; k++) { const q = k * 4; Dd[q] = 128 + off[c][k * 2] / max * 127; Dd[q + 1] = 128 + off[c][k * 2 + 1] / max * 127; Dd[q + 2] = 128; Dd[q + 3] = 255; } }));
+    m.push(png(Dd => { for (let k = 0; k < D * D; k++) { const q = k * 4; Dd[q] = Dd[q + 1] = Dd[q + 2] = 255; Dd[q + 3] = lit[k] * 255; } }));
+    const out = { m, sc: +(max * 2).toFixed(2) };
+    try { sessionStorage.setItem(key, JSON.stringify(out)); } catch (_) {}
+    return out;
+  };
+  let lens = null, D = 0;
+  const make = () => {
+    const d = size();
+    if (lens && d === D) return lens;
+    if (lens) lens.remove();
+    D = d; const L = build(D);
+    const svg = document.createElementNS(NS, "svg"); svg.setAttribute("width", "0"); svg.setAttribute("height", "0"); svg.setAttribute("aria-hidden", "true");
+    svg.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none";
+    const ch = ["1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0", "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0", "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"];
+    const img = (h, r) => `<feImage href="${h}" x="0" y="0" width="${D}" height="${D}" preserveAspectRatio="none" result="${r}"/>`;
+    svg.innerHTML = `<filter id="ds-lens" x="0" y="0" width="${D}" height="${D}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">` +
+      [0, 1, 2].map(c => img(L.m[c], "m" + c) + `<feDisplacementMap in="SourceGraphic" in2="m${c}" scale="${L.sc}" xChannelSelector="R" yChannelSelector="G" result="d${c}"/><feColorMatrix in="d${c}" type="matrix" values="${ch[c]}" result="c${c}"/>`).join("") +
+      `<feComposite in="c0" in2="c1" operator="arithmetic" k2="1" k3="1" result="rg"/><feComposite in="rg" in2="c2" operator="arithmetic" k2="1" k3="1" result="rgb"/>` +
+      img(L.m[3], "lt") + `<feComposite in="rgb" in2="lt" operator="arithmetic" k2="1" k3="1"/></filter>`;
+    lens = document.createElement("div"); lens.className = "ds-lens"; lens.setAttribute("aria-hidden", "true");
+    lens.style.cssText = `width:${D}px;height:${D}px`;
+    lens.append(svg); document.body.append(lens);
+    return lens;
+  };
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const sweep = (o = {}) => {
+    if (!ok || !document.body) { o.onDone && o.onDone(); return; }
+    const el = make(), from = o.from ?? -.3, to = o.to ?? 1.3, ms = o.ms ?? 900, ez = o.ease || ease;
+    const y = (o.y ?? .5) * innerHeight - D / 2, x = f => f * innerWidth - D / 2;
+    el.style.transform = `translate(${x(from)}px, ${y}px)`; el.classList.add("is-on");
+    const t0 = performance.now();
+    const step = now => {
+      const t = Math.min(1, (now - t0) / ms), f = from + (to - from) * ez(t);
+      el.style.transform = `translate(${x(f)}px, ${y}px)`;
+      if (t < 1) requestAnimationFrame(step);
+      else { if (!o.keep) el.classList.remove("is-on"); o.onDone && o.onDone(); }
+    };
+    requestAnimationFrame(step);
+  };
+  window.dsLens = { sweep, ok };
+  if (!ok) return;
+
+  /* page transition: the lens rolls in from the left, the next page opens under it, and it rolls out to the right */
+  let arrive = null; try { arrive = sessionStorage.getItem("ds-lens-go"); sessionStorage.removeItem("ds-lens-go"); } catch (_) {}
+  if (arrive) sweep({ from: .5, to: 1.4, ms: 620, ease: t => 1 - Math.pow(1 - t, 3) });
+  else if ("requestIdleCallback" in window) requestIdleCallback(() => { try { build(size()); } catch (_) {} }, { timeout: 4000 });
+  const isPage = u => {
+    if (u.origin !== location.origin || !/^https?:$/.test(u.protocol)) return false;
+    if (u.pathname === location.pathname && u.search === location.search) return false;
+    const last = u.pathname.split("/").pop();
+    return !last || /\.html?$/i.test(last) || !/\./.test(last);
+  };
+  let going = false;
+  addEventListener("click", e => {
+    if (going || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (document.documentElement.classList.contains("ds-intro-run")) return;
+    const a = e.target.closest && e.target.closest("a[href]");
+    if (!a || a.hasAttribute("download") || (a.target && a.target !== "_self") || a.closest(".cx, [data-no-lens]")) return;
+    let u; try { u = new URL(a.href, location.href); } catch (_) { return; }
+    if (!isPage(u) || /canvas\.html$/.test(u.pathname)) return;
+    e.preventDefault(); going = true;
+    try { sessionStorage.setItem("ds-lens-go", "1"); } catch (_) {}
+    sweep({ from: -.4, to: .5, ms: 420, keep: true, ease: t => t * t * (3 - 2 * t), onDone: () => { (window.dsGo || (h => { location.href = h; }))(u.href); } });
+  }, true);
+  addEventListener("pageshow", e => { going = false; if (e.persisted && lens) lens.classList.remove("is-on"); });
 })();

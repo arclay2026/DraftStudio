@@ -6171,3 +6171,9 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
 
 /* tool icon tiles keep their own colours and get the same prism glass as the other buttons (the filter bends and lights the tile itself) */
 .side-tile.pg-on { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; filter: var(--pg); }
+
+/* glass lens sweep (page transition, intro) */
+.ds-lens { position: fixed; left: 0; top: 0; z-index: 2147483600; border-radius: 50%; pointer-events: none; opacity: 0; will-change: transform;
+  -webkit-backdrop-filter: url(#ds-lens) saturate(1.25); backdrop-filter: url(#ds-lens) saturate(1.25);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .18); }
+.ds-lens.is-on { opacity: 1; }
