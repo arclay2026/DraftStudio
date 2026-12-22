@@ -4504,7 +4504,7 @@ window.dsGo = (href) => { location.href = href; };
   const ua = navigator.userAgentData;
   if (!(ua && ua.brands && ua.brands.some(b => /Chromium/.test(b.brand)))) return;
   if (matchMedia("(prefers-reduced-transparency: reduce)").matches) return;
-  const SEL = ".glass-btn, .tabbar, .loupe-in";
+  const SEL = ".glass-btn, .tabbar, .loupe-in, .pb-btns .pb-try, .wstrip-btn, .pl-sky .pl.is-pop .pl-btn, .pl-cta .btn:not(.btn-light):not(.pl-ghost), .xp-go";
   const NS = "http://www.w3.org/2000/svg";
   const holder = document.createElementNS(NS, "svg");
   holder.setAttribute("aria-hidden", "true"); holder.setAttribute("width", "0"); holder.setAttribute("height", "0");
