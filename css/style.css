@@ -6222,12 +6222,19 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
 .cx-patpv { display: block; width: 100%; aspect-ratio: 2 / 1; border-radius: 8px; background: repeating-conic-gradient(#e6e6e6 0 25%, #fff 0 50%) 0 0 / 14px 14px; box-shadow: inset 0 0 0 1px var(--x-line); }
 
 /* ---------- Prism glass (Chromium): refraction + colour split at the edge, light from the top left ---------- */
-.pg-on { corner-shape: round !important; -webkit-backdrop-filter: var(--pg) saturate(1.5) brightness(1.04) !important; backdrop-filter: var(--pg) saturate(1.5) brightness(1.04) !important; }
-.glass-btn.pg-on { background: rgba(15, 15, 15, .04);
+.pg-on { corner-shape: round !important; -webkit-backdrop-filter: var(--pg) blur(var(--pg-blur, .8px)) saturate(1.5) brightness(1.04) !important; backdrop-filter: var(--pg) blur(var(--pg-blur, .8px)) saturate(1.5) brightness(1.04) !important; }
+.tabbar.pg-on { --pg-blur: 1.4px; }
+.glass-btn.pg-on { background: transparent;
   box-shadow: 0 4px 10px -4px rgba(0, 0, 0, .35); }
-.glass-btn.pg-on:hover { background: rgba(15, 15, 15, .1); }
+.glass-btn.pg-on:hover { background: rgba(255, 255, 255, .08); }
 .glass-btn.pg-on svg { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .55)); }
-.tabbar.pg-on { background: rgba(21, 21, 21, .5);
+.tabbar.pg-on { background: transparent;
   box-shadow: 0 16px 34px -12px rgba(0, 0, 0, .5); }
 /* the magnifier is a glass lens too: its enlarged picture is bent and split at the rim (Chromium) */
 .loupe-in.pg-on { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; filter: var(--pg) saturate(1.08); }
+/* clear dock: every icon white, with a soft shadow so it reads over light pictures too */
+.tabbar.pg-on .tab, .tabbar.pg-on .tab svg { color: #fff; }
+.tabbar.pg-on .tab:not(.is-on) svg, .tabbar.pg-on .tab:not(.is-on) .tab-l { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
+.tabbar.pg-on .side-mark path:not([fill="#1f7aff"]) { fill: #fff; }
+.tabbar.pg-on .tab-grid i:not(:last-child) { background: #fff; }
+.tabbar.pg-on .tab-grid { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
