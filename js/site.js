@@ -4588,9 +4588,9 @@ window.dsGo = (href) => { location.href = href; };
   const NS = "http://www.w3.org/2000/svg";
   const size = () => Math.round(Math.min(760, Math.max(360, Math.min(innerWidth, innerHeight) * .9)) / 2) * 2;
   const build = D => {
-    const key = "ds-lens2-" + D;
+    const key = "ds-lens4-" + D;
     try { const c = JSON.parse(sessionStorage.getItem(key)); if (c && c.m && c.m.length === 4) return c; } catch (_) {}
-    const R = D / 2, IOR = 1.5, SP = .16, eta = [1 / (IOR - SP), 1 / IOR, 1 / (IOR + SP)];
+    const R = D / 2, IOR = 1.5, SP = .035, eta = [1 / (IOR - SP), 1 / IOR, 1 / (IOR + SP)];
     const off = [new Float32Array(D * D * 2), new Float32Array(D * D * 2), new Float32Array(D * D * 2)], lit = new Float32Array(D * D);
     let max = 1;
     for (let j = 0; j < D; j++) for (let i = 0; i < D; i++) {
@@ -4599,8 +4599,8 @@ window.dsGo = (href) => { location.href = href; };
       const z = Math.max(Math.sqrt(1 - u2), .16), nl = Math.hypot(x, y, z), n = [x / nl, y / nl, z / nl];
       for (let c = 0; c < 3; c++) {
         const e = eta[c], ci = n[2], kk = 1 - e * e * (1 - ci * ci); if (kk < 0) continue;
-        const f = e * ci - Math.sqrt(kk), rx = f * n[0], ry = f * n[1], rz = -e + f * n[2], q = Math.max(-rz, .25);
-        const ox = rx / q * R * .55 - x * R * .32, oy = ry / q * R * .55 - y * R * .32;
+        const f = e * ci - Math.sqrt(kk), rx = f * n[0], ry = f * n[1], rz = -e + f * n[2], q = Math.max(-rz, .5);
+        const ox = rx / q * R * .62 - x * R * .3, oy = ry / q * R * .62 - y * R * .3;
         off[c][p] = ox; off[c][p + 1] = oy; max = Math.max(max, Math.abs(ox), Math.abs(oy));
       }
       const u = Math.sqrt(u2), face = Math.max(-(x * -.45 + y * -.75) / (u || 1), 0);
