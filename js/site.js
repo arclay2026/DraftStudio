@@ -4494,3 +4494,73 @@ window.dsGo = (href) => { location.href = href; };
   addEventListener("ds:intro-land", start, { once: true });
   setTimeout(() => { if (!started && !document.querySelector(".ds-intro-stage")) start(); }, 6500);
 })();
+
+/* ---------- Prism glass (Chromium): the card glass buttons and the phone dock refract what is behind them.
+   Same lens as the prism button: a squircle bevel (height (1-u^4)^(1/4)), Snell refraction at index 1.5, red/green/blue
+   bent by slightly different indices (the prism split) and a touch of magnification on the flat top. Each size gets one
+   displacement map, shared by every element of that size. Safari and Firefox keep the frosted blur. ---------- */
+(function () {
+  const ua = navigator.userAgentData;
+  if (!(ua && ua.brands && ua.brands.some(b => /Chromium/.test(b.brand)))) return;
+  if (matchMedia("(prefers-reduced-transparency: reduce)").matches) return;
+  const SEL = ".glass-btn, .tabbar";
+  const NS = "http://www.w3.org/2000/svg";
+  const holder = document.createElementNS(NS, "svg");
+  holder.setAttribute("aria-hidden", "true"); holder.setAttribute("width", "0"); holder.setAttribute("height", "0");
+  holder.style.cssText = "position:absolute;width:0;height:0;overflow:hidden;pointer-events:none";
+  document.body.appendChild(holder);
+  const made = new Map();
+  const refr = (n, eta) => { // refract (0,0,-1) through surface normal n (outward, z up); returns xy offset per unit thickness
+    const ci = n[2], k = 1 - eta * eta * (1 - ci * ci); if (k < 0) return [0, 0];
+    const f = eta * ci - Math.sqrt(k), rx = f * n[0], ry = f * n[1], rz = -eta + f * n[2];
+    return [rx / Math.max(-rz, .2), ry / Math.max(-rz, .2)];
+  };
+  const filterFor = (W, H, r) => {
+    const key = W + "x" + H + "x" + r;
+    if (made.has(key)) return made.get(key);
+    const hw = W / 2, hh = H / 2, bevel = Math.max(3, Math.min(hw, hh) * .62), thick = Math.min(hw, hh) * .55;
+    const IOR = 1.5, SP = .045, eta = [1 / (IOR - SP), 1 / IOR, 1 / (IOR + SP)];
+    const off = [new Float32Array(W * H * 2), new Float32Array(W * H * 2), new Float32Array(W * H * 2)];
+    let max = 1;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const x = i + .5 - hw, y = j + .5 - hh, ax = Math.abs(x) - (hw - r), ay = Math.abs(y) - (hh - r);
+      let d, gx, gy;
+      if (ax > 0 && ay > 0) { const l = Math.hypot(ax, ay) || 1; d = l - r; gx = ax / l; gy = ay / l; }
+      else if (ax > ay) { d = ax - r; gx = 1; gy = 0; } else { d = ay - r; gx = 0; gy = 1; }
+      gx *= Math.sign(x) || 1; gy *= Math.sign(y) || 1;
+      const t = Math.min(Math.max(-d / bevel, 0), 1), u = 1 - t;
+      const slope = Math.min(u * u * u / Math.pow(Math.max(1 - u ** 4, 1e-4), .75), 6);
+      const nl = Math.hypot(gx * slope, gy * slope, 1), n = [gx * slope / nl, gy * slope / nl, 1 / nl];
+      const mx = -x * .045, my = -y * .045, p = (j * W + i) * 2;
+      for (let c = 0; c < 3; c++) {
+        const o = refr(n, eta[c]), ox = o[0] * thick + mx, oy = o[1] * thick + my;
+        off[c][p] = ox; off[c][p + 1] = oy; max = Math.max(max, Math.abs(ox), Math.abs(oy));
+      }
+    }
+    const url = c => {
+      const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+      const g = cv.getContext("2d"), im = g.createImageData(W, H);
+      for (let k = 0; k < W * H; k++) { const q = k * 4; im.data[q] = 128 + off[c][k * 2] / max * 127; im.data[q + 1] = 128 + off[c][k * 2 + 1] / max * 127; im.data[q + 2] = 128; im.data[q + 3] = 255; }
+      g.putImageData(im, 0, 0); return cv.toDataURL();
+    };
+    const sc = (max * 2).toFixed(2), id = "pg-" + key, f = document.createElementNS(NS, "filter");
+    for (const [a, v] of [["id", id], ["x", 0], ["y", 0], ["width", W], ["height", H], ["filterUnits", "userSpaceOnUse"], ["primitiveUnits", "userSpaceOnUse"], ["color-interpolation-filters", "sRGB"]]) f.setAttribute(a, v);
+    const ch = ["1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0", "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0", "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"];
+    f.innerHTML = [0, 1, 2].map(c => `<feImage href="${url(c)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" result="m${c}"/>` +
+      `<feDisplacementMap in="SourceGraphic" in2="m${c}" scale="${sc}" xChannelSelector="R" yChannelSelector="G" result="d${c}"/>` +
+      `<feColorMatrix in="d${c}" type="matrix" values="${ch[c]}" result="c${c}"/>`).join("") +
+      `<feComposite in="c0" in2="c1" operator="arithmetic" k2="1" k3="1" result="rg"/><feComposite in="rg" in2="c2" operator="arithmetic" k2="1" k3="1"/>`;
+    holder.appendChild(f); made.set(key, id); return id;
+  };
+  const fit = el => {
+    const W = el.offsetWidth, H = el.offsetHeight;
+    if (W < 8 || H < 8 || W * H > 400000) return;
+    const r = Math.round(Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, W / 2, H / 2));
+    el.style.setProperty("--pg", `url(#${filterFor(W, H, Math.max(r, 2))})`); el.classList.add("pg-on");
+  };
+  const ro = new ResizeObserver(es => es.forEach(e => fit(e.target)));
+  const seen = new WeakSet();
+  const scan = root => { (root.matches && root.matches(SEL) ? [root] : []).concat([...(root.querySelectorAll ? root.querySelectorAll(SEL) : [])]).forEach(el => { if (seen.has(el) || el.closest(".card.is-logo")) return; seen.add(el); ro.observe(el); }); };
+  scan(document);
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && scan(n)))).observe(document.body, { childList: true, subtree: true });
+})();
