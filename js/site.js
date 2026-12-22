@@ -4521,7 +4521,7 @@ window.dsGo = (href) => { location.href = href; };
     if (made.has(key)) return made.get(key);
     // maps are drawn at 2x so the bend and the 1px rim stay sharp on retina screens
     const Q = Math.min(2, Math.max(1, Math.ceil(devicePixelRatio || 1))), MW = W * Q, MH = H * Q;
-    const hw = W / 2, hh = H / 2, mn = Math.min(hw, hh), bevel = Math.max(3, mn * .5), thick = mn * .72;
+    const hw = W / 2, hh = H / 2, mn = Math.min(hw, hh), bevel = Math.max(2.5, mn * .3), thick = mn * .72;
     const IOR = 1.5, SP = .036, eta = [1 / (IOR - SP), 1 / IOR, 1 / (IOR + SP)];
     const off = [new Float32Array(MW * MH * 2), new Float32Array(MW * MH * 2), new Float32Array(MW * MH * 2)], lit = new Float32Array(MW * MH);
     const Lx = -.45, Ly = -.75, Lz = .62, Ll = Math.hypot(Lx, Ly, Lz), lx = Lx / Ll, ly = Ly / Ll, lz = Lz / Ll;
