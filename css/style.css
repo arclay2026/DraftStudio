@@ -6222,8 +6222,8 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
 .cx-patpv { display: block; width: 100%; aspect-ratio: 2 / 1; border-radius: 8px; background: repeating-conic-gradient(#e6e6e6 0 25%, #fff 0 50%) 0 0 / 14px 14px; box-shadow: inset 0 0 0 1px var(--x-line); }
 
 /* ---------- Prism glass (Chromium): refraction + colour split at the edge, light from the top left ---------- */
-.pg-on { corner-shape: round !important; -webkit-backdrop-filter: var(--pg) blur(var(--pg-blur, .8px)) saturate(1.5) brightness(1.04) !important; backdrop-filter: var(--pg) blur(var(--pg-blur, .8px)) saturate(1.5) brightness(1.04) !important; }
-.tabbar.pg-on { --pg-blur: 1.4px; }
+.pg-on { corner-shape: round !important; -webkit-backdrop-filter: var(--pg) blur(var(--pg-blur, .4px)) saturate(1.5) brightness(1.04) !important; backdrop-filter: var(--pg) blur(var(--pg-blur, .4px)) saturate(1.5) brightness(1.04) !important; }
+.tabbar.pg-on { --pg-blur: .7px; }
 .glass-btn.pg-on { background: transparent;
   box-shadow: 0 4px 10px -4px rgba(0, 0, 0, .35); }
 .glass-btn.pg-on:hover { background: rgba(255, 255, 255, .08); }
