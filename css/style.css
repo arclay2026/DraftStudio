@@ -6227,19 +6227,17 @@ html.ds-si-on, html.ds-si-on body { overflow: hidden; }
 .glass-btn.pg-on { background: transparent;
   box-shadow: 0 4px 10px -4px rgba(0, 0, 0, .35); }
 .glass-btn.pg-on:hover { background: rgba(255, 255, 255, .08); }
-.glass-btn.pg-on svg { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .55)); }
+.glass-btn.pg-on svg { filter: none; }
 .tabbar.pg-on { background: transparent;
   box-shadow: 0 16px 34px -12px rgba(0, 0, 0, .5); }
 /* the magnifier is a glass lens too: its enlarged picture is bent and split at the rim (Chromium) */
 .loupe-in.pg-on { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; filter: var(--pg) saturate(1.08); }
 /* clear dock: every icon white, with a soft shadow so it reads over light pictures too */
 .tabbar.pg-on .tab, .tabbar.pg-on .tab svg { color: #fff; }
-.tabbar.pg-on .tab:not(.is-on) svg, .tabbar.pg-on .tab:not(.is-on) .tab-l { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
 .tabbar.pg-on .side-mark path:not([fill="#1f7aff"]) { fill: #fff; }
 .tabbar.pg-on .tab-grid i:not(:last-child) { background: #fff; }
-.tabbar.pg-on .tab-grid { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
 /* the frosted buttons on banners and gradients get the same clear prism glass: lighting comes from the filter */
 .pb-btns .pb-try.pg-on, .wstrip-btn.pg-on, .pl-sky .pl.is-pop .pl-btn.pg-on, .pl-cta .btn.pg-on, .xp-go.pg-on,
 .pb-btns .pb-try.pg-on:hover, .wstrip-btn.pg-on:hover, .pl-sky .pl.is-pop .pl-btn.pg-on:hover, .pl-cta .btn.pg-on:hover, .xp-go.pg-on:hover {
-  background: rgba(255, 255, 255, .04); color: #fff; border-color: transparent; text-shadow: 0 1px 3px rgba(0, 0, 0, .45); box-shadow: 0 4px 12px -4px rgba(0, 0, 0, .4); }
+  background: rgba(255, 255, 255, .04); color: #fff; border-color: transparent; text-shadow: none; box-shadow: 0 4px 12px -4px rgba(0, 0, 0, .4); }
 .pb-btns .pb-try.pg-on:hover, .wstrip-btn.pg-on:hover, .pl-sky .pl.is-pop .pl-btn.pg-on:hover, .pl-cta .btn.pg-on:hover, .xp-go.pg-on:hover { background: rgba(255, 255, 255, .1); }
