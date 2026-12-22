@@ -4519,12 +4519,16 @@ window.dsGo = (href) => { location.href = href; };
   const filterFor = (W, H, r) => {
     const key = W + "x" + H + "x" + r;
     if (made.has(key)) return made.get(key);
-    const hw = W / 2, hh = H / 2, bevel = Math.max(3, Math.min(hw, hh) * .62), thick = Math.min(hw, hh) * .55;
-    const IOR = 1.5, SP = .045, eta = [1 / (IOR - SP), 1 / IOR, 1 / (IOR + SP)];
-    const off = [new Float32Array(W * H * 2), new Float32Array(W * H * 2), new Float32Array(W * H * 2)];
+    // maps are drawn at 2x so the bend and the 1px rim stay sharp on retina screens
+    const Q = Math.min(2, Math.max(1, Math.ceil(devicePixelRatio || 1))), MW = W * Q, MH = H * Q;
+    const hw = W / 2, hh = H / 2, mn = Math.min(hw, hh), bevel = Math.max(3, mn * .5), thick = mn * .72;
+    const IOR = 1.5, SP = .036, eta = [1 / (IOR - SP), 1 / IOR, 1 / (IOR + SP)];
+    const off = [new Float32Array(MW * MH * 2), new Float32Array(MW * MH * 2), new Float32Array(MW * MH * 2)], lit = new Float32Array(MW * MH);
+    const Lx = -.45, Ly = -.75, Lz = .62, Ll = Math.hypot(Lx, Ly, Lz), lx = Lx / Ll, ly = Ly / Ll, lz = Lz / Ll;
+    const ss = (e0, e1, v) => { const t = Math.min(Math.max((v - e0) / (e1 - e0), 0), 1); return t * t * (3 - 2 * t); };
     let max = 1;
-    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      const x = i + .5 - hw, y = j + .5 - hh, ax = Math.abs(x) - (hw - r), ay = Math.abs(y) - (hh - r);
+    for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) {
+      const x = (i + .5) / Q - hw, y = (j + .5) / Q - hh, ax = Math.abs(x) - (hw - r), ay = Math.abs(y) - (hh - r);
       let d, gx, gy;
       if (ax > 0 && ay > 0) { const l = Math.hypot(ax, ay) || 1; d = l - r; gx = ax / l; gy = ay / l; }
       else if (ax > ay) { d = ax - r; gx = 1; gy = 0; } else { d = ay - r; gx = 0; gy = 1; }
@@ -4532,25 +4536,31 @@ window.dsGo = (href) => { location.href = href; };
       const t = Math.min(Math.max(-d / bevel, 0), 1), u = 1 - t;
       const slope = Math.min(u * u * u / Math.pow(Math.max(1 - u ** 4, 1e-4), .75), 6);
       const nl = Math.hypot(gx * slope, gy * slope, 1), n = [gx * slope / nl, gy * slope / nl, 1 / nl];
-      const mx = -x * .045, my = -y * .045, p = (j * W + i) * 2;
+      const mx = -x * .045, my = -y * .045, k = j * MW + i, p = k * 2;
       for (let c = 0; c < 3; c++) {
         const o = refr(n, eta[c]), ox = o[0] * thick + mx, oy = o[1] * thick + my;
         off[c][p] = ox; off[c][p + 1] = oy; max = Math.max(max, Math.abs(ox), Math.abs(oy));
       }
+      // light, as in the prism button: key from the top left, Fresnel edge, bright 1px rim, caustic on the far side
+      const dn = lx * n[0] + ly * n[1] + lz * n[2], rz = 2 * dn * n[2] - lz;
+      const spec = Math.pow(Math.max(rz, 0), 36) * .75, fres = Math.pow(1 - Math.min(Math.max(n[2], 0), 1), 2.2) * .32;
+      const face = Math.max(-(gx * lx + gy * ly), 0), rim = ss(-2.2, -.6, d) * (1 - ss(-.6, .8, d)) * .55 * (.6 + .4 * face);
+      const caust = Math.pow(Math.max(gx * lx + gy * ly, 0), 3) * u * u * .22;
+      lit[k] = Math.min(spec + fres + rim + caust, 1);
     }
-    const url = c => {
-      const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-      const g = cv.getContext("2d"), im = g.createImageData(W, H);
-      for (let k = 0; k < W * H; k++) { const q = k * 4; im.data[q] = 128 + off[c][k * 2] / max * 127; im.data[q + 1] = 128 + off[c][k * 2 + 1] / max * 127; im.data[q + 2] = 128; im.data[q + 3] = 255; }
-      g.putImageData(im, 0, 0); return cv.toDataURL();
-    };
+    const png = fill => { const cv = document.createElement("canvas"); cv.width = MW; cv.height = MH; const g = cv.getContext("2d"), im = g.createImageData(MW, MH); fill(im.data); g.putImageData(im, 0, 0); return cv.toDataURL(); };
+    const map = c => png(D => { for (let k = 0; k < MW * MH; k++) { const q = k * 4; D[q] = 128 + off[c][k * 2] / max * 127; D[q + 1] = 128 + off[c][k * 2 + 1] / max * 127; D[q + 2] = 128; D[q + 3] = 255; } });
+    const light = png(D => { for (let k = 0; k < MW * MH; k++) { const q = k * 4; D[q] = D[q + 1] = D[q + 2] = 255; D[q + 3] = lit[k] * 255; } });
     const sc = (max * 2).toFixed(2), id = "pg-" + key, f = document.createElementNS(NS, "filter");
     for (const [a, v] of [["id", id], ["x", 0], ["y", 0], ["width", W], ["height", H], ["filterUnits", "userSpaceOnUse"], ["primitiveUnits", "userSpaceOnUse"], ["color-interpolation-filters", "sRGB"]]) f.setAttribute(a, v);
     const ch = ["1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0", "0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0", "0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"];
-    f.innerHTML = [0, 1, 2].map(c => `<feImage href="${url(c)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" result="m${c}"/>` +
+    const img = (h, res) => `<feImage href="${h}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" result="${res}"/>`;
+    f.innerHTML = [0, 1, 2].map(c => img(map(c), "m" + c) +
       `<feDisplacementMap in="SourceGraphic" in2="m${c}" scale="${sc}" xChannelSelector="R" yChannelSelector="G" result="d${c}"/>` +
       `<feColorMatrix in="d${c}" type="matrix" values="${ch[c]}" result="c${c}"/>`).join("") +
-      `<feComposite in="c0" in2="c1" operator="arithmetic" k2="1" k3="1" result="rg"/><feComposite in="rg" in2="c2" operator="arithmetic" k2="1" k3="1"/>`;
+      `<feComposite in="c0" in2="c1" operator="arithmetic" k2="1" k3="1" result="rg"/><feComposite in="rg" in2="c2" operator="arithmetic" k2="1" k3="1" result="rgb"/>` +
+      `<feComponentTransfer in="rgb" result="body"><feFuncR type="linear" slope="1.035" intercept=".018"/><feFuncG type="linear" slope="1.035" intercept=".018"/><feFuncB type="linear" slope="1.035" intercept=".018"/></feComponentTransfer>` +
+      img(light, "lt") + `<feComposite in="body" in2="lt" operator="arithmetic" k2="1" k3="1"/>`;
     holder.appendChild(f); made.set(key, id); return id;
   };
   const fit = el => {
