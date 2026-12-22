@@ -2,11 +2,10 @@
 
 /* ---------- Start screen ---------- */
 .ps-sec { padding: clamp(20px, 2.4vw, 32px) 0 clamp(48px, 6vw, 80px); }
-.ps-drop { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 56px 24px 40px; border-radius: 25px; corner-shape: squircle; background: var(--surface);
+.ps-drop { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 56px 24px 40px; border-radius: 25px; background: var(--surface);
   border: 1.5px dashed var(--border-2); text-align: center; transition: border-color .2s, background .2s; }
 .ps-drop.is-over { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 5%, var(--surface)); }
 .ps-drop-ic { display: grid; place-items: center; width: 56px; height: 56px; margin-bottom: 10px; border-radius: 17px; background: var(--fill); color: var(--fg); }
-@supports (corner-shape: squircle) { .ps-drop-ic { corner-shape: squircle; border-radius: 26px; } }
 .ps-drop-ic svg { width: 26px; height: 26px; }
 .ps-drop b { font-size: calc(19px * var(--ts)); font-weight: 600; letter-spacing: -.02em; }
 .ps-drop small { font-size: calc(13.5px * var(--ts)); color: var(--mute); }
@@ -15,11 +14,10 @@
 .ps-lock svg { width: 14px; height: 14px; display: block; }
 .ps-h { margin: 40px 0 14px; font-size: calc(15px * var(--ts)); font-weight: 600; letter-spacing: -.01em; }
 .ps-tasks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.ps-task { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border-radius: 18px; corner-shape: squircle; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border);
+.ps-task { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border-radius: 18px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--border);
   text-align: start; transition: box-shadow .2s, transform .25s var(--ease); }
 .ps-task:hover { box-shadow: inset 0 0 0 1px var(--border-2); transform: translateY(-1px); }
 .ps-ti { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #edf3ff; color: #1f6bff; flex: none; }
-@supports (corner-shape: squircle) { .ps-ti { corner-shape: squircle; border-radius: 18px; } }
 :root[data-theme="dark"] .ps-ti { background: rgba(31, 107, 255, .16); color: #7fb0ff; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ps-ti { background: rgba(31, 107, 255, .16); color: #7fb0ff; } }
 .ps-ti svg { width: 20px; height: 20px; }
@@ -38,7 +36,7 @@ html.ps-open { overflow: hidden; overscroll-behavior: none; }
 .ps-ed svg { display: block; }
 
 /* floating chips and bars */
-.ps-float { display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 16px; corner-shape: squircle; background: var(--surface); color: var(--fg);
+.ps-float { display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 16px; background: var(--surface); color: var(--fg);
   box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(16, 24, 40, .06), 0 12px 30px -12px rgba(16, 24, 40, .28); }
 .ps-ib { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: var(--mute); flex: none; transition: background .15s, color .15s; }
 .ps-ib:hover:not(:disabled) { background: var(--fill); color: var(--fg); }
@@ -66,13 +64,13 @@ html.ps-open { overflow: hidden; overscroll-behavior: none; }
 .ps-right .ps-hist { padding: 3px; }
 /* One pill cut into two buttons: the outer shape, glow and edge light belong to the pill, the halves are
    clipped to it, so the corners, the light and the divider never show seams of their own */
-.ps-dl { position: relative; display: flex; align-items: stretch; overflow: hidden; border-radius: 791px; corner-shape: superellipse(1.5); box-shadow: var(--blue-glow); transition: box-shadow .2s; }
+.ps-dl { position: relative; display: flex; align-items: stretch; overflow: hidden; border-radius: 791px; box-shadow: var(--blue-glow); transition: box-shadow .2s; }
 .ps-dl:has(.btn:hover) { box-shadow: var(--blue-glow-hover); }
-.ps-dl::after { content: ""; position: absolute; inset: 0; z-index: 2; padding: .5px; border-radius: inherit; corner-shape: inherit; pointer-events: none;
+.ps-dl::after { content: ""; position: absolute; inset: 0; z-index: 2; padding: .5px; border-radius: inherit; pointer-events: none;
   background: var(--blue-edge);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
-.ps-dl .btn { min-height: 38px; border: 0; border-radius: 0; corner-shape: round; box-shadow: none; }
+.ps-dl .btn { min-height: 38px; border: 0; border-radius: 0; box-shadow: none; }
 .ps-dl .btn.btn-dark::after { content: none; }
 .ps-dl .btn:hover { transform: none; box-shadow: none; }
 .ps-dl .btn:first-child { padding: 0 15px 0 17px; gap: 8px; }
@@ -101,7 +99,7 @@ html.ps-open { overflow: hidden; overscroll-behavior: none; }
 .ps-hover { position: absolute; z-index: 2; pointer-events: none; border-radius: 2px; box-shadow: 0 0 0 1.5px var(--ps-blue); background: color-mix(in srgb, var(--ps-blue) 6%, transparent); }
 
 /* the bar for what's selected, or for the tool in hand */
-.ps-ctx { position: absolute; z-index: 6; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 14px; corner-shape: squircle; background: var(--surface); color: var(--fg);
+.ps-ctx { position: absolute; z-index: 6; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 14px; background: var(--surface); color: var(--fg);
   font-size: 13px; white-space: nowrap; box-shadow: 0 0 0 1px var(--line), 0 12px 30px -10px rgba(16, 24, 40, .35); transition: opacity .12s; }
 .ps-ctx[hidden] { display: none; }
 .ps-ctx.is-quiet { opacity: 0; pointer-events: none; }
@@ -128,7 +126,7 @@ html.ps-open { overflow: hidden; overscroll-behavior: none; }
 .ps-stamp:hover { background: color-mix(in srgb, var(--c) 10%, transparent); }
 
 /* small menus (font, size, colours, download options) */
-.ps-menu { position: fixed; z-index: 60; min-width: 160px; max-height: min(360px, 70vh); overflow: auto; padding: 5px; border-radius: 14px; corner-shape: squircle; background: var(--surface);
+.ps-menu { position: fixed; z-index: 60; min-width: 160px; max-height: min(360px, 70vh); overflow: auto; padding: 5px; border-radius: 14px; background: var(--surface);
   color: var(--fg); box-shadow: 0 0 0 1px var(--line), 0 18px 40px -12px rgba(16, 24, 40, .4); animation: ps-pop .14s var(--ease); }
 @keyframes ps-pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
 .ps-menu button { display: flex; align-items: center; justify-content: space-between; gap: 18px; width: 100%; min-height: 34px; padding: 0 10px; border-radius: 9px; text-align: start; font-size: 13px; color: var(--fg); }
@@ -178,7 +176,7 @@ html.ps-open { overflow: hidden; overscroll-behavior: none; }
 
 /* ---------- Dialogs ---------- */
 .ps-modal { position: fixed; z-index: 80; inset: 0; display: grid; place-items: center; padding: 16px; background: rgba(12, 13, 16, .42); backdrop-filter: blur(2px); animation: ps-fade .15s; }
-.ps-dlg { display: flex; flex-direction: column; width: min(480px, 100%); max-height: 100%; border-radius: 22px; corner-shape: squircle; background: var(--surface); color: var(--fg);
+.ps-dlg { display: flex; flex-direction: column; width: min(480px, 100%); max-height: 100%; border-radius: 22px; background: var(--surface); color: var(--fg);
   box-shadow: 0 40px 100px -20px rgba(0, 0, 0, .5), 0 0 0 1px var(--line); animation: ps-pop .2s var(--ease); }
 .ps-dlg header { display: flex; align-items: center; justify-content: space-between; padding: 16px 14px 4px 20px; }
 .ps-dlg header strong { font-size: 16px; font-weight: 700; letter-spacing: -.015em; }

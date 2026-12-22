@@ -4504,7 +4504,7 @@ window.dsGo = (href) => { location.href = href; };
   const ua = navigator.userAgentData;
   if (!(ua && ua.brands && ua.brands.some(b => /Chromium/.test(b.brand)))) return;
   if (matchMedia("(prefers-reduced-transparency: reduce)").matches) return;
-  const SEL = ".glass-btn, .tabbar, .loupe-in, .pb-btns .pb-try, .wstrip-btn, .pl-sky .pl.is-pop .pl-btn, .pl-cta .btn:not(.btn-light):not(.pl-ghost), .xp-go";
+  const SEL = ".glass-btn, .tabbar, .loupe-in, .side-tile, .pb-btns .pb-try, .wstrip-btn, .pl-sky .pl.is-pop .pl-btn, .pl-cta .btn:not(.btn-light):not(.pl-ghost), .xp-go";
   const NS = "http://www.w3.org/2000/svg";
   const holder = document.createElementNS(NS, "svg");
   holder.setAttribute("aria-hidden", "true"); holder.setAttribute("width", "0"); holder.setAttribute("height", "0");
@@ -4560,7 +4560,7 @@ window.dsGo = (href) => { location.href = href; };
       `<feColorMatrix in="d${c}" type="matrix" values="${ch[c]}" result="c${c}"/>`).join("") +
       `<feComposite in="c0" in2="c1" operator="arithmetic" k2="1" k3="1" result="rg"/><feComposite in="rg" in2="c2" operator="arithmetic" k2="1" k3="1" result="rgb"/>` +
       `<feComponentTransfer in="rgb" result="body"><feFuncR type="linear" slope="1.035" intercept=".018"/><feFuncG type="linear" slope="1.035" intercept=".018"/><feFuncB type="linear" slope="1.035" intercept=".018"/></feComponentTransfer>` +
-      img(light, "lt") + `<feComposite in="body" in2="lt" operator="arithmetic" k2="1" k3="1"/>`;
+      img(light, "lt") + `<feComposite in="body" in2="lt" operator="arithmetic" k2="1" k3="1" result="lit"/><feComposite in="lit" in2="SourceAlpha" operator="in"/>`;
     holder.appendChild(f); made.set(key, id); return id;
   };
   const fit = el => {
