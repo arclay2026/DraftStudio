@@ -4521,7 +4521,7 @@ window.dsGo = (href) => { location.href = href; };
     if (made.has(key)) return made.get(key);
     // maps are drawn at 2x so the bend and the 1px rim stay sharp on retina screens
     const Q = Math.min(2, Math.max(1, Math.ceil(devicePixelRatio || 1))), MW = W * Q, MH = H * Q;
-    const hw = W / 2, hh = H / 2, mn = Math.min(hw, hh), bevel = Math.max(2, mn * .18), thick = mn * 1.7;
+    const hw = W / 2, hh = H / 2, mn = Math.min(hw, hh), bevel = Math.max(1.6, mn * .12), thick = mn * 1.7;
     const IOR = 1.5, SP = .06, eta = [1 / (IOR - SP), 1 / IOR, 1 / (IOR + SP)];
     const off = [new Float32Array(MW * MH * 2), new Float32Array(MW * MH * 2), new Float32Array(MW * MH * 2)], lit = new Float32Array(MW * MH);
     const Lx = -.45, Ly = -.75, Lz = .62, Ll = Math.hypot(Lx, Ly, Lz), lx = Lx / Ll, ly = Ly / Ll, lz = Lz / Ll;
@@ -4543,9 +4543,9 @@ window.dsGo = (href) => { location.href = href; };
       }
       // light, as in the prism button: key from the top left, Fresnel edge, bright 1px rim, caustic on the far side
       const dn = lx * n[0] + ly * n[1] + lz * n[2], rz = 2 * dn * n[2] - lz;
-      const spec = Math.pow(Math.max(rz, 0), 36) * .75, fres = Math.pow(1 - Math.min(Math.max(n[2], 0), 1), 2.2) * .12;
-      const face = Math.max(-(gx * lx + gy * ly), 0), rim = ss(-2.2, -.6, d) * (1 - ss(-.6, .8, d)) * .55 * (.6 + .4 * face);
-      const caust = Math.pow(Math.max(gx * lx + gy * ly, 0), 3) * u * u * .1;
+      const spec = Math.pow(Math.max(rz, 0), 36) * .75, fres = Math.pow(1 - Math.min(Math.max(n[2], 0), 1), 2.2) * .03;
+      const face = Math.max(-(gx * lx + gy * ly), 0), rim = ss(-1.4, -.5, d) * (1 - ss(-.5, .6, d)) * .5 * face * face;
+      const caust = Math.pow(Math.max(gx * lx + gy * ly, 0), 3) * u * u * .04;
       lit[k] = Math.min(spec + fres + rim + caust, 1);
     }
     const png = fill => { const cv = document.createElement("canvas"); cv.width = MW; cv.height = MH; const g = cv.getContext("2d"), im = g.createImageData(MW, MH); fill(im.data); g.putImageData(im, 0, 0); return cv.toDataURL(); };
