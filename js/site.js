@@ -4506,7 +4506,7 @@ window.dsGo = (href) => { location.href = href; };
   const ua = navigator.userAgentData;
   if (!(ua && ua.brands && ua.brands.some(b => /Chromium/.test(b.brand)))) return;
   if (matchMedia("(prefers-reduced-transparency: reduce)").matches) return;
-  const SEL = ".glass-btn, .tabbar, .loupe-in, .side-tile, .pb-btns .pb-try, .wstrip-btn, .pl-sky .pl.is-pop .pl-btn, .pl-cta .btn:not(.btn-light):not(.pl-ghost), .xp-go";
+  const SEL = ".glass-btn, .tabbar, .loupe-in, .pb-btns .pb-try, .wstrip-btn, .pl-sky .pl.is-pop .pl-btn, .pl-cta .btn:not(.btn-light):not(.pl-ghost), .xp-go";
   const NS = "http://www.w3.org/2000/svg";
   const holder = document.createElementNS(NS, "svg");
   holder.setAttribute("aria-hidden", "true"); holder.setAttribute("width", "0"); holder.setAttribute("height", "0");
@@ -4524,7 +4524,7 @@ window.dsGo = (href) => { location.href = href; };
     // maps are drawn at 2x so the bend and the 1px rim stay sharp on retina screens
     const Q = Math.min(2, Math.max(1, Math.ceil(devicePixelRatio || 1))), MW = W * Q, MH = H * Q;
     const hw = W / 2, hh = H / 2, mn = Math.min(hw, hh), bevel = Math.max(1.6, mn * .12), thick = mn * 2.4;
-    const IOR = 1.5, SP = .14, eta = [1 / (IOR - SP), 1 / IOR, 1 / (IOR + SP)];
+    const IOR = 1.5, SP = .025, eta = [1 / (IOR - SP), 1 / IOR, 1 / (IOR + SP)];
     const off = [new Float32Array(MW * MH * 2), new Float32Array(MW * MH * 2), new Float32Array(MW * MH * 2)], lit = new Float32Array(MW * MH);
     const Lx = -.45, Ly = -.75, Lz = .62, Ll = Math.hypot(Lx, Ly, Lz), lx = Lx / Ll, ly = Ly / Ll, lz = Lz / Ll;
     const ss = (e0, e1, v) => { const t = Math.min(Math.max((v - e0) / (e1 - e0), 0), 1); return t * t * (3 - 2 * t); };
